@@ -6,3 +6,4 @@ target/
 *.env
 .env*
 .agent-yes/
+.rechrome/
