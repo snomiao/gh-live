@@ -1,6 +1,6 @@
 # Push a tag vX.Y.Z (matching cli/Cargo.toml) to release:
 #   - build the binaries for every target in scripts/targets.ts
-#   - publish the npm packages (ghwh-<os>-<cpu>, then ghwh) via npm trusted publishing (OIDC, no token):
+#   - publish to npm: the binaries as ghwh@X.Y.Z-<os>-<cpu> (dist-tag <os>-<cpu>), then ghwh@X.Y.Z, via npm trusted publishing (OIDC, no token):
 #     each package needs a trusted publisher on npmjs.com: repo snomiao/github-webhooks, workflow release.yml.
 #     Versions already on npm are skipped (the first release was published by hand with `npm login`).
 #   - publish the crate when the CARGO_REGISTRY_TOKEN secret is set
@@ -66,7 +66,8 @@ jobs:
           for d in npm/dist/ghwh-* npm/dist/ghwh; do
             id=$(node -p "const p=require('./$d/package.json'); p.name+'@'+p.version")
             if npm view "$id" version >/dev/null 2>&1; then echo "skip $id: already on npm"; continue; fi
-            npm publish "$d" --access public --provenance
+            tag=latest; [ "$d" != npm/dist/ghwh ] && tag=${d#npm/dist/ghwh-}
+            npm publish "$d" --access public --provenance --tag "$tag"
           done
       - name: Publish to crates.io
         if: env.CARGO_REGISTRY_TOKEN != ''

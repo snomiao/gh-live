@@ -1,11 +1,12 @@
 // Build the npm packages into npm/dist/:
 //   ghwh/                 the launcher, the bundled setup wizard, the Worker source
-//   ghwh-<os>-<cpu>/      one per prebuilt binary found in --bins <dir> (<dir>/<rust-target>/ghwh[.exe])
+//   ghwh-<os>-<cpu>/      one per prebuilt binary found in --bins <dir> (<dir>/<rust-target>/ghwh[.exe]):
+//                         package "ghwh", version <version>-<os>-<cpu> (see scripts/targets.ts)
 // The version comes from cli/Cargo.toml. Usage: bun scripts/build-npm.ts [--bins artifacts]
 import { chmodSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
-import { pkgName, TARGETS } from "./targets.ts";
+import { pkgName, platformVersion, TARGETS } from "./targets.ts";
 
 const root = join(import.meta.dir, "..");
 const { values } = parseArgs({ args: Bun.argv.slice(2), options: { bins: { type: "string" } } });
@@ -25,7 +26,7 @@ const built = await Bun.build({ entrypoints: [join(root, "setup/setup.ts")], out
 if (!built.success) { console.error(built.logs); process.exit(1); }
 const pkg = JSON.parse(readFileSync(join(root, "npm/ghwh/package.json"), "utf8"));
 pkg.version = version;
-pkg.optionalDependencies = Object.fromEntries(TARGETS.map(t => [pkgName(t), version]));
+pkg.optionalDependencies = Object.fromEntries(TARGETS.map(t => [pkgName(t), `npm:ghwh@${platformVersion(version, t)}`]));
 writeFileSync(join(main, "package.json"), JSON.stringify(pkg, null, 2) + "\n");
 chmodSync(join(main, "bin/ghwh.mjs"), 0o755);
 console.log(`built ${pkg.name}@${version}`);
@@ -41,9 +42,9 @@ if (values.bins) {
     cpSync(bin, join(dir, exe));
     chmodSync(join(dir, exe), 0o755);
     writeFileSync(join(dir, "package.json"), JSON.stringify({
-      name: pkgName(t), version, description: `The ghwh binary for ${t.os}-${t.cpu}. Install "ghwh" instead.`,
+      name: "ghwh", version: platformVersion(version, t), description: `The ghwh binary for ${t.os}-${t.cpu}. Install "ghwh@latest" instead.`,
       repository: pkg.repository, license: "MIT", os: [t.os], cpu: [t.cpu], files: [exe],
     }, null, 2) + "\n");
-    console.log(`built ${pkgName(t)}@${version}`);
+    console.log(`built ghwh@${platformVersion(version, t)} (${pkgName(t)}/)`);
   }
 }

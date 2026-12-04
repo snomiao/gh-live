@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // ghwh launcher: `ghwh setup` runs the bundled wizard (JS); everything else runs the prebuilt Rust
-// binary from the optional dependency for this platform (ghwh-<platform>-<arch>).
+// binary from the optional dependency for this platform: ghwh-<platform>-<arch>, an alias of ghwh@<version>-<platform>-<arch>.
 import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { createRequire } from "node:module";

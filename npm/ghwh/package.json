@@ -1,6 +1,6 @@
 {
   "name": "ghwh",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "GitHub webhook events (PRs, issues, comments, reviews, CI, pushes) for agents and scripts: a Cloudflare Worker hub, a CLI, and MCP. `bunx ghwh setup` deploys it.",
   "keywords": ["github", "webhooks", "cloudflare-workers", "mcp", "agents", "cli", "events", "websocket"],
   "homepage": "https://github.com/snomiao/github-webhooks",
@@ -12,10 +12,10 @@
   "files": ["bin", "dist", "worker", "README.md", "LICENSE"],
   "engines": { "node": ">=18" },
   "optionalDependencies": {
-    "ghwh-darwin-arm64": "0.1.0",
-    "ghwh-darwin-x64": "0.1.0",
-    "ghwh-linux-arm64": "0.1.0",
-    "ghwh-linux-x64": "0.1.0",
-    "ghwh-win32-x64": "0.1.0"
+    "ghwh-darwin-arm64": "npm:ghwh@0.2.0-darwin-arm64",
+    "ghwh-darwin-x64": "npm:ghwh@0.2.0-darwin-x64",
+    "ghwh-linux-arm64": "npm:ghwh@0.2.0-linux-arm64",
+    "ghwh-linux-x64": "npm:ghwh@0.2.0-linux-x64",
+    "ghwh-win32-x64": "npm:ghwh@0.2.0-win32-x64"
   }
 }
