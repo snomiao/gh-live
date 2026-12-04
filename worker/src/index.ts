@@ -1,0 +1,176 @@
+// ghwh: GitHub webhooks → a Durable Object log → a WebSocket stream and an MCP endpoint, so agents
+// and scripts get PR/issue events in seconds without opening a port.
+//
+//   POST /github           GitHub's payload URL. Signature-checked; kept events are stored once per
+//                          X-GitHub-Delivery (the last KEEP of them).
+//   GET  /github/stream    WebSocket. First frame {"auth": STREAM_KEY, "since": <seq>, "all": true};
+//                          the hub replays newer events, sends {"type":"hello","last":N,"first":M,"more":bool},
+//                          then pushes each new one as {"type":"event","seq":N,"event":{…}}.
+//                          - Without "all": only the classic kinds (PR/issue lifecycle, ping).
+//                          - Without "auth", when PUBLIC_EVENTS is on: only events from public repos.
+//                          - "more": the replay stopped at REPLAY events; reconnect from the last seq.
+//                          - "first": the oldest seq still kept (0 when empty). since < first-1 means
+//                            events after `since` were dropped before this client read them.
+//   POST /mcp              MCP (Streamable HTTP, JSON responses), Bearer STREAM_KEY (or none, for
+//                          public events when PUBLIC_EVENTS is on). Tools: list_events, wait_events.
+//
+// Secrets (wrangler secret put): GITHUB_WEBHOOK_SECRET, STREAM_KEY. Var: PUBLIC_EVENTS ("true" to serve
+// public-repo events without a key).
+import { DurableObject } from "cloudflare:workers";
+import { isClassic, isPublic, matches, summarize, verifyGithubSignature, type Filter, type HookEvent } from "./events.ts";
+import { handleMcp } from "./mcp.ts";
+
+import { publicEnabled, VERSION, type Access, type Env, type Row } from "./common.ts";
+
+const KEEP = 1000;     // events kept for replay
+const REPLAY = 500;    // at most this many replayed per WebSocket connect
+const MAX_PUBLIC = 200; // keyless sockets at once
+
+/** Per-socket state, kept across hibernation. Sockets from before `access`/`all` existed were keyed classic clients. */
+type Att = { authed: boolean; at: number; access?: Access; all?: boolean };
+const visible = (a: Att, ev: HookEvent) => (a.access !== "public" || isPublic(ev)) && (!!a.all || isClassic(ev));
+
+export default {
+  async fetch(req: Request, env: Env): Promise<Response> {
+    const url = new URL(req.url);
+    const path = url.pathname.replace(/\/+$/, "") || "/";
+    const hub = env.HUB.get(env.HUB.idFromName("github"));
+    if (path === "/github/stream") {
+      if (req.headers.get("upgrade")?.toLowerCase() !== "websocket") return new Response("expected websocket", { status: 426 });
+      return hub.fetch(req);
+    }
+    if (path === "/mcp") return handleMcp(req, env, hub);
+    if (path === "/github" && req.method === "POST") {
+      if (!env.GITHUB_WEBHOOK_SECRET) return new Response("GITHUB_WEBHOOK_SECRET is not set", { status: 500 });
+      const body = await req.arrayBuffer();
+      if (!(await verifyGithubSignature(env.GITHUB_WEBHOOK_SECRET, req.headers.get("x-hub-signature-256"), body)))
+        return new Response("bad signature", { status: 401 });
+      let payload: unknown;
+      try { payload = JSON.parse(new TextDecoder().decode(body)); } catch { return new Response("bad json", { status: 400 }); }
+      const ev = summarize(req.headers.get("x-github-event"), payload);
+      if (!ev) return new Response("ignored", { status: 202 });
+      const seq = await hub.record(req.headers.get("x-github-delivery") ?? crypto.randomUUID(), ev);
+      return new Response(seq ? `stored ${seq}` : "duplicate", { status: 202 });
+    }
+    if (path === "/" || path === "/github") {
+      // Health check for `ghwh setup`: says whether both secrets are in place, never their values.
+      return Response.json({ ghwh: VERSION, secrets: { GITHUB_WEBHOOK_SECRET: !!env.GITHUB_WEBHOOK_SECRET, STREAM_KEY: !!env.STREAM_KEY }, publicEvents: publicEnabled(env) });
+    }
+    return new Response("not found", { status: 404 });
+  },
+};
+
+export class Hub extends DurableObject<Env> {
+  /** Pending wait_events calls, woken by record(). */
+  private waiters = new Set<() => void>();
+
+  constructor(ctx: DurableObjectState, env: Env) {
+    super(ctx, env);
+    this.ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair("ping", "pong"));
+    this.ctx.storage.sql.exec("CREATE TABLE IF NOT EXISTS events (seq INTEGER PRIMARY KEY AUTOINCREMENT, delivery TEXT UNIQUE, at INTEGER, body TEXT)");
+  }
+
+  async fetch(_req: Request): Promise<Response> {
+    const pair = new WebSocketPair();
+    this.ctx.acceptWebSocket(pair[1]);
+    pair[1].serializeAttachment({ authed: false, at: Date.now() });
+    await this.ctx.storage.setAlarm(Date.now() + 5_000); // drop sockets that never authenticate
+    return new Response(null, { status: 101, webSocket: pair[0] });
+  }
+
+  async webSocketMessage(ws: WebSocket, msg: string | ArrayBuffer): Promise<void> {
+    if ((ws.deserializeAttachment() as Att).authed) return;
+    let hello: { auth?: unknown; since?: unknown; all?: unknown } = {};
+    try { hello = JSON.parse(String(msg)) ?? {}; } catch { /* not json */ }
+    let access: Access;
+    if (hello.auth !== undefined) {
+      if (!this.env.STREAM_KEY || hello.auth !== this.env.STREAM_KEY) { ws.close(4001, "unauthorized"); return; }
+      access = "key";
+    } else {
+      if (!publicEnabled(this.env)) { ws.close(4001, "unauthorized"); return; }
+      const open = this.ctx.getWebSockets().filter(w => (w.deserializeAttachment() as Att).access === "public").length;
+      if (open >= MAX_PUBLIC) { ws.close(1013, "too many keyless clients, try later"); return; }
+      access = "public";
+    }
+    const att: Att = { authed: true, at: Date.now(), access, all: hello.all === true };
+    ws.serializeAttachment(att);
+    // Replay the visible events after `since`. Everything here is synchronous, so no new event can
+    // slip in between the replay and the hello: a client told more=false has all it can see up to `last`.
+    const since = Number.isFinite(hello.since) ? Number(hello.since) : 0;
+    let sent = 0, more = false;
+    for (const r of this.ctx.storage.sql.exec<{ seq: number; body: string }>("SELECT seq, body FROM events WHERE seq > ? ORDER BY seq", since)) {
+      if (!visible(att, JSON.parse(r.body))) continue;
+      if (sent === REPLAY) { more = true; break; }
+      ws.send(frame(r.seq, r.body));
+      sent++;
+    }
+    ws.send(JSON.stringify({ type: "hello", last: this.last(), first: this.first(), more }));
+  }
+
+  async alarm(): Promise<void> {
+    for (const ws of this.ctx.getWebSockets()) {
+      const a = ws.deserializeAttachment() as { authed: boolean; at: number };
+      if (!a.authed && Date.now() - a.at >= 5_000) ws.close(4001, "auth timeout");
+    }
+  }
+
+  /** Store one event (once per delivery id) and push it to every authenticated socket and waiter. */
+  async record(delivery: string, ev: HookEvent): Promise<number | null> {
+    const body = JSON.stringify(ev);
+    const row = this.ctx.storage.sql.exec<{ seq: number }>("INSERT OR IGNORE INTO events (delivery, at, body) VALUES (?, ?, ?) RETURNING seq", delivery, Date.now(), body).toArray()[0];
+    if (!row) return null;
+    this.ctx.storage.sql.exec("DELETE FROM events WHERE seq <= ?", row.seq - KEEP);
+    for (const ws of this.ctx.getWebSockets()) {
+      const a = ws.deserializeAttachment() as Att;
+      if (a.authed && visible(a, ev)) { try { ws.send(frame(row.seq, body)); } catch { /* closing */ } }
+    }
+    for (const wake of this.waiters) wake();
+    return row.seq;
+  }
+
+  last(): number {
+    return this.ctx.storage.sql.exec<{ seq: number }>("SELECT COALESCE(MAX(seq), 0) AS seq FROM events").one().seq;
+  }
+
+  /** The oldest seq still kept (0 when the log is empty). */
+  first(): number {
+    return this.ctx.storage.sql.exec<{ seq: number }>("SELECT COALESCE(MIN(seq), 0) AS seq FROM events").one().seq;
+  }
+
+  /**
+   * Matching events after `since`, oldest first, at most `limit`. `next_since` is where to continue:
+   * the last event returned when the limit cut the list short, otherwise the last seq looked at.
+   */
+  query(since: number, filter: Filter, limit: number, access: Access): { events: Row[]; next_since: number } {
+    const events: Row[] = [];
+    let next = since;
+    for (const r of this.ctx.storage.sql.exec<{ seq: number; body: string }>("SELECT seq, body FROM events WHERE seq > ? ORDER BY seq", since)) {
+      const event = JSON.parse(r.body) as HookEvent;
+      if ((access === "key" || isPublic(event)) && matches(filter, event)) {
+        if (events.length >= limit) break;
+        events.push({ seq: r.seq, event });
+      }
+      next = r.seq;
+    }
+    return { events, next_since: next };
+  }
+
+  /** Like query(), but if nothing matches yet, wait up to `timeoutMs` for an event that does. */
+  async wait(since: number | null, filter: Filter, limit: number, timeoutMs: number, access: Access): Promise<{ events: Row[]; next_since: number; last: number; first: number }> {
+    const last = this.last();
+    let from = since === null ? last : since > last ? 0 : since; // since > last: the log was reset, start over
+    const deadline = Date.now() + timeoutMs;
+    for (;;) {
+      const { events, next_since } = this.query(from, filter, limit, access);
+      if (events.length || Date.now() >= deadline) return { events, next_since, last: this.last(), first: this.first() };
+      from = next_since;
+      await new Promise<void>(resolve => {
+        const done = () => { clearTimeout(t); this.waiters.delete(done); resolve(); };
+        const t = setTimeout(done, Math.max(0, deadline - Date.now()));
+        this.waiters.add(done);
+      });
+    }
+  }
+}
+
+const frame = (seq: number, body: string) => `{"type":"event","seq":${seq},"event":${body}}`;

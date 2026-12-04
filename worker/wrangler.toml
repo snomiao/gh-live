@@ -1,0 +1,18 @@
+# The Worker as `ghwh setup` deploys it. Setup writes its own copy with your Worker name and (optional)
+# custom domain, so nothing here is specific to one deployment; this file is for `wrangler dev` and tests.
+name = "ghwh"
+main = "src/index.ts"
+compatibility_date = "2026-09-01"
+workers_dev = true
+preview_urls = false
+
+[vars]
+PUBLIC_EVENTS = "false"
+
+[[durable_objects.bindings]]
+name = "HUB"
+class_name = "Hub"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Hub"]

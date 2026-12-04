@@ -1,0 +1,76 @@
+# Push a tag vX.Y.Z (matching cli/Cargo.toml) to release:
+#   - build the binaries for every target in scripts/targets.ts
+#   - publish the npm packages (ghwh-<os>-<cpu>, then ghwh) when the NPM_TOKEN secret is set
+#   - publish the crate when the CARGO_REGISTRY_TOKEN secret is set
+#   - attach the binaries to a GitHub release
+name: Release
+on:
+  push: { tags: ["v*"] }
+permissions: { contents: read }
+jobs:
+  build:
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - { target: aarch64-apple-darwin, runner: macos-latest }
+          - { target: x86_64-apple-darwin, runner: macos-latest }
+          - { target: aarch64-unknown-linux-musl, runner: ubuntu-24.04-arm }
+          - { target: x86_64-unknown-linux-musl, runner: ubuntu-latest }
+          - { target: x86_64-pc-windows-msvc, runner: windows-latest }
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with: { targets: "${{ matrix.target }}" }
+      - if: contains(matrix.target, 'musl')
+        run: sudo apt-get update && sudo apt-get install -y musl-tools
+      - run: cargo build --release --locked --manifest-path cli/Cargo.toml --target ${{ matrix.target }}
+      - shell: bash
+        run: |
+          mkdir -p bins/${{ matrix.target }}
+          exe=ghwh; [[ "${{ matrix.target }}" == *windows* ]] && exe=ghwh.exe
+          cp cli/target/${{ matrix.target }}/release/$exe bins/${{ matrix.target }}/
+      - uses: actions/upload-artifact@v4
+        with: { name: "bins-${{ matrix.target }}", path: bins, if-no-files-found: error }
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions: { contents: write, id-token: write }
+    env:
+      NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+      CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, registry-url: "https://registry.npmjs.org" }
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Tag matches the crate version
+        run: |
+          v=$(sed -n 's/^version = "\(.*\)"/\1/p' cli/Cargo.toml | head -1)
+          [ "v$v" = "$GITHUB_REF_NAME" ] || { echo "tag $GITHUB_REF_NAME != cli/Cargo.toml $v"; exit 1; }
+      - uses: actions/download-artifact@v4
+        with: { pattern: "bins-*", path: artifacts, merge-multiple: true }
+      - run: bun install --frozen-lockfile
+      - run: bun scripts/build-npm.ts --bins artifacts
+      - name: Publish to npm
+        if: env.NPM_TOKEN != ''
+        env: { NODE_AUTH_TOKEN: "${{ secrets.NPM_TOKEN }}" }
+        run: |
+          for d in npm/dist/ghwh-*; do npm publish "$d" --access public --provenance; done
+          npm publish npm/dist/ghwh --access public --provenance
+      - name: Publish to crates.io
+        if: env.CARGO_REGISTRY_TOKEN != ''
+        run: cargo publish --locked --manifest-path cli/Cargo.toml
+      - name: GitHub release
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          mkdir -p release
+          for d in artifacts/*/; do
+            t=$(basename "$d")
+            if [ -f "$d/ghwh.exe" ]; then (cd "$d" && zip -q "../../release/ghwh-$t.zip" ghwh.exe)
+            else chmod +x "$d/ghwh"; tar -C "$d" -czf "release/ghwh-$t.tar.gz" ghwh; fi
+          done
+          gh release create "$GITHUB_REF_NAME" release/* --generate-notes --verify-tag

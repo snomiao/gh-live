@@ -1,0 +1,8 @@
+node_modules/
+.wrangler/
+npm/dist/
+target/
+.dev.vars
+*.env
+.env*
+.agent-yes/

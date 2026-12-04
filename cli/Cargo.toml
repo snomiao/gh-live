@@ -1,0 +1,24 @@
+[package]
+name = "ghwh"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.80"
+description = "GitHub webhook events (PRs, issues, comments, reviews, CI, pushes) as JSON lines, for agents and scripts"
+license = "MIT"
+repository = "https://github.com/snomiao/github-webhooks"
+homepage = "https://github.com/snomiao/github-webhooks"
+readme = "../README.md"
+keywords = ["github", "webhooks", "agents", "cli", "events"]
+categories = ["command-line-utilities", "development-tools"]
+
+[dependencies]
+clap = { version = "4", features = ["derive", "env"] }
+futures-util = { version = "0.3", default-features = false, features = ["sink", "std"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+tokio = { version = "1", features = ["rt", "macros", "time", "net", "signal"] }
+tokio-tungstenite = { version = "0.30", default-features = false, features = ["connect", "rustls-tls-webpki-roots"] }
+
+[profile.release]
+strip = true
+lto = true
+opt-level = "z"

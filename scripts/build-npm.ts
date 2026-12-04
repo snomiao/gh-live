@@ -1,0 +1,49 @@
+// Build the npm packages into npm/dist/:
+//   ghwh/                 the launcher, the bundled setup wizard, the Worker source
+//   ghwh-<os>-<cpu>/      one per prebuilt binary found in --bins <dir> (<dir>/<rust-target>/ghwh[.exe])
+// The version comes from cli/Cargo.toml. Usage: bun scripts/build-npm.ts [--bins artifacts]
+import { chmodSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { parseArgs } from "node:util";
+import { pkgName, TARGETS } from "./targets.ts";
+
+const root = join(import.meta.dir, "..");
+const { values } = parseArgs({ args: Bun.argv.slice(2), options: { bins: { type: "string" } } });
+const version = /^version = "([^"]+)"/m.exec(readFileSync(join(root, "cli/Cargo.toml"), "utf8"))![1];
+const out = join(root, "npm/dist");
+rmSync(out, { recursive: true, force: true });
+
+// Main package.
+const main = join(out, "ghwh");
+mkdirSync(join(main, "worker/src"), { recursive: true });
+cpSync(join(root, "npm/ghwh/bin"), join(main, "bin"), { recursive: true });
+for (const f of readdirSync(join(root, "worker/src"))) {
+  if (f.endsWith(".ts") && !f.endsWith(".test.ts")) cpSync(join(root, "worker/src", f), join(main, "worker/src", f));
+}
+for (const f of ["README.md", "LICENSE"]) cpSync(join(root, f), join(main, f));
+const built = await Bun.build({ entrypoints: [join(root, "setup/setup.ts")], outdir: join(main, "dist"), naming: "setup.mjs", target: "node", format: "esm", minify: false });
+if (!built.success) { console.error(built.logs); process.exit(1); }
+const pkg = JSON.parse(readFileSync(join(root, "npm/ghwh/package.json"), "utf8"));
+pkg.version = version;
+pkg.optionalDependencies = Object.fromEntries(TARGETS.map(t => [pkgName(t), version]));
+writeFileSync(join(main, "package.json"), JSON.stringify(pkg, null, 2) + "\n");
+chmodSync(join(main, "bin/ghwh.mjs"), 0o755);
+console.log(`built ${pkg.name}@${version}`);
+
+// Platform packages.
+if (values.bins) {
+  for (const t of TARGETS) {
+    const exe = t.os === "win32" ? "ghwh.exe" : "ghwh";
+    const bin = join(values.bins, t.rust, exe);
+    if (!existsSync(bin)) { console.warn(`skip ${pkgName(t)}: no ${bin}`); continue; }
+    const dir = join(out, pkgName(t));
+    mkdirSync(dir, { recursive: true });
+    cpSync(bin, join(dir, exe));
+    chmodSync(join(dir, exe), 0o755);
+    writeFileSync(join(dir, "package.json"), JSON.stringify({
+      name: pkgName(t), version, description: `The ghwh binary for ${t.os}-${t.cpu}. Install "ghwh" instead.`,
+      repository: pkg.repository, license: "MIT", os: [t.os], cpu: [t.cpu], files: [exe],
+    }, null, 2) + "\n");
+    console.log(`built ${pkgName(t)}@${version}`);
+  }
+}

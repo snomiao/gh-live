@@ -1,0 +1,117 @@
+# Manual setup
+
+This page does by hand everything `bunx ghwh setup` does, so you can see each piece or automate it your own
+way. You need a Cloudflare account (the free plan is enough) and admin rights on the repos you want to hook.
+
+## 1. Deploy the Worker
+
+```sh
+git clone https://github.com/snomiao/github-webhooks && cd github-webhooks
+bun install                       # or npm install
+cd worker
+npx wrangler login                # or: export CLOUDFLARE_API_TOKEN=… (template "Edit Cloudflare Workers")
+```
+
+Edit `worker/wrangler.toml`:
+- `name`: the Worker's name. The URL becomes `https://<name>.<your-subdomain>.workers.dev`.
+- `PUBLIC_EVENTS`: `"true"` serves public repos' events without a key; anyone with the URL can read those.
+  Private repos always need the key.
+
+Then deploy and set the two secrets:
+- `GITHUB_WEBHOOK_SECRET`: GitHub signs deliveries with it.
+- `STREAM_KEY`: clients use it to read events.
+
+`wrangler secret put` can't show a value again, so keep them in the config file the CLI reads:
+
+```sh
+npx wrangler deploy               # prints the URL: https://<name>.<subdomain>.workers.dev
+mkdir -p ~/.config/ghwh && umask 077
+WEBHOOK_SECRET=$(openssl rand -hex 32); KEY=$(openssl rand -hex 32)
+echo "$WEBHOOK_SECRET" | npx wrangler secret put GITHUB_WEBHOOK_SECRET
+echo "$KEY" | npx wrangler secret put STREAM_KEY
+printf '{"url":"%s","key":"%s","webhookSecret":"%s"}\n' "https://<your hub>" "$KEY" "$WEBHOOK_SECRET" > ~/.config/ghwh/config.json
+```
+
+Check it: `curl https://<your hub>/` shows `"STREAM_KEY":true` and `"GITHUB_WEBHOOK_SECRET":true`.
+
+**First Worker on this account?** Open https://dash.cloudflare.com → Workers & Pages once and pick your
+`workers.dev` subdomain. Deploys fail until you do.
+
+## 2. A custom domain (optional)
+
+The domain's DNS has to be on Cloudflare in the same account. Add it at dash.cloudflare.com (Add a site)
+first. Then add this to `wrangler.toml` and deploy again:
+
+```toml
+routes = [{ pattern = "hooks.example.com", custom_domain = true }]
+```
+
+Cloudflare creates the DNS record and the certificate. Both can take a few minutes; `curl https://hooks.example.com/`
+answers once they're done. API tokens also need Zone → DNS → Edit on that zone.
+
+## 3. Hook repos
+
+**One repo:** Settings → Webhooks → Add webhook.
+- Payload URL: `https://<your hub>/github`
+- Content type: `application/json`
+- Secret: your `GITHUB_WEBHOOK_SECRET`
+- Events: "Let me select individual events", then tick Pull requests, Issues, Issue comments,
+  Pull request reviews, Pull request review comments, Check suites, Workflow runs and Pushes.
+
+Or with the GitHub CLI:
+
+```sh
+jq -n --arg url "https://<your hub>/github" --arg s "$WEBHOOK_SECRET" '{name:"web",active:true,
+  events:["pull_request","issues","issue_comment","pull_request_review","pull_request_review_comment","check_suite","workflow_run","push"],
+  config:{url:$url,content_type:"json",secret:$s}}' | gh api repos/OWNER/NAME/hooks --input -
+```
+
+**A whole org:** the same, under the org's Settings → Webhooks, or `gh api orgs/ORG/hooks`. It needs an org
+owner and `gh auth refresh -s admin:org_hook`. New repos in the org are covered automatically.
+
+**A GitHub App:** use this instead of per-repo hooks when the repos span several accounts, or when others
+should install it on their repos.
+1. Create the app: Settings → Developer settings → GitHub Apps → New.
+2. Set its webhook URL to `https://<your hub>/github` and its secret to your `GITHUB_WEBHOOK_SECRET`.
+3. Give it read access to Pull requests, Issues, Checks, Actions and Contents.
+4. Subscribe to the same events as above.
+5. Install it on the accounts or repos you want.
+
+The hub checks the signature the same way, so nothing else changes.
+
+GitHub sends a `ping` when a hook is created. You can watch for it with:
+
+```sh
+ghwh tail --kind ping --text
+```
+
+If it doesn't arrive, open the hook's Recent Deliveries in GitHub:
+- 401: the secret differs from the hub's.
+- 404: wrong URL; it must end in `/github`.
+- 500: the hub has no `GITHUB_WEBHOOK_SECRET`.
+- Connection errors: DNS or the certificate isn't ready yet.
+
+## 4. Connect clients
+
+On each machine:
+
+```sh
+bunx ghwh setup --connect https://<your hub>          # asks for the key and writes ~/.config/ghwh/config.json
+# or
+export GHWH_URL=https://<your hub> GHWH_KEY=…
+ghwh status
+```
+
+## Rotating keys
+
+- **Stream key:** `wrangler secret put STREAM_KEY` with a new value, then update every client's config.
+- **Webhook secret:** `wrangler secret put GITHUB_WEBHOOK_SECRET`, then update each hook's secret
+  (`bunx ghwh setup --repo OWNER/NAME` does that, after you put the new value in the config file's `webhookSecret`).
+
+## Removing it
+
+```sh
+gh api -X DELETE repos/OWNER/NAME/hooks/HOOK_ID     # for each hook (setup records the ids in the config)
+npx wrangler delete --name <worker name>
+rm -r ~/.config/ghwh
+```

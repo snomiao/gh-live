@@ -1,0 +1,139 @@
+# Protocol
+
+The hub has three endpoints:
+- `POST /github` takes GitHub's webhooks.
+- `GET /github/stream` is a WebSocket for clients.
+- `POST /mcp` serves MCP.
+
+`GET /` is a health check:
+
+```json
+{"ghwh":"0.1.0","secrets":{"GITHUB_WEBHOOK_SECRET":true,"STREAM_KEY":true},"publicEvents":false}
+```
+
+## Access
+
+- **The stream key (`STREAM_KEY`)** gives access to every event.
+- **Without a key** you get nothing, unless the hub runs with `PUBLIC_EVENTS=true`. Then keyless clients see
+  events whose `private` is `false`, which GitHub sets only for public repos. Private and internal repos,
+  org-level pings and events stored before `private` existed all count as private.
+- **A wrong key** is always refused. It never falls back to public access.
+
+## WebSocket: `wss://<hub>/github/stream`
+
+The client sends one frame first. Leave `auth` out for keyless access:
+
+```json
+{"auth": "<STREAM_KEY>", "since": 0, "all": true}
+```
+
+- `since`: send events after this seq. Use 0 for everything kept, or your saved cursor. A huge number
+  (2^53-1) means "only new events".
+- `all`: `true` sends every kind. Without it you get only the classic set: `pr`
+  opened/reopened/ready_for_review/converted_to_draft/closed, `issue` opened/reopened/closed, and `ping`.
+  That keeps old clients working when new kinds are added.
+
+The hub then sends:
+
+```json
+{"type":"event","seq":41,"event":{"kind":"pr","action":"opened","repo":"acme/app",…}}
+{"type":"hello","last":57,"first":1,"more":false}
+{"type":"event","seq":58,"event":{…}}
+```
+
+The events before `hello` are the replay; the ones after it arrive live.
+
+### hello
+
+- `last`: the newest seq on the hub.
+- `first`: the oldest seq still kept (0 when empty). If the `since` you connected with is below
+  `first - 1`, events were dropped before you read them: a real gap.
+- `more`: `true` means the replay stopped at 500 events. Reconnect with `since` = the last seq you received.
+  `false` means you have every event you can see through `last`, so set `since = max(since, last)`.
+  Filtering is per client, so `last` can be above the last event you got.
+- `last < since` means the hub's log was reset (for example, a new deployment). Start over from 0.
+
+The client can send `ping` (text) at any time and the hub answers `pong`; send one every 30s or so to keep
+proxies from closing the socket. Close codes:
+- 4001: unauthorized, or no first frame within 5s.
+- 1013: too many keyless clients right now.
+
+## MCP: `POST https://<hub>/mcp`
+
+This is the Streamable HTTP transport with JSON responses and no sessions. Send
+`Authorization: Bearer <STREAM_KEY>`, or no header for public-only access.
+
+- **`wait_events {since?, repos?, kinds?, actions?, limit?=20, timeout_s?=25 (max 55)}`** returns as soon as
+  an event after `since` matches, or an empty list at the timeout. Without `since`, it starts from now.
+- **`list_events {since?=0, repos?, kinds?, actions?, limit?=50 (max 200)}`** returns the newest matching
+  events, oldest first.
+
+Both return `{events: [{seq, …event}], next_since, last, first}`. Pass `next_since` back as `since` and you
+see every event exactly once.
+- `repos` takes `owner/name` or `owner/*`.
+- `kinds` defaults to every kind except `ping`.
+
+## Events
+
+Every event has these fields:
+
+| field | |
+|---|---|
+| `kind` | `pr`, `issue`, `comment`, `review`, `check`, `push`, `ping` |
+| `action` | see each kind |
+| `repo` | `owner/name`; `owner/*` for an org hook's ping |
+| `private` | `false` only when GitHub said the repo is public |
+| `sender` | the GitHub login whose action triggered the event |
+
+**`pr`** (`pull_request`): action is opened, reopened, ready_for_review, converted_to_draft, closed,
+synchronize (new commits), labeled or unlabeled.
+- `number`, `title`, `url`, `author`
+- `draft`, `merged`
+- `base`: the target branch
+- `head`: `owner:branch`
+- `sha`: the head commit
+- `label`: labeled/unlabeled only
+
+**`issue`** (`issues`, PRs excluded): action is opened, reopened, closed, labeled or unlabeled.
+- `number`, `title`, `url`, `author`
+- `reason`: why it was closed (completed, not_planned, …)
+- `label`
+
+**`comment`** (`issue_comment`, `pull_request_review_comment`): action is created.
+- `on`: `issue` or `pr`
+- `number`, `title`
+- `url`: the comment
+- `author`
+- `body`: the first 1000 characters
+- `path`: inline review comments only
+
+**`review`** (`pull_request_review`): action is submitted.
+- `number`, `title`
+- `url`: the review
+- `author`
+- `state`: approved, changes_requested or commented
+- `body`: 1000 characters
+
+**`check`** (`check_suite`, `workflow_run`): action is completed.
+- `source`: `check_suite` or `workflow_run`
+- `name`: the workflow name, or the app name for a check suite
+- `conclusion`: success, failure, cancelled, …
+- `branch`, `sha`
+- `prs`: PR numbers; empty for forks
+- `url`, `author`
+- `trigger`: workflow_run only (push, pull_request, schedule, …)
+
+With GitHub Actions, one run produces both a check_suite and a workflow_run event. Filter on `source` if you
+only want one.
+
+**`push`** (`push`, default branch only; branch deletions are dropped): action is pushed.
+- `branch`, `sha`, `before`
+- `commits`: how many
+- `message`: the head commit's first line
+- `forced`
+- `url`: compare link
+- `author`: the pusher
+
+**`ping`**: action is ping, plus `hookId`. GitHub sends one when a hook is created or pinged.
+
+Titles are cut at 300 characters and bodies at 1000. Everything else stays at GitHub: use `url`, or the API.

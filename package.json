@@ -1,0 +1,15 @@
+{
+  "name": "ghwh-workspace",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "bun test && cargo test --manifest-path cli/Cargo.toml",
+    "build": "bun scripts/build-npm.ts",
+    "dev": "cd worker && wrangler dev",
+    "setup": "bun setup/setup.ts"
+  },
+  "devDependencies": {
+    "@clack/prompts": "^1.9.0",
+    "wrangler": "^4"
+  }
+}
