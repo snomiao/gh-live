@@ -3,7 +3,8 @@
 #   - publish to npm: the binaries as ghwh@X.Y.Z-<os>-<cpu> (dist-tag <os>-<cpu>), then ghwh@X.Y.Z, via npm trusted publishing (OIDC, no token):
 #     each package needs a trusted publisher on npmjs.com: repo snomiao/github-webhooks, workflow release.yml.
 #     Versions already on npm are skipped (the first release was published by hand with `npm login`).
-#   - publish the crate when the CARGO_REGISTRY_TOKEN secret is set
+#   - publish the crate via crates.io trusted publishing (OIDC, no token; set up on crates.io/crates/ghwh/settings
+#     for snomiao/github-webhooks, workflow release.yml). Versions already on crates.io are skipped.
 #   - attach the binaries to a GitHub release
 # Run it by hand (workflow_dispatch) to only build the binaries, e.g. for a manual publish:
 #   gh workflow run release.yml && gh run download <run id> --pattern 'bins-*' --dir artifacts
@@ -44,8 +45,6 @@ jobs:
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     permissions: { contents: write, id-token: write }
-    env:
-      CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
     steps:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
@@ -69,8 +68,18 @@ jobs:
             tag=latest; [ "$d" != npm/dist/ghwh ] && tag=${d#npm/dist/ghwh-}
             npm publish "$d" --access public --provenance --tag "$tag"
           done
+      - name: Is this crate version new?
+        id: crate
+        run: |
+          v=${GITHUB_REF_NAME#v}
+          code=$(curl -s -o /dev/null -w '%{http_code}' -A "ghwh-release (github.com/snomiao/github-webhooks)" "https://crates.io/api/v1/crates/ghwh/$v")
+          if [ "$code" = 200 ]; then echo "ghwh $v is already on crates.io"; echo new=false >> "$GITHUB_OUTPUT"; else echo new=true >> "$GITHUB_OUTPUT"; fi
+      - uses: rust-lang/crates-io-auth-action@v1
+        if: steps.crate.outputs.new == 'true'
+        id: crates-auth
       - name: Publish to crates.io
-        if: env.CARGO_REGISTRY_TOKEN != ''
+        if: steps.crate.outputs.new == 'true'
+        env: { CARGO_REGISTRY_TOKEN: "${{ steps.crates-auth.outputs.token }}" }
         run: cargo publish --locked --manifest-path cli/Cargo.toml
       - name: GitHub release
         env: { GH_TOKEN: "${{ github.token }}" }
