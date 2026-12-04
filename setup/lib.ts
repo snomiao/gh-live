@@ -52,6 +52,20 @@ export function baseUrl(input: string): string {
   return u.replace(/\/(github\/stream|github|mcp)$/, "");
 }
 export const hookUrl = (base: string) => `${base}/github`;
+
+/** Whether two hook URLs point at the same endpoint: the host's case and trailing slashes don't count, so a
+ *  hook made as `https://Hooks.example.com/github/` is updated, not duplicated (a duplicate delivers every
+ *  event twice, under different delivery ids). */
+export function sameHookUrl(a: unknown, b: unknown): boolean {
+  if (typeof a !== "string" || typeof b !== "string") return false;
+  const norm = (s: string) => {
+    try {
+      const u = new URL(s.trim());
+      return `${u.protocol}//${u.host}${u.pathname.replace(/\/+$/, "")}${u.search}`;
+    } catch { return s.trim().replace(/\/+$/, ""); }
+  };
+  return norm(a) === norm(b);
+}
 export const mcpUrl = (base: string) => `${base}/mcp`;
 
 /** A hostname we could put a Worker custom domain on. */
@@ -164,7 +178,7 @@ const hooksPath = (h: { target: string; type: "repo" | "org" }) => (h.type === "
 export async function upsertHook(t: { target: string; type: "repo" | "org" }, url: string, secret: string): Promise<{ id: number } | { error: string }> {
   const list = await gh([`${hooksPath(t)}?per_page=100`]);
   if (!list.ok) return { error: ghHint(list.out, t) };
-  const existing = (Array.isArray(list.data) ? list.data : []).find((h: any) => h?.config?.url === url);
+  const existing = (Array.isArray(list.data) ? list.data : []).find((h: any) => sameHookUrl(h?.config?.url, url));
   const config = { url, content_type: "json", secret, insecure_ssl: "0" };
   const res = existing
     ? await gh(["-X", "PATCH", `${hooksPath(t)}/${existing.id}`], { active: true, events: GITHUB_EVENTS, config })

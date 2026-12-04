@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { baseUrl, configPath, deliveryHint, deployHint, isHostname, isWorkerName, parseAccounts, parseDeployUrl, parseTarget, wranglerToml } from "./lib.ts";
+import { baseUrl, configPath, deliveryHint, deployHint, isHostname, isWorkerName, parseAccounts, parseDeployUrl, parseTarget, sameHookUrl, wranglerToml } from "./lib.ts";
 
 test("baseUrl normalizes what people paste", () => {
   expect(baseUrl("hooks.example.com")).toBe("https://hooks.example.com");
@@ -61,4 +61,16 @@ test("wrangler.toml for a deployment", () => {
 test("delivery hints", () => {
   expect(deliveryHint({ status: "Invalid HTTP Response: 401", code: 401 })).toContain("secret");
   expect(deliveryHint({ status: "failed to connect to host", code: 0 })).toContain("couldn't connect");
+});
+
+test("sameHookUrl ignores trailing slashes and host case", () => {
+  const url = "https://hooks.example.com/github";
+  expect(sameHookUrl("https://hooks.example.com/github/", url)).toBe(true);
+  expect(sameHookUrl("https://Hooks.Example.COM/github//", url)).toBe(true);
+  expect(sameHookUrl(url, url)).toBe(true);
+  expect(sameHookUrl("https://hooks.example.com/github/stream", url)).toBe(false);
+  expect(sameHookUrl("https://other.example.com/github", url)).toBe(false);
+  expect(sameHookUrl("http://hooks.example.com/github", url)).toBe(false);
+  expect(sameHookUrl("https://hooks.example.com/GitHub", url)).toBe(false); // paths stay case-sensitive
+  expect(sameHookUrl(undefined, url)).toBe(false);
 });
