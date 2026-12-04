@@ -21,9 +21,14 @@ cpSync(join(root, "npm/ghwh/bin"), join(main, "bin"), { recursive: true });
 for (const f of readdirSync(join(root, "worker/src"))) {
   if (f.endsWith(".ts") && !f.endsWith(".test.ts")) cpSync(join(root, "worker/src", f), join(main, "worker/src", f));
 }
+const common = join(main, "worker/src/common.ts");
+writeFileSync(common, readFileSync(common, "utf8").replace(/export const VERSION = "[^"]*"/, `export const VERSION = "${version}"`));
 for (const f of ["README.md", "LICENSE"]) cpSync(join(root, f), join(main, f));
 const built = await Bun.build({ entrypoints: [join(root, "setup/setup.ts")], outdir: join(main, "dist"), naming: "setup.mjs", target: "node", format: "esm", minify: false });
 if (!built.success) { console.error(built.logs); process.exit(1); }
+// `ghwh/events`: the normalizer as a library (Node gets JS; TypeScript, bun and workerd get the source).
+const lib = await Bun.build({ entrypoints: [join(root, "worker/src/events.ts")], outdir: join(main, "dist"), naming: "events.mjs", target: "node", format: "esm", minify: false });
+if (!lib.success) { console.error(lib.logs); process.exit(1); }
 const pkg = JSON.parse(readFileSync(join(root, "npm/ghwh/package.json"), "utf8"));
 pkg.version = version;
 pkg.optionalDependencies = Object.fromEntries(TARGETS.map(t => [pkgName(t), `npm:ghwh@${platformVersion(version, t)}`]));

@@ -79,6 +79,21 @@ Every event has `seq`, `kind`, `action`, `repo`, `private` and `sender`, plus fi
 
 Field by field: [docs/protocol.md](docs/protocol.md).
 
+### Use the normalizer in your own code
+
+The signature check, the event summary and the filters are a library, so another hub or relay can produce
+exactly these events:
+
+```ts
+import { verifyGithubSignature, summarize, matches, type HookEvent } from "ghwh/events";
+
+if (!(await verifyGithubSignature(secret, req.headers.get("x-hub-signature-256"), body))) return new Response("bad signature", { status: 401 });
+const ev = summarize(req.headers.get("x-github-event"), JSON.parse(new TextDecoder().decode(body)));   // null: an event or action ghwh drops
+if (ev && matches({ repos: ["acme/*"], kinds: ["pr", "check"] }, ev)) { /* store, stream */ }
+```
+
+It has no dependencies and no Worker APIs, only Web Crypto. TypeScript, Bun and Workers get the source; Node gets `dist/events.mjs`.
+
 ## Without the wizard
 
 You can do everything setup does by hand with wrangler and the GitHub UI: [docs/manual-setup.md](docs/manual-setup.md).

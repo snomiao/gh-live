@@ -5,7 +5,7 @@
 export async function verifyGithubSignature(secret: string, header: string | null, body: ArrayBuffer | Uint8Array): Promise<boolean> {
   if (!secret || !header?.startsWith("sha256=")) return false;
   const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
-  const mac = new Uint8Array(await crypto.subtle.sign("HMAC", key, body));
+  const mac = new Uint8Array(await crypto.subtle.sign("HMAC", key, body as BufferSource));
   const want = [...mac].map(b => b.toString(16).padStart(2, "0")).join("");
   const got = header.slice("sha256=".length).toLowerCase();
   if (got.length !== want.length) return false;
