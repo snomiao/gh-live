@@ -1,0 +1,85 @@
+---
+name: deploy-hub
+description: Deploy or update a ghwh hub (the Cloudflare Worker) from this repo, hook GitHub repos to it, and verify events arrive. Use when asked to deploy, redeploy, update, or check the hub, or to hook a repo/org.
+---
+
+# Deploy the ghwh hub
+
+This works for people and for agents. Every step is one command with a check after it. Don't go on until the check passes.
+The setup wizard (`setup/setup.ts`) does the work. These steps run it without prompts so they're the same
+every time. To do it all by hand instead, see [docs/manual-setup.md](../../docs/manual-setup.md).
+
+## 0. Prerequisites
+
+```sh
+bun install                                  # from the repo root
+bun test                                     # the Worker and setup tests must pass before a deploy
+gh auth status                               # needed to hook repos (admin on them; orgs need -s admin:org_hook)
+```
+
+Cloudflare auth, one of these:
+- **Browser available:** `cd worker && npx wrangler login`
+- **Headless / agent:** `export CLOUDFLARE_API_TOKEN=…` (template "Edit Cloudflare Workers"; add Zone → DNS → Edit
+  for a custom domain) and `export CLOUDFLARE_ACCOUNT_ID=…` if the token can see more than one account.
+
+Check: `cd worker && npx wrangler whoami` prints the account.
+
+> **Agents:** if neither works, stop and ask the human to run `wrangler login` or provide a token. Never
+> make up an account, and never paste a token into a commit, a log, or an issue.
+
+## 1. Deploy (or redeploy)
+
+```sh
+bun setup/setup.ts --deploy --name ghwh --workers-dev --no-public
+#   custom domain instead:   --domain hooks.example.com   (its DNS must be on the same Cloudflare account)
+#   serve public repos' events without a key:   --public
+```
+
+- A first deploy generates the stream key and webhook secret. It stores them in `~/.config/ghwh/config.json`
+  (mode 0600) and sets them as Worker secrets.
+- A redeploy reuses the secrets in that file, so clients and hooks keep working. Redeploy from the machine
+  that holds the config, or copy the file there first.
+- **First Worker on the account:** open dash.cloudflare.com → Workers & Pages once to pick a `workers.dev`
+  subdomain. Deploys fail until you do.
+
+Check:
+```sh
+curl -s https://<hub>/                       # JSON shows "STREAM_KEY":true and "GITHUB_WEBHOOK_SECRET":true
+```
+A new custom domain can take a few minutes for DNS and the certificate. Retry the curl; don't redeploy.
+
+## 2. Hook repos
+
+```sh
+bun setup/setup.ts --repo OWNER/NAME         # one repo; repeat --repo for more
+bun setup/setup.ts --repo ORG                # a whole org (bare name)
+```
+
+The wizard creates each hook, pings it, and waits for the ping to reach the hub.
+
+Check:
+```sh
+bun setup/setup.ts --doctor                  # the hub and every recorded hook
+ghwh tail --kind ping --text                 # or watch pings arrive live
+```
+
+If a ping doesn't arrive, look at the hook's Recent Deliveries on GitHub:
+- **401:** the secret doesn't match.
+- **404:** the URL must end in `/github`.
+- **500:** the hub has no webhook secret.
+- **Connection error:** DNS or the certificate isn't ready yet.
+
+## 3. Connect other machines
+
+```sh
+bunx ghwh setup --connect https://<hub> --key <stream key>
+ghwh status
+```
+
+## Done when
+
+- `curl https://<hub>/` shows both secrets set.
+- `--doctor` reports every hook healthy.
+- A real event shows up in `ghwh list --limit 5 --text`. For example, comment on an issue in a hooked repo.
+
+Report the hub URL and the hooked repos. Don't report the key or the secret.

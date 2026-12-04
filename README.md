@@ -82,6 +82,7 @@ Field by field: [docs/protocol.md](docs/protocol.md).
 ## Without the wizard
 
 You can do everything setup does by hand with wrangler and the GitHub UI: [docs/manual-setup.md](docs/manual-setup.md).
+Deploying or updating the hub from a checkout of this repo, step by step with a check after each one: [skills/deploy-hub/SKILL.md](skills/deploy-hub/SKILL.md). Claude Code also loads it as the `deploy-hub` skill.
 That page also covers custom domains, org-wide hooks, using a GitHub App instead of per-repo hooks, and
 rotating keys.
 
