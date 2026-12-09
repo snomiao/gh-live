@@ -87,7 +87,7 @@ export async function handleMcp(req: Request, env: Env, hub: DurableObjectStub<H
       return ok({
         protocolVersion: PROTOCOLS.includes(asked) ? asked : PROTOCOLS[1],
         capabilities: { tools: { listChanged: false } },
-        serverInfo: { name: "ghwh", title: "GitHub webhook events", version: VERSION },
+        serverInfo: { name: "gh-live", title: "GitHub webhook events", version: VERSION },
         instructions: INSTRUCTIONS + (access === "public" ? " (No key: public repos only.)" : ""),
       });
     }

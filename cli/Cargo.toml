@@ -1,12 +1,12 @@
 [package]
-name = "ghwh"
-version = "0.2.1"
+name = "gh-live"
+version = "0.3.0"
 edition = "2021"
 rust-version = "1.80"
-description = "GitHub webhook events (PRs, issues, comments, reviews, CI, pushes) as JSON lines, for agents and scripts"
+description = "GitHub webhook events (PRs, issues, comments, reviews, CI, pushes) live as JSON lines, for agents and scripts. Formerly ghwh."
 license = "MIT"
-repository = "https://github.com/snomiao/github-webhooks"
-homepage = "https://github.com/snomiao/github-webhooks"
+repository = "https://github.com/snomiao/gh-live"
+homepage = "https://github.com/snomiao/gh-live"
 readme = "../README.md"
 keywords = ["github", "webhooks", "agents", "cli", "events"]
 categories = ["command-line-utilities", "development-tools"]

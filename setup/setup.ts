@@ -1,4 +1,4 @@
-// `ghwh setup`: deploy a hub to your Cloudflare account (or connect to one), hook GitHub repos/orgs
+// `gh-live setup`: deploy a hub to your Cloudflare account (or connect to one), hook GitHub repos/orgs
 // to it, and check each step until events actually arrive. Every prompt has a flag, so it also runs
 // without a TTY (CI, agents, headless servers).
 import * as p from "@clack/prompts";
@@ -7,23 +7,24 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import {
-  baseUrl, configPath, deliveryHint, deployHint, exists, gh, GITHUB_EVENTS, has, health, hookUrl, isHostname, isWorkerName,
+  baseUrl, configPath, envVar, deliveryHint, deployHint, exists, gh, GITHUB_EVENTS, has, health, hookUrl, isHostname, isWorkerName,
   lastDelivery, mcpCall, mcpUrl, newSecret, parseAccounts, parseDeployUrl, parseTarget, pingHook, readConfig, run, sleep,
   upsertHook, wranglerCommand, wranglerToml, writeConfig, type Config, type Hook,
 } from "./lib.ts";
 
-const HELP = `ghwh setup: deploy a hub on Cloudflare, hook GitHub repos to it, and check that events arrive.
+const HELP = `gh-live setup: deploy a hub on Cloudflare, hook GitHub repos to it, and check that events arrive.
 
-  bunx ghwh setup                         interactive
-  bunx ghwh setup --deploy --name ghwh --domain hooks.example.com --repo me/app --repo my-org
-  bunx ghwh setup --connect https://hooks.example.com --key …     use a hub someone else deployed
-  bunx ghwh setup --repo me/other          hook more repos (owner/name) or orgs (a bare name)
-  bunx ghwh setup --doctor                 check the hub and every hook
+  bunx gh-live setup                         interactive
+  bunx gh-live setup --deploy --name gh-live --domain hooks.example.com --repo me/app --repo my-org
+  bunx gh-live setup --connect https://hooks.example.com --key …     use a hub someone else deployed
+  bunx gh-live setup --repo me/other          hook more repos (owner/name) or orgs (a bare name)
+  bunx gh-live setup --doctor                 check the hub and every hook
 
 Flags: --deploy, --name <worker>, --domain <hostname> | --workers-dev, --public | --no-public,
        --connect <url>, --key <stream key>, --repo <owner/name|org> (repeatable), --doctor
 Env:   CLOUDFLARE_API_TOKEN (+ CLOUDFLARE_ACCOUNT_ID) to deploy without a browser;
-       GHWH_KEY / GHWH_WEBHOOK_SECRET to reuse existing secrets; GHWH_CONFIG for another config file.
+       GH_LIVE_KEY / GH_LIVE_WEBHOOK_SECRET to reuse existing secrets; GH_LIVE_CONFIG for another config file
+       (the old GHWH_* names work too).
 Config: ${configPath()}`;
 
 class Quit extends Error {}
@@ -66,11 +67,11 @@ export async function main(argv: string[]): Promise<number> {
       workersDev: !!values["workers-dev"], public: values["no-public"] ? false : values.public, repos: values.repo ?? [],
     };
   } catch (e: any) {
-    console.error(`ghwh setup: ${e.message}\n\n${HELP}`);
+    console.error(`gh-live setup: ${e.message}\n\n${HELP}`);
     return 1;
   }
 
-  p.intro("ghwh setup");
+  p.intro("gh-live setup");
   try {
     let cfg = readConfig();
     if (cfg) p.log.info(`Using ${configPath()} (hub ${cfg.url})`);
@@ -160,8 +161,8 @@ async function deploy(prev: Config | null, opts: Opts): Promise<Config> {
 
   // 2. What to deploy.
   const name = opts.name ?? (interactive()
-    ? await ask(() => p.text({ message: "Worker name", initialValue: prev?.worker?.name ?? "ghwh", validate: v => (isWorkerName(v ?? "") ? undefined : "lowercase letters, digits and dashes") }), "--name")
-    : prev?.worker?.name ?? "ghwh");
+    ? await ask(() => p.text({ message: "Worker name", initialValue: prev?.worker?.name ?? "gh-live", validate: v => (isWorkerName(v ?? "") ? undefined : "lowercase letters, digits and dashes") }), "--name")
+    : prev?.worker?.name ?? "gh-live");
   if (!isWorkerName(name)) throw new Quit(`bad worker name: ${name}`);
   let domain = opts.workersDev ? undefined : opts.domain;
   if (!opts.workersDev && domain === undefined) {
@@ -187,10 +188,10 @@ async function deploy(prev: Config | null, opts: Opts): Promise<Config> {
     : prev?.worker?.publicEvents ?? false);
 
   const worker = { name, domain, accountId, publicEvents };
-  const key = prev?.key ?? process.env.GHWH_KEY ?? newSecret();
-  const webhookSecret = prev?.webhookSecret ?? process.env.GHWH_WEBHOOK_SECRET ?? newSecret();
+  const key = prev?.key ?? envVar("KEY") ?? newSecret();
+  const webhookSecret = prev?.webhookSecret ?? envVar("WEBHOOK_SECRET") ?? newSecret();
 
-  // 3. Deploy from ~/.config/ghwh/deploy/<name>.
+  // 3. Deploy from ~/.config/gh-live/deploy/<name>.
   const dir = join(dirname(configPath()), "deploy", name);
   mkdirSync(join(dir, "src"), { recursive: true });
   const src = workerSource();
@@ -219,7 +220,7 @@ async function deploy(prev: Config | null, opts: Opts): Promise<Config> {
 
   // 5. Wait until the hub answers with both secrets in place.
   let url = domain ? `https://${domain}` : parseDeployUrl(deployed);
-  if (!url) url = baseUrl(await ask(() => p.text({ message: "Couldn't read the Worker's URL from wrangler. What is it?", placeholder: "https://ghwh.example.workers.dev" }), "--domain"));
+  if (!url) url = baseUrl(await ask(() => p.text({ message: "Couldn't read the Worker's URL from wrangler. What is it?", placeholder: "https://gh-live.example.workers.dev" }), "--domain"));
   await waitHealthy(url, !!domain);
 
   const cfg: Config = { url, key, webhookSecret, worker, hooks: prev?.url === url ? prev.hooks ?? [] : [] };
@@ -235,7 +236,7 @@ async function waitHealthy(url: string, customDomain: boolean): Promise<void> {
   let last = "";
   for (;;) {
     const h = await health(url);
-    if (typeof h !== "string" && h.secrets.GITHUB_WEBHOOK_SECRET && h.secrets.STREAM_KEY) { s.stop(`${url} answers (ghwh ${h.ghwh})`); return; }
+    if (typeof h !== "string" && h.secrets.GITHUB_WEBHOOK_SECRET && h.secrets.STREAM_KEY) { s.stop(`${url} answers (gh-live ${h.ghwh})`); return; }
     last = typeof h === "string" ? h : "secrets not visible yet";
     if (Date.now() > until) {
       s.stop(`${url} doesn't answer yet: ${last}`);
@@ -250,9 +251,9 @@ async function waitHealthy(url: string, customDomain: boolean): Promise<void> {
 /** The Worker's TypeScript: next to the bundled setup in the npm package, or in the repo. */
 function workerSource(): string {
   const here = dirname(fileURLToPath(import.meta.url));
-  const found = [process.env.GHWH_WORKER_SRC, join(here, "..", "worker", "src"), join(here, "worker", "src")]
+  const found = [envVar("WORKER_SRC"), join(here, "..", "worker", "src"), join(here, "worker", "src")]
     .find(d => d && exists(join(d, "index.ts")));
-  if (!found) throw new Quit("can't find the Worker source (set GHWH_WORKER_SRC)");
+  if (!found) throw new Quit("can't find the Worker source (set GH_LIVE_WORKER_SRC)");
   return found;
 }
 
@@ -265,10 +266,10 @@ async function connect(opts: Opts): Promise<Config> {
     const h = await health(url);
     if (typeof h !== "string") break;
     p.log.error(`${url}: ${h}`);
-    if (!interactive()) throw new Quit("not a ghwh hub");
+    if (!interactive()) throw new Quit("not a gh-live hub");
     url = "";
   }
-  let key = opts.key ?? process.env.GHWH_KEY;
+  let key = opts.key ?? envVar("KEY");
   for (;;) {
     if (key === undefined) key = (await ask(() => p.password({ message: "Stream key (leave empty for public repos only)" }), "--key")).trim() || undefined;
     try {
@@ -283,7 +284,7 @@ async function connect(opts: Opts): Promise<Config> {
   }
   const webhookSecret = interactive()
     ? (await ask(() => p.password({ message: "Webhook secret, to hook repos from this machine (leave empty to skip)" }), "")).trim() || undefined
-    : process.env.GHWH_WEBHOOK_SECRET;
+    : envVar("WEBHOOK_SECRET");
   const cfg: Config = { url, key, webhookSecret, hooks: [] };
   writeConfig(cfg);
   p.log.success(`Saved ${configPath()}`);
@@ -384,7 +385,7 @@ function manualHook(cfg: Config, targets: string[]): void {
       `  Secret:        the webhookSecret in ${configPath()}`,
       `  Events:        ${GITHUB_EVENTS.join(", ")}`,
       "",
-      `For: ${targets.join(", ")}. GitHub sends a ping when you save; \`bunx ghwh setup --doctor\` or \`ghwh tail --kind ping\` shows it arriving.`,
+      `For: ${targets.join(", ")}. GitHub sends a ping when you save; \`bunx gh-live setup --doctor\` or \`gh-live tail --kind ping\` shows it arriving.`,
     ].join("\n"),
     "Add the webhook",
   );
@@ -397,7 +398,7 @@ async function doctor(cfg: Config): Promise<void> {
   if (typeof h === "string") p.log.error(`${cfg.url}: ${h}`);
   else {
     const missing = Object.entries(h.secrets).filter(([, v]) => !v).map(([k]) => k);
-    (missing.length ? p.log.warn : p.log.success)(`${cfg.url}: ghwh ${h.ghwh}${missing.length ? `, missing secrets: ${missing.join(", ")}` : ""}, public events ${h.publicEvents ? "on" : "off"}`);
+    (missing.length ? p.log.warn : p.log.success)(`${cfg.url}: gh-live ${h.ghwh}${missing.length ? `, missing secrets: ${missing.join(", ")}` : ""}, public events ${h.publicEvents ? "on" : "off"}`);
   }
   try {
     const r = await mcpCall(cfg.url, cfg.key, "list_events", { limit: 1 });
@@ -417,15 +418,15 @@ function finish(cfg: Config): void {
   const conf = configPath();
   p.note(
     [
-      "ghwh status                                   check the connection",
-      "ghwh tail --text                              watch events live",
-      "ghwh wait --state ~/.ghwh/my-agent -t 600     block until the next event (agent loops)",
+      "gh-live status                                   check the connection",
+      "gh-live tail --text                              watch events live",
+      "gh-live wait --state ~/.gh-live/my-agent -t 600  block until the next event (agent loops)",
       "",
       "MCP (Claude Code; other clients take the same URL and header):",
-      `  claude mcp add --transport http ghwh ${mcpUrl(cfg.url)} \\`,
+      `  claude mcp add --transport http gh-live ${mcpUrl(cfg.url)} \\`,
       `    --header "Authorization: Bearer $(node -p "require('${conf}').key")"`,
       "",
-      "Other machines: bunx ghwh setup --connect " + cfg.url,
+      "Other machines: bunx gh-live setup --connect " + cfg.url,
       `(the stream key and webhook secret are in ${conf}; keep that file private)`,
     ].join("\n"),
     "Next",

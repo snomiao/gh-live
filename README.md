@@ -1,16 +1,19 @@
-# ghwh: GitHub webhooks for agents
+# gh-live: GitHub webhooks for agents
+
+> Formerly **ghwh** (repo `snomiao/github-webhooks`). The `ghwh` command, `GHWH_*` variables and `~/.config/ghwh/config.json`
+> still work; see [Renamed from ghwh](#renamed-from-ghwh).
 
 GitHub events (PRs, issues, comments, reviews, CI results, pushes) reach your agents and scripts within
 seconds, on any machine, with no open port. That includes laptops behind NAT, headless VPSes and a whole
 swarm of them at once.
 
 ```
-GitHub ──webhook──▶ your hub (Cloudflare Worker + Durable Object) ──▶ ghwh tail / ghwh wait   (WebSocket)
+GitHub ──webhook──▶ your hub (Cloudflare Worker + Durable Object) ──▶ gh-live tail / gh-live wait   (WebSocket)
                        signature check, last 1000 events, seq          └▶ any MCP client        (POST /mcp)
 ```
 
 - **You run your own hub.** It's a small Worker on your Cloudflare account; the free plan is enough. There is
-  no shared service and no default domain. `bunx ghwh setup` deploys it and hooks your repos.
+  no shared service and no default domain. `bunx gh-live setup` deploys it and hooks your repos.
 - **Every client reads the same ordered log.** Each event has an increasing `seq`. Clients resume from
   their last seq after a restart or disconnect, so nothing is missed. The hub keeps the last 1000 events.
 - **For agents.** Clients can be a CLI that prints JSON lines (`tail` for streaming tools, `wait` for agents that
@@ -20,40 +23,41 @@ GitHub ──webhook──▶ your hub (Cloudflare Worker + Durable Object) ─�
 ## Quick start
 
 ```sh
-bunx ghwh setup          # or: npx ghwh setup
+bunx gh-live setup          # or: npx gh-live setup
 ```
 
 The wizard checks every step and offers fixes until events actually arrive:
 
 1. **Cloudflare login:** in the browser, or with a pasted API token on servers without one.
 2. **Deploy:** the Worker, on `*.workers.dev` or on your own domain (`hooks.example.com`).
-3. **Secrets:** it generates the webhook secret and the stream key and stores them in `~/.config/ghwh/config.json` (0600).
+3. **Secrets:** it generates the webhook secret and the stream key and stores them in `~/.config/gh-live/config.json` (0600).
 4. **Hooks:** it adds webhooks to the repos or orgs you name (through `gh`), pings each one, and waits until the ping reaches the hub.
 
 Then:
 
 ```sh
-ghwh tail --text                                   # watch events live
-ghwh wait --state ~/.ghwh/my-agent -t 600          # block until the next event; exit 124 on timeout
-ghwh list --kind check --limit 5                   # recent CI results
+gh-live tail --text                                  # watch events live
+gh-live wait --state ~/.gh-live/my-agent -t 600       # block until the next event; exit 124 on timeout
+gh-live list --kind check --limit 5                   # recent CI results
 ```
 
-Install the CLI with `npm i -g ghwh` or `bun add -g ghwh`, which pull in a prebuilt binary, or with `cargo install ghwh`.
-Other machines only need `bunx ghwh setup --connect https://hooks.example.com` and the stream key.
+Install the CLI with `npm i -g gh-live` or `bun add -g gh-live`, which pull in a prebuilt binary, with `cargo install gh-live`,
+or as a GitHub CLI extension: `gh extension install snomiao/gh-live`, then `gh live tail`.
+Other machines only need `bunx gh-live setup --connect https://hooks.example.com` and the stream key.
 
 ## Use it from agents
 
 | Agent can… | Use |
 |---|---|
-| run a command and react to each output line (Claude Code's Monitor tool, `tail -f`-style tools) | `ghwh tail --repo owner/name` |
-| only run a command and read its result (pi, simple tool loops, cron) | `ghwh wait --state FILE -t 600` in a loop |
+| run a command and react to each output line (Claude Code's Monitor tool, `tail -f`-style tools) | `gh-live tail --repo owner/name` |
+| only run a command and read its result (pi, simple tool loops, cron) | `gh-live wait --state FILE -t 600` in a loop |
 | speak MCP | `https://<hub>/mcp`, tools `wait_events` and `list_events` |
 | anything else | the WebSocket at `wss://<hub>/github/stream` ([protocol](docs/protocol.md)) |
 
 ```sh
 # Claude Code: add the hub as an MCP server
-claude mcp add --transport http ghwh https://hooks.example.com/mcp \
-  --header "Authorization: Bearer $(node -p 'require(process.env.HOME+"/.config/ghwh/config.json").key')"
+claude mcp add --transport http gh-live https://hooks.example.com/mcp \
+  --header "Authorization: Bearer $(node -p 'require(process.env.HOME+"/.config/gh-live/config.json").key')"
 ```
 
 More, including prompts that work: [docs/agents.md](docs/agents.md).
@@ -85,10 +89,10 @@ The signature check, the event summary and the filters are a library, so another
 exactly these events:
 
 ```ts
-import { verifyGithubSignature, summarize, matches, type HookEvent } from "ghwh/events";
+import { verifyGithubSignature, summarize, matches, type HookEvent } from "gh-live/events";
 
 if (!(await verifyGithubSignature(secret, req.headers.get("x-hub-signature-256"), body))) return new Response("bad signature", { status: 401 });
-const ev = summarize(req.headers.get("x-github-event"), JSON.parse(new TextDecoder().decode(body)));   // null: an event or action ghwh drops
+const ev = summarize(req.headers.get("x-github-event"), JSON.parse(new TextDecoder().decode(body)));   // null: an event or action gh-live drops
 if (ev && matches({ repos: ["acme/*"], kinds: ["pr", "check"] }, ev)) { /* store, stream */ }
 ```
 
@@ -101,6 +105,17 @@ That page also covers custom domains, org-wide hooks, using a GitHub App instead
 rotating keys.
 
 Deploying or updating the hub from a checkout of this repo, step by step with a check after each one: [skills/deploy-hub/SKILL.md](skills/deploy-hub/SKILL.md). Claude Code also loads it as the `deploy-hub` skill.
+
+## Renamed from ghwh
+
+gh-live was published as `ghwh` up to 0.2.1. Nothing you already have stops working:
+
+- **Command:** the npm package installs both `gh-live` and `ghwh`. `cargo install gh-live` installs only `gh-live`.
+- **Config:** `~/.config/gh-live/config.json`. If only the old `~/.config/ghwh/config.json` exists, it is used.
+- **Environment:** `GH_LIVE_URL`, `GH_LIVE_KEY`, `GH_LIVE_CONFIG`, … The old `GHWH_*` names are read when the new ones are unset.
+- **Hubs:** a hub deployed by ghwh keeps its Worker name, secrets and events. Redeploying with `gh-live setup` keeps them too.
+  Its health JSON has the version under both `"gh-live"` and the old `"ghwh"`.
+- **Packages:** the `ghwh` npm package is deprecated and points here; the `ghwh` crate's last release says the same.
 
 ## Cost and limits
 

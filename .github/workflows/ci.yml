@@ -16,4 +16,4 @@ jobs:
       - run: cargo test --manifest-path cli/Cargo.toml --locked
       - run: cargo clippy --manifest-path cli/Cargo.toml --locked --all-targets -- -D warnings
       - run: bun scripts/build-npm.ts
-      - run: node npm/dist/ghwh/bin/ghwh.mjs setup --help
+      - run: node npm/dist/gh-live/bin/gh-live.mjs setup --help

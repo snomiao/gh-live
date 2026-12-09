@@ -1,4 +1,4 @@
-//! ghwh: GitHub webhook events from your ghwh hub, one JSON object per line.
+//! gh-live (formerly ghwh): GitHub webhook events from your gh-live hub, one JSON object per line.
 //!
 //! The hub (a Cloudflare Worker, see the repo README) stores each event with an increasing `seq` and
 //! serves them over a WebSocket at `<hub>/github/stream`:
@@ -6,7 +6,7 @@
 //!   ← {"type":"event","seq":N,"event":{…}}           replayed after SEQ, then live
 //!   ← {"type":"hello","last":N,"first":M,"more":bool}  after the replay; more = replay was capped,
 //!                                                    first = oldest seq the hub still keeps
-//! `--state FILE` keeps the last seq handled, so an agent calling `ghwh wait --state …` in a loop gets
+//! `--state FILE` keeps the last seq handled, so an agent calling `gh-live wait --state …` in a loop gets
 //! every event exactly once.
 
 use clap::{Args, Parser, Subcommand};
@@ -23,13 +23,14 @@ const NOW: u64 = 9_007_199_254_740_991;
 const KINDS: [&str; 7] = ["pr", "issue", "comment", "review", "check", "push", "ping"];
 
 #[derive(Parser)]
-#[command(version, about = "GitHub webhook events from your ghwh hub, one JSON object per line.",
-  after_help = "Hub and key: $GHWH_URL / $GHWH_KEY, else ~/.config/ghwh/config.json (written by `ghwh setup`).\n\
+#[command(version, about = "GitHub webhook events from your gh-live hub, one JSON object per line.",
+  after_help = "Hub and key: $GH_LIVE_URL / $GH_LIVE_KEY, else ~/.config/gh-live/config.json (written by `gh-live setup`).\n\
+The old names still work: the ghwh command, $GHWH_URL / $GHWH_KEY and ~/.config/ghwh/config.json.\n\
 Without a key you only see public repos' events, if the hub serves them.\n\
 Exit codes: 0 ok, 1 error, 2 unauthorized, 124 `wait` timed out.\n\n\
-Agent loop:  ghwh wait --state ~/.ghwh/my-agent --repo owner/name -t 600")]
+Agent loop:  gh-live wait --state ~/.gh-live/my-agent --repo owner/name -t 600")]
 struct Cli {
-    /// Hub URL, e.g. https://hooks.example.com (overrides $GHWH_URL and the config file).
+    /// Hub URL, e.g. https://hooks.example.com (overrides $GH_LIVE_URL and the config file).
     #[arg(long, global = true)]
     url: Option<String>,
     #[command(subcommand)]
@@ -64,7 +65,7 @@ enum Cmd {
     },
     /// Show which hub and key are in use, and whether the stream answers.
     Status,
-    /// Deploy a hub and hook repos, interactively (runs the npm package: bunx ghwh setup).
+    /// Deploy a hub and hook repos, interactively (runs the npm package: bunx gh-live setup).
     Setup {
         #[arg(trailing_var_arg = true, allow_hyphen_values = true)]
         args: Vec<String>,
@@ -155,15 +156,24 @@ impl Filter {
 #[derive(Debug)]
 enum Fail { Unauthorized, Other(String) }
 
-/// Hub stream URL and key: flag / env first, then the config file `ghwh setup` writes.
+/// Hub stream URL and key: flag / env first, then the config file `gh-live setup` writes.
 struct Hub { stream: String, key: Option<String> }
 
+/// `GH_LIVE_<name>`, else the old `GHWH_<name>` (gh-live was called ghwh), ignoring empty values.
+fn env(name: &str) -> Option<String> {
+    [format!("GH_LIVE_{name}"), format!("GHWH_{name}")].iter().find_map(|k| std::env::var(k).ok().filter(|v| !v.trim().is_empty()))
+}
+
+/// $GH_LIVE_CONFIG, else gh-live/config.json under $XDG_CONFIG_HOME or ~/.config, else the old ghwh/config.json there
+/// if only that one exists. Same lookup as setup/lib.ts.
 fn config_path() -> Option<PathBuf> {
-    if let Ok(p) = std::env::var("GHWH_CONFIG") { return Some(PathBuf::from(p)); }
+    if let Some(p) = env("CONFIG") { return Some(PathBuf::from(p)); }
     let base = std::env::var_os("XDG_CONFIG_HOME").map(PathBuf::from).filter(|p| p.is_absolute()).or_else(|| {
         std::env::var_os("HOME").or_else(|| std::env::var_os("USERPROFILE")).map(|h| PathBuf::from(h).join(".config"))
     })?;
-    Some(base.join("ghwh").join("config.json"))
+    let new = base.join("gh-live").join("config.json");
+    let old = base.join("ghwh").join("config.json");
+    Some(if !new.exists() && old.exists() { old } else { new })
 }
 
 /// https://host, host, wss://host/github/stream … → wss://host/github/stream
@@ -179,14 +189,13 @@ fn stream_url(url: &str) -> String {
 }
 
 fn hub(flag: Option<String>) -> Result<Hub, String> {
-    let env = |k: &str| std::env::var(k).ok().filter(|v| !v.trim().is_empty());
     let file: Option<Value> = config_path().and_then(|p| std::fs::read_to_string(p).ok()).and_then(|t| serde_json::from_str(&t).ok());
     let from_file = |k: &str| file.as_ref().and_then(|f| f.get(k)).and_then(Value::as_str).map(str::to_string).filter(|v| !v.is_empty());
-    let url = flag.or_else(|| env("GHWH_URL")).or_else(|| from_file("url")).ok_or_else(|| {
-        format!("no hub configured: run `bunx ghwh setup`, or set GHWH_URL (and GHWH_KEY){}",
+    let url = flag.or_else(|| env("URL")).or_else(|| from_file("url")).ok_or_else(|| {
+        format!("no hub configured: run `bunx gh-live setup`, or set GH_LIVE_URL (and GH_LIVE_KEY){}",
             config_path().map(|p| format!(" — looked in {}", p.display())).unwrap_or_default())
     })?;
-    Ok(Hub { stream: stream_url(&url), key: env("GHWH_KEY").or_else(|| from_file("key")) })
+    Ok(Hub { stream: stream_url(&url), key: env("KEY").or_else(|| from_file("key")) })
 }
 
 fn read_state(p: &Path) -> Option<u64> { std::fs::read_to_string(p).ok()?.trim().parse().ok() }
@@ -274,11 +283,11 @@ async fn follow(hub: &Hub, run: &Run, deadline: Option<Instant>, mut on: impl Fn
                     // Hello comes after the replay, so compare with where the replay began. (A `wait`
                     // that gets its events during the replay stops before hello and can't warn.)
                     if start != NOW && start > 0 && first > start + 1 && !warned_gap {
-                        eprintln!("ghwh: events {}..{} were dropped from the hub before we read them (it keeps the last 1000)", start + 1, first - 1);
+                        eprintln!("gh-live: events {}..{} were dropped from the hub before we read them (it keeps the last 1000)", start + 1, first - 1);
                         warned_gap = true;
                     }
                     if since == NOW { since = last; }
-                    else if since > last { eprintln!("ghwh: the hub's log restarted (at {last}, we were at {since}); reading it from the start"); since = 0; again = true; return false; }
+                    else if since > last { eprintln!("gh-live: the hub's log restarted (at {last}, we were at {since}); reading it from the start"); since = 0; again = true; return false; }
                     else if more { again = true; return false; } // replay was capped: fetch the rest
                     else { since = since.max(last); } // seen everything visible up to `last`
                 }
@@ -298,7 +307,7 @@ async fn follow(hub: &Hub, run: &Run, deadline: Option<Instant>, mut on: impl Fn
             Err(Fail::Unauthorized) => return Err(Fail::Unauthorized),
             Err(Fail::Other(e)) => {
                 if deadline.is_some_and(|d| Instant::now() >= d) { return Ok(false); }
-                eprintln!("ghwh: {e}; reconnecting in {backoff}s");
+                eprintln!("gh-live: {e}; reconnecting in {backoff}s");
                 sleep(Duration::from_secs(backoff)).await;
                 backoff = (backoff * 2).min(60);
             }
@@ -316,23 +325,23 @@ async fn main() {
     let cli = Cli::parse();
     let code = match real_main(cli).await {
         Ok(c) => c,
-        Err(Fail::Unauthorized) => { eprintln!("ghwh: unauthorized (check GHWH_KEY or the key in the config file; without a key the hub must serve public events)"); 2 }
-        Err(Fail::Other(e)) => { eprintln!("ghwh: {e}"); 1 }
+        Err(Fail::Unauthorized) => { eprintln!("gh-live: unauthorized (check GH_LIVE_KEY or the key in the config file; without a key the hub must serve public events)"); 2 }
+        Err(Fail::Other(e)) => { eprintln!("gh-live: {e}"); 1 }
     };
     std::process::exit(code);
 }
 
-/// `ghwh setup` lives in the npm package (it drives wrangler and gh); run it with bunx or npx.
+/// `gh-live setup` lives in the npm package (it drives wrangler and gh); run it with bunx or npx.
 fn setup(args: &[String]) -> i32 {
-    let pkg = format!("ghwh@{}", env!("CARGO_PKG_VERSION"));
+    let pkg = format!("gh-live@{}", env!("CARGO_PKG_VERSION"));
     for (cmd, pre) in [("bunx", vec![pkg.as_str()]), ("npx", vec!["-y", pkg.as_str()])] {
         match std::process::Command::new(cmd).args(&pre).arg("setup").args(args).status() {
             Ok(s) => return s.code().unwrap_or(1),
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => continue,
-            Err(e) => { eprintln!("ghwh: {cmd}: {e}"); return 1; }
+            Err(e) => { eprintln!("gh-live: {cmd}: {e}"); return 1; }
         }
     }
-    eprintln!("ghwh: setup needs Bun or Node.js (it runs `bunx {pkg} setup`). Install one, or follow the manual guide: https://github.com/snomiao/github-webhooks/blob/main/docs/manual-setup.md");
+    eprintln!("gh-live: setup needs Bun or Node.js (it runs `bunx {pkg} setup`). Install one, or follow the manual guide: https://github.com/snomiao/gh-live/blob/main/docs/manual-setup.md");
     1
 }
 
@@ -340,7 +349,7 @@ async fn real_main(cli: Cli) -> Result<i32, Fail> {
     if let Cmd::Setup { args } = &cli.cmd { return Ok(setup(args)); }
     let hub = hub(cli.url).map_err(Fail::Other)?;
     let save = |state: &Option<PathBuf>, seq: u64| {
-        if let Some(p) = state { if let Err(e) = write_state(p, seq) { eprintln!("ghwh: state {}: {e}", p.display()); } }
+        if let Some(p) = state { if let Err(e) = write_state(p, seq) { eprintln!("gh-live: state {}: {e}", p.display()); } }
     };
     match cli.cmd {
         Cmd::Setup { .. } => unreachable!(),

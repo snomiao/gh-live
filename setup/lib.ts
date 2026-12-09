@@ -1,4 +1,4 @@
-// Helpers for `ghwh setup`: config file, commands, wrangler, gh and the hub's own endpoints.
+// Helpers for `gh-live setup`: config file, commands, wrangler, gh and the hub's own endpoints.
 // Kept free of prompts so `bun test` covers them.
 import { spawn } from "node:child_process";
 import { randomBytes } from "node:crypto";
@@ -20,11 +20,19 @@ export type Config = {
 
 // ---- config ---------------------------------------------------------------------------------
 
-/** Same lookup as the Rust CLI: $GHWH_CONFIG, else $XDG_CONFIG_HOME or ~/.config, then ghwh/config.json. */
-export function configPath(env = process.env): string {
-  if (env.GHWH_CONFIG) return env.GHWH_CONFIG;
+/** `GH_LIVE_<name>`, else the old `GHWH_<name>` (gh-live was called ghwh); empty counts as unset. */
+export function envVar(name: string, env: Record<string, string | undefined> = process.env): string | undefined {
+  return env[`GH_LIVE_${name}`]?.trim() || env[`GHWH_${name}`]?.trim() || undefined;
+}
+
+/** Same lookup as the Rust CLI: $GH_LIVE_CONFIG, else gh-live/config.json under $XDG_CONFIG_HOME or ~/.config,
+ *  else the old ghwh/config.json there if only that one exists. */
+export function configPath(env: Record<string, string | undefined> = process.env, exists = existsSync): string {
+  const set = envVar("CONFIG", env);
+  if (set) return set;
   const base = env.XDG_CONFIG_HOME?.startsWith("/") ? env.XDG_CONFIG_HOME : join(homedir(), ".config");
-  return join(base, "ghwh", "config.json");
+  const next = join(base, "gh-live", "config.json"), old = join(base, "ghwh", "config.json");
+  return !exists(next) && exists(old) ? old : next;
 }
 
 export function readConfig(path = configPath()): Config | null {
@@ -125,10 +133,10 @@ export function parseAccounts(whoami: string): { name: string; id: string }[] {
 /** The workers.dev URL `wrangler deploy` printed, if any. */
 export const parseDeployUrl = (out: string) => /https:\/\/[a-z0-9.-]+\.workers\.dev/i.exec(out)?.[0] ?? null;
 
-/** wrangler.toml for the deploy directory setup keeps under ~/.config/ghwh/deploy/<name>. */
+/** wrangler.toml for the deploy directory setup keeps under ~/.config/gh-live/deploy/<name>. */
 export function wranglerToml(w: NonNullable<Config["worker"]>): string {
   return [
-    `# Written by \`ghwh setup\`; re-run it to change this deployment.`,
+    `# Written by \`gh-live setup\`; re-run it to change this deployment.`,
     `name = ${JSON.stringify(w.name)}`,
     `main = "src/index.ts"`,
     `compatibility_date = "2026-09-01"`,
@@ -217,7 +225,8 @@ export function deliveryHint(d: { status: string; code: number }): string {
 
 // ---- the hub --------------------------------------------------------------------------------
 
-export type Health = { ghwh: string; secrets: { GITHUB_WEBHOOK_SECRET: boolean; STREAM_KEY: boolean }; publicEvents: boolean };
+/** `ghwh` is the old name of the version field; hubs send both. */
+export type Health = { "gh-live"?: string; ghwh: string; secrets: { GITHUB_WEBHOOK_SECRET: boolean; STREAM_KEY: boolean }; publicEvents: boolean };
 
 export async function health(base: string, timeoutMs = 10_000): Promise<Health | string> {
   try {
@@ -225,9 +234,9 @@ export async function health(base: string, timeoutMs = 10_000): Promise<Health |
     const text = await r.text();
     try {
       const j = JSON.parse(text);
-      if (j?.ghwh) return j as Health;
+      if (j?.["gh-live"] || j?.ghwh) return { ...j, ghwh: j["gh-live"] ?? j.ghwh } as Health;
     } catch { /* not ours */ }
-    return `HTTP ${r.status}: not a ghwh hub (${text.slice(0, 80).trim()})`;
+    return `HTTP ${r.status}: not a gh-live hub (${text.slice(0, 80).trim()})`;
   } catch (e: any) {
     const cause = e?.cause?.code ?? e?.cause?.message;
     return e?.name === "TimeoutError" ? `no answer in ${timeoutMs / 1000}s` : `${e?.message ?? e}${cause ? ` (${cause})` : ""}`;

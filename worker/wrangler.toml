@@ -1,6 +1,6 @@
-# The Worker as `ghwh setup` deploys it. Setup writes its own copy with your Worker name and (optional)
+# The Worker as `gh-live setup` deploys it. Setup writes its own copy with your Worker name and (optional)
 # custom domain, so nothing here is specific to one deployment; this file is for `wrangler dev` and tests.
-name = "ghwh"
+name = "gh-live"
 main = "src/index.ts"
 compatibility_date = "2026-09-01"
 workers_dev = true

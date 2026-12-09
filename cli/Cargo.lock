@@ -264,8 +264,8 @@ dependencies = [
 ]
 
 [[package]]
-name = "ghwh"
-version = "0.2.1"
+name = "gh-live"
+version = "0.3.0"
 dependencies = [
  "clap",
  "futures-util",

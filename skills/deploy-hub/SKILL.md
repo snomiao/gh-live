@@ -1,9 +1,9 @@
 ---
 name: deploy-hub
-description: Deploy or update a ghwh hub (the Cloudflare Worker) from this repo, hook GitHub repos to it, and verify events arrive. Use when asked to deploy, redeploy, update, or check the hub, or to hook a repo/org.
+description: Deploy or update a gh-live hub (the Cloudflare Worker) from this repo, hook GitHub repos to it, and verify events arrive. Use when asked to deploy, redeploy, update, or check the hub, or to hook a repo/org.
 ---
 
-# Deploy the ghwh hub
+# Deploy the gh-live hub
 
 This works for people and for agents. Every step is one command with a check after it. Don't go on until the check passes.
 The setup wizard (`setup/setup.ts`) does the work. These steps run it without prompts so they're the same
@@ -30,12 +30,12 @@ Check: `cd worker && npx wrangler whoami` prints the account.
 ## 1. Deploy (or redeploy)
 
 ```sh
-bun setup/setup.ts --deploy --name ghwh --workers-dev --no-public
+bun setup/setup.ts --deploy --name gh-live --workers-dev --no-public
 #   custom domain instead:   --domain hooks.example.com   (its DNS must be on the same Cloudflare account)
 #   serve public repos' events without a key:   --public
 ```
 
-- A first deploy generates the stream key and webhook secret. It stores them in `~/.config/ghwh/config.json`
+- A first deploy generates the stream key and webhook secret. It stores them in `~/.config/gh-live/config.json`
   (mode 0600) and sets them as Worker secrets.
 - A redeploy reuses the secrets in that file, so clients and hooks keep working. Redeploy from the machine
   that holds the config, or copy the file there first.
@@ -60,7 +60,7 @@ The wizard creates each hook, pings it, and waits for the ping to reach the hub.
 Check:
 ```sh
 bun setup/setup.ts --doctor                  # the hub and every recorded hook
-ghwh tail --kind ping --text                 # or watch pings arrive live
+gh-live tail --kind ping --text                 # or watch pings arrive live
 ```
 
 If a ping doesn't arrive, look at the hook's Recent Deliveries on GitHub:
@@ -72,14 +72,14 @@ If a ping doesn't arrive, look at the hook's Recent Deliveries on GitHub:
 ## 3. Connect other machines
 
 ```sh
-bunx ghwh setup --connect https://<hub> --key <stream key>
-ghwh status
+bunx gh-live setup --connect https://<hub> --key <stream key>
+gh-live status
 ```
 
 ## Done when
 
 - `curl https://<hub>/` shows both secrets set.
 - `--doctor` reports every hook healthy.
-- A real event shows up in `ghwh list --limit 5 --text`. For example, comment on an issue in a hooked repo.
+- A real event shows up in `gh-live list --limit 5 --text`. For example, comment on an issue in a hooked repo.
 
 Report the hub URL and the hooked repos. Don't report the key or the secret.

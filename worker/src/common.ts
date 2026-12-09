@@ -2,7 +2,7 @@
 import type { HookEvent } from "./events.ts";
 import type { Hub } from "./index.ts";
 
-export const VERSION = "0.2.1"; // stamped from cli/Cargo.toml by scripts/build-npm.ts
+export const VERSION = "0.3.0"; // stamped from cli/Cargo.toml by scripts/build-npm.ts
 export type Env = { GITHUB_WEBHOOK_SECRET: string; STREAM_KEY: string; PUBLIC_EVENTS?: string; HUB: DurableObjectNamespace<Hub> };
 /** "key": every event; "public": only events from repos GitHub marked public. */
 export type Access = "key" | "public";

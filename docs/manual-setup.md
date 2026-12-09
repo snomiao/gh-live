@@ -1,12 +1,12 @@
 # Manual setup
 
-This page does by hand everything `bunx ghwh setup` does, so you can see each piece or automate it your own
+This page does by hand everything `bunx gh-live setup` does, so you can see each piece or automate it your own
 way. You need a Cloudflare account (the free plan is enough) and admin rights on the repos you want to hook.
 
 ## 1. Deploy the Worker
 
 ```sh
-git clone https://github.com/snomiao/github-webhooks && cd github-webhooks
+git clone https://github.com/snomiao/gh-live && cd github-webhooks
 bun install                       # or npm install
 cd worker
 npx wrangler login                # or: export CLOUDFLARE_API_TOKEN=… (template "Edit Cloudflare Workers")
@@ -25,11 +25,11 @@ Then deploy and set the two secrets:
 
 ```sh
 npx wrangler deploy               # prints the URL: https://<name>.<subdomain>.workers.dev
-mkdir -p ~/.config/ghwh && umask 077
+mkdir -p ~/.config/gh-live && umask 077
 WEBHOOK_SECRET=$(openssl rand -hex 32); KEY=$(openssl rand -hex 32)
 echo "$WEBHOOK_SECRET" | npx wrangler secret put GITHUB_WEBHOOK_SECRET
 echo "$KEY" | npx wrangler secret put STREAM_KEY
-printf '{"url":"%s","key":"%s","webhookSecret":"%s"}\n' "https://<your hub>" "$KEY" "$WEBHOOK_SECRET" > ~/.config/ghwh/config.json
+printf '{"url":"%s","key":"%s","webhookSecret":"%s"}\n' "https://<your hub>" "$KEY" "$WEBHOOK_SECRET" > ~/.config/gh-live/config.json
 ```
 
 Check it: `curl https://<your hub>/` shows `"STREAM_KEY":true` and `"GITHUB_WEBHOOK_SECRET":true`.
@@ -82,7 +82,7 @@ The hub checks the signature the same way, so nothing else changes.
 GitHub sends a `ping` when a hook is created. You can watch for it with:
 
 ```sh
-ghwh tail --kind ping --text
+gh-live tail --kind ping --text
 ```
 
 If it doesn't arrive, open the hook's Recent Deliveries in GitHub:
@@ -96,22 +96,22 @@ If it doesn't arrive, open the hook's Recent Deliveries in GitHub:
 On each machine:
 
 ```sh
-bunx ghwh setup --connect https://<your hub>          # asks for the key and writes ~/.config/ghwh/config.json
+bunx gh-live setup --connect https://<your hub>          # asks for the key and writes ~/.config/gh-live/config.json
 # or
-export GHWH_URL=https://<your hub> GHWH_KEY=…
-ghwh status
+export GH_LIVE_URL=https://<your hub> GH_LIVE_KEY=…
+gh-live status
 ```
 
 ## Rotating keys
 
 - **Stream key:** `wrangler secret put STREAM_KEY` with a new value, then update every client's config.
 - **Webhook secret:** `wrangler secret put GITHUB_WEBHOOK_SECRET`, then update each hook's secret
-  (`bunx ghwh setup --repo OWNER/NAME` does that, after you put the new value in the config file's `webhookSecret`).
+  (`bunx gh-live setup --repo OWNER/NAME` does that, after you put the new value in the config file's `webhookSecret`).
 
 ## Removing it
 
 ```sh
 gh api -X DELETE repos/OWNER/NAME/hooks/HOOK_ID     # for each hook (setup records the ids in the config)
 npx wrangler delete --name <worker name>
-rm -r ~/.config/ghwh
+rm -r ~/.config/gh-live
 ```

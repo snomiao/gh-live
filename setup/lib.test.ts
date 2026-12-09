@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { baseUrl, configPath, deliveryHint, deployHint, isHostname, isWorkerName, parseAccounts, parseDeployUrl, parseTarget, sameHookUrl, wranglerToml } from "./lib.ts";
+import { baseUrl, configPath, deliveryHint, envVar, deployHint, isHostname, isWorkerName, parseAccounts, parseDeployUrl, parseTarget, sameHookUrl, wranglerToml } from "./lib.ts";
 
 test("baseUrl normalizes what people paste", () => {
   expect(baseUrl("hooks.example.com")).toBe("https://hooks.example.com");
@@ -11,10 +11,24 @@ test("baseUrl normalizes what people paste", () => {
   expect(baseUrl("ws://localhost:8787/github/stream")).toBe("http://localhost:8787");
 });
 
-test("config path follows GHWH_CONFIG, then XDG_CONFIG_HOME", () => {
-  expect(configPath({ GHWH_CONFIG: "/x/c.json" })).toBe("/x/c.json");
-  expect(configPath({ XDG_CONFIG_HOME: "/xdg" })).toBe("/xdg/ghwh/config.json");
-  expect(configPath({ XDG_CONFIG_HOME: "relative" })).toEndWith("/.config/ghwh/config.json");
+test("config path follows GH_LIVE_CONFIG (or the old GHWH_CONFIG), then XDG_CONFIG_HOME", () => {
+  const none = () => false;
+  expect(configPath({ GH_LIVE_CONFIG: "/x/c.json", GHWH_CONFIG: "/y/c.json" }, none)).toBe("/x/c.json");
+  expect(configPath({ GHWH_CONFIG: "/y/c.json" }, none)).toBe("/y/c.json");
+  expect(configPath({ XDG_CONFIG_HOME: "/xdg" }, none)).toBe("/xdg/gh-live/config.json");
+  expect(configPath({ XDG_CONFIG_HOME: "relative" }, none)).toEndWith("/.config/gh-live/config.json");
+});
+
+test("an existing ghwh/config.json is used until there is a gh-live one", () => {
+  const only = (...ps: string[]) => (p: string) => ps.includes(p);
+  expect(configPath({ XDG_CONFIG_HOME: "/xdg" }, only("/xdg/ghwh/config.json"))).toBe("/xdg/ghwh/config.json");
+  expect(configPath({ XDG_CONFIG_HOME: "/xdg" }, only("/xdg/ghwh/config.json", "/xdg/gh-live/config.json"))).toBe("/xdg/gh-live/config.json");
+});
+
+test("env vars: GH_LIVE_* first, then GHWH_*; empty counts as unset", () => {
+  expect(envVar("KEY", { GH_LIVE_KEY: "a", GHWH_KEY: "b" })).toBe("a");
+  expect(envVar("KEY", { GH_LIVE_KEY: " ", GHWH_KEY: "b" })).toBe("b");
+  expect(envVar("KEY", {})).toBeUndefined();
 });
 
 test("targets, names, hostnames", () => {

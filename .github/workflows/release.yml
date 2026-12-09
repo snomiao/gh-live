@@ -1,11 +1,11 @@
 # Push a tag vX.Y.Z (matching cli/Cargo.toml) to release:
 #   - build the binaries for every target in scripts/targets.ts
-#   - publish to npm: the binaries as ghwh@X.Y.Z-<os>-<cpu> (dist-tag <os>-<cpu>), then ghwh@X.Y.Z, via npm trusted publishing (OIDC, no token):
-#     each package needs a trusted publisher on npmjs.com: repo snomiao/github-webhooks, workflow release.yml.
+#   - publish to npm: the binaries as gh-live@X.Y.Z-<os>-<cpu> (dist-tag <os>-<cpu>), then gh-live@X.Y.Z, via npm trusted publishing (OIDC, no token):
+#     the package needs a trusted publisher on npmjs.com: repo snomiao/gh-live, workflow release.yml.
 #     Versions already on npm are skipped (the first release was published by hand with `npm login`).
-#   - publish the crate via crates.io trusted publishing (OIDC, no token; set up on crates.io/crates/ghwh/settings
-#     for snomiao/github-webhooks, workflow release.yml). Versions already on crates.io are skipped.
-#   - attach the binaries to a GitHub release
+#   - publish the crate via crates.io trusted publishing (OIDC, no token; set up on crates.io/crates/gh-live/settings
+#     for snomiao/gh-live, workflow release.yml). Versions already on crates.io are skipped.
+#   - attach the binaries to a GitHub release, as archives and as gh-live-<os>-<arch>[.exe] so `gh extension install snomiao/gh-live` works
 # Run it by hand (workflow_dispatch) to only build the binaries, e.g. for a manual publish:
 #   gh workflow run release.yml && gh run download <run id> --pattern 'bins-*' --dir artifacts
 name: Release
@@ -35,7 +35,7 @@ jobs:
       - shell: bash
         run: |
           mkdir -p bins/${{ matrix.target }}
-          exe=ghwh; [[ "${{ matrix.target }}" == *windows* ]] && exe=ghwh.exe
+          exe=gh-live; [[ "${{ matrix.target }}" == *windows* ]] && exe=gh-live.exe
           cp cli/target/${{ matrix.target }}/release/$exe bins/${{ matrix.target }}/
       - uses: actions/upload-artifact@v4
         with: { name: "bins-${{ matrix.target }}", path: bins, if-no-files-found: error }
@@ -62,18 +62,18 @@ jobs:
       - name: Publish to npm
         run: |
           npm install -g npm@latest   # trusted publishing needs npm >= 11.5.1
-          for d in npm/dist/ghwh-* npm/dist/ghwh; do
+          for d in npm/dist/gh-live-* npm/dist/gh-live; do
             id=$(node -p "const p=require('./$d/package.json'); p.name+'@'+p.version")
             if npm view "$id" version >/dev/null 2>&1; then echo "skip $id: already on npm"; continue; fi
-            tag=latest; [ "$d" != npm/dist/ghwh ] && tag=${d#npm/dist/ghwh-}
+            tag=latest; [ "$d" != npm/dist/gh-live ] && tag=${d#npm/dist/gh-live-}
             npm publish "$d" --access public --provenance --tag "$tag"
           done
       - name: Is this crate version new?
         id: crate
         run: |
           v=${GITHUB_REF_NAME#v}
-          code=$(curl -s -o /dev/null -w '%{http_code}' -A "ghwh-release (github.com/snomiao/github-webhooks)" "https://crates.io/api/v1/crates/ghwh/$v")
-          if [ "$code" = 200 ]; then echo "ghwh $v is already on crates.io"; echo new=false >> "$GITHUB_OUTPUT"; else echo new=true >> "$GITHUB_OUTPUT"; fi
+          code=$(curl -s -o /dev/null -w '%{http_code}' -A "gh-live-release (github.com/snomiao/gh-live)" "https://crates.io/api/v1/crates/gh-live/$v")
+          if [ "$code" = 200 ]; then echo "gh-live $v is already on crates.io"; echo new=false >> "$GITHUB_OUTPUT"; else echo new=true >> "$GITHUB_OUTPUT"; fi
       - uses: rust-lang/crates-io-auth-action@v1
         if: steps.crate.outputs.new == 'true'
         id: crates-auth
@@ -85,9 +85,12 @@ jobs:
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
           mkdir -p release
+          # gh extension names: gh-live-<os>-<arch> with Go's os/arch words.
+          declare -A gh=( [aarch64-apple-darwin]=darwin-arm64 [x86_64-apple-darwin]=darwin-amd64
+            [aarch64-unknown-linux-musl]=linux-arm64 [x86_64-unknown-linux-musl]=linux-amd64 [x86_64-pc-windows-msvc]=windows-amd64 )
           for d in artifacts/*/; do
             t=$(basename "$d")
-            if [ -f "$d/ghwh.exe" ]; then (cd "$d" && zip -q "../../release/ghwh-$t.zip" ghwh.exe)
-            else chmod +x "$d/ghwh"; tar -C "$d" -czf "release/ghwh-$t.tar.gz" ghwh; fi
+            if [ -f "$d/gh-live.exe" ]; then (cd "$d" && zip -q "../../release/gh-live-$t.zip" gh-live.exe); cp "$d/gh-live.exe" "release/gh-live-${gh[$t]}.exe"
+            else chmod +x "$d/gh-live"; tar -C "$d" -czf "release/gh-live-$t.tar.gz" gh-live; cp "$d/gh-live" "release/gh-live-${gh[$t]}"; fi
           done
           gh release create "$GITHUB_REF_NAME" release/* --generate-notes --verify-tag

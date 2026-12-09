@@ -1,7 +1,7 @@
 # Protocol
 
-This page is the stream contract: anything that serves ghwh events (this hub, or another service that
-reuses `ghwh/events`) should keep these shapes and this WebSocket protocol, so `ghwh` clients and agents work
+This page is the stream contract: anything that serves gh-live events (this hub, or another service that
+reuses `gh-live/events`) should keep these shapes and this WebSocket protocol, so `gh-live` clients and agents work
 against it unchanged.
 
 The hub has three endpoints:
@@ -12,7 +12,7 @@ The hub has three endpoints:
 `GET /` is a health check:
 
 ```json
-{"ghwh":"0.2.1","secrets":{"GITHUB_WEBHOOK_SECRET":true,"STREAM_KEY":true},"publicEvents":false}
+{"gh-live":"0.3.0","ghwh":"0.3.0","secrets":{"GITHUB_WEBHOOK_SECRET":true,"STREAM_KEY":true},"publicEvents":false}
 ```
 
 ## Access

@@ -1,4 +1,4 @@
-// ghwh: GitHub webhooks → a Durable Object log → a WebSocket stream and an MCP endpoint, so agents
+// gh-live (formerly ghwh): GitHub webhooks → a Durable Object log → a WebSocket stream and an MCP endpoint, so agents
 // and scripts get PR/issue events in seconds without opening a port.
 //
 //   POST /github           GitHub's payload URL. Signature-checked; kept events are stored once per
@@ -53,8 +53,9 @@ export default {
       return new Response(seq ? `stored ${seq}` : "duplicate", { status: 202 });
     }
     if (path === "/" || path === "/github") {
-      // Health check for `ghwh setup`: says whether both secrets are in place, never their values.
-      return Response.json({ ghwh: VERSION, secrets: { GITHUB_WEBHOOK_SECRET: !!env.GITHUB_WEBHOOK_SECRET, STREAM_KEY: !!env.STREAM_KEY }, publicEvents: publicEnabled(env) });
+      // Health check for `gh-live setup`: says whether both secrets are in place, never their values.
+      // "ghwh" repeats the version under the old name, for setup and clients from before the rename.
+      return Response.json({ "gh-live": VERSION, ghwh: VERSION, secrets: { GITHUB_WEBHOOK_SECRET: !!env.GITHUB_WEBHOOK_SECRET, STREAM_KEY: !!env.STREAM_KEY }, publicEvents: publicEnabled(env) });
     }
     return new Response("not found", { status: 404 });
   },
