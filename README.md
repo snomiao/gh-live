@@ -43,6 +43,8 @@ gh-live list --kind check --limit 5                   # recent CI results
 
 Install the CLI with `npm i -g gh-live` or `bun add -g gh-live`, which pull in a prebuilt binary, with `cargo install gh-live`,
 or as a GitHub CLI extension: `gh extension install snomiao/gh-live`, then `gh live tail`.
+
+The npm launcher uses Bun when installed. On a Node-only machine its install script selects Node and starts the same Rust binary. For pnpm installations that block scripts, approve the install script for `gh-live`. Both `gh-live` and `ghwh` run the native commands. The `setup` wizard and the `gh-live/events` library ship with the main npm package.
 Other machines only need `bunx gh-live setup --connect https://hooks.example.com` and the stream key.
 
 ## Use it from agents

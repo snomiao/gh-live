@@ -15,11 +15,9 @@
   },
   "files": ["bin", "dist", "worker", "README.md", "LICENSE"],
   "engines": { "node": ">=18" },
-  "optionalDependencies": {
-    "gh-live-darwin-arm64": "npm:gh-live@0.3.0-darwin-arm64",
-    "gh-live-darwin-x64": "npm:gh-live@0.3.0-darwin-x64",
-    "gh-live-linux-arm64": "npm:gh-live@0.3.0-linux-arm64",
-    "gh-live-linux-x64": "npm:gh-live@0.3.0-linux-x64",
-    "gh-live-win32-x64": "npm:gh-live@0.3.0-win32-x64"
+  "rustify": {
+    "mode": "hybrid",
+    "rootEnv": "GH_LIVE_PACKAGE_ROOT",
+    "bins": { "gh-live": "gh-live", "ghwh": "gh-live" }
   }
 }

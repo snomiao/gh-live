@@ -9,6 +9,8 @@
 //! `--state FILE` keeps the last seq handled, so an agent calling `gh-live wait --state …` in a loop gets
 //! every event exactly once.
 
+mod js_fallback;
+
 use clap::{Args, Parser, Subcommand};
 use futures_util::{SinkExt, StreamExt};
 use serde_json::{json, Value};
@@ -322,6 +324,15 @@ fn emit(line: &str) -> bool {
 
 #[tokio::main(flavor = "current_thread")]
 async fn main() {
+    // The npm entry owns setup and the two binary-override variables. A Cargo
+    // or GH extension install keeps its existing standalone setup path.
+    let routed = std::env::var_os("GH_LIVE_DISPATCHED_BINARY").is_some();
+    let setup = std::env::args_os().nth(1).is_some_and(|arg| arg == "setup");
+    let override_binary = ["GH_LIVE_BINARY", "GHWH_BINARY"].iter()
+        .any(|name| std::env::var_os(name).is_some_and(|value| !value.is_empty()));
+    if (setup || (override_binary && !routed)) && js_fallback::package_root().is_some() {
+        js_fallback::run("bin/gh-live.mjs");
+    }
     let cli = Cli::parse();
     let code = match real_main(cli).await {
         Ok(c) => c,
