@@ -1,8 +1,8 @@
 # Push a tag vX.Y.Z (matching cli/Cargo.toml) to release:
 #   - build the binaries for every target in scripts/targets.ts
 #   - publish to npm: the binaries as gh-live@X.Y.Z-<os>-<cpu> (dist-tag <os>-<cpu>), then gh-live@X.Y.Z, via npm trusted publishing (OIDC, no token):
-#     the package needs a trusted publisher on npmjs.com: repo snomiao/gh-live, workflow release.yml.
-#     Versions already on npm are skipped (the first release was published by hand with `npm login`).
+#     configure the new npm package gh-live for repo snomiao/gh-live, workflow release.yml before a release.
+#     The first publication under the gh-live name is a separate release step. Existing versions are skipped.
 #   - publish the crate via crates.io trusted publishing (OIDC, no token; set up on crates.io/crates/gh-live/settings
 #     for snomiao/gh-live, workflow release.yml). Versions already on crates.io are skipped.
 #   - attach the binaries to a GitHub release, as archives and as gh-live-<os>-<arch>[.exe] so `gh extension install snomiao/gh-live` works
