@@ -920,3 +920,33 @@ fn run_list_follow_prints_the_snapshot_then_a_marker_row_per_change() {
     assert!(rest[1].starts_with("-\t"), "{}", rest[1]);
     assert_eq!(out.code, 0, "--count reached");
 }
+
+#[test]
+fn requests_run_in_parallel_but_never_more_than_eight_at_once() {
+    use std::sync::atomic::{AtomicUsize, Ordering};
+    let (now, peak) = (AtomicUsize::new(0), AtomicUsize::new(0));
+    let tasks: Vec<Task> = (0..40u64)
+        .map(|i| -> Task {
+            let (now, peak) = (&now, &peak);
+            Box::new(move || {
+                let cur = now.fetch_add(1, Ordering::SeqCst) + 1;
+                peak.fetch_max(cur, Ordering::SeqCst);
+                std::thread::sleep(std::time::Duration::from_millis(5));
+                now.fetch_sub(1, Ordering::SeqCst);
+                if i == 7 { Err(Fallback(Reason::Http(404))) } else { Ok(json!(i)) }
+            })
+        })
+        .collect();
+    let results = par(tasks);
+    // order is the order of the tasks, errors stay where they were
+    assert_eq!(results.len(), 40);
+    for (i, r) in results.iter().enumerate() {
+        match r {
+            Ok(v) => assert_eq!(v, &json!(i as u64)),
+            Err(e) => assert_eq!((i, e), (7, &Fallback(Reason::Http(404)))),
+        }
+    }
+    let peak = peak.load(Ordering::SeqCst);
+    assert!((2..=MAX_IN_FLIGHT).contains(&peak), "peak {peak}");
+    assert!(par(Vec::new()).is_empty());
+}

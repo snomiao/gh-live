@@ -27,7 +27,7 @@ use crate::render::json::{canonical, project, to_gh_string, validate_fields, RUN
 use crate::render::table::run_list_row;
 use crate::render::time::{elapsed, fuzzy_ago, parse_rfc3339};
 use serde_json::{json, Map, Value};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, VecDeque};
 use std::sync::Mutex;
 
 const ZERO_TIME: &str = "0001-01-01T00:00:00Z";
@@ -88,12 +88,27 @@ fn s<'a>(v: &'a Value, key: &str) -> &'a str { v.get(key).and_then(Value::as_str
 
 type Task<'a> = Box<dyn FnOnce() -> Res<Value> + Send + 'a>;
 
-/// Run the requests at the same time (one scoped thread each) and return their results in order.
+/// At most this many requests are in flight at once (a matrix run has hundreds of jobs, each with an annotations
+/// request; gh asks one at a time, and the API's secondary limits dislike hundreds at once).
+const MAX_IN_FLIGHT: usize = 8;
+
+/// Run the requests at the same time (a few scoped threads taking from one queue) and return their results in
+/// the order of `tasks`. A panic in a task panics the caller after the other threads are done.
 fn par<'a>(tasks: Vec<Task<'a>>) -> Vec<Res<Value>> {
+    let n = tasks.len();
+    let queue: Mutex<VecDeque<(usize, Task<'a>)>> = Mutex::new(tasks.into_iter().enumerate().collect());
+    let results: Mutex<Vec<Option<Res<Value>>>> = Mutex::new((0..n).map(|_| None).collect());
     std::thread::scope(|scope| {
-        let handles: Vec<_> = tasks.into_iter().map(|t| scope.spawn(t)).collect();
-        handles.into_iter().map(|h| h.join().unwrap_or_else(|e| std::panic::resume_unwind(e))).collect()
-    })
+        for _ in 0..n.min(MAX_IN_FLIGHT) {
+            scope.spawn(|| loop {
+                let next = queue.lock().unwrap_or_else(|e| e.into_inner()).pop_front();
+                let Some((i, task)) = next else { break };
+                let r = task();
+                results.lock().unwrap_or_else(|e| e.into_inner())[i] = Some(r);
+            });
+        }
+    });
+    results.into_inner().unwrap_or_else(|e| e.into_inner()).into_iter().map(|r| r.unwrap_or_else(|| Err(parse_err()))).collect()
 }
 
 fn get<'a>(t: &'a dyn Transport, path: String) -> Task<'a> {
