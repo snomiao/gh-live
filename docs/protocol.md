@@ -12,8 +12,11 @@ The hub has three endpoints:
 `GET /` is a health check:
 
 ```json
-{"gh-live":"0.4.0","ghwh":"0.4.0","secrets":{"GITHUB_WEBHOOK_SECRET":true,"STREAM_KEY":true},"publicEvents":false}
+{"gh-live":"0.4.0","ghwh":"0.4.0","secrets":{"GITHUB_WEBHOOK_SECRET":true,"STREAM_KEY":true},"publicEvents":false,"features":["apps"]}
 ```
+
+`features` lists optional hub abilities (`apps`: the hub can create and hold GitHub Apps). Clients ignore names they
+do not know. Older hubs omit the field.
 
 ## Access
 
@@ -36,12 +39,15 @@ The client sends one frame first. Leave `auth` out for keyless access:
 - `all`: `true` sends every kind. Without it you get only the classic set: `pr`
   opened/reopened/ready_for_review/converted_to_draft/closed, `issue` opened/reopened/closed, and `ping`.
   That keeps old clients working when new kinds are added.
+- `touch` (optional): `true` also sends `touch` events (see [touch](#touch)). A hub that does not know the field
+  ignores it. Listing `"touch"` in a `kinds` array in the first frame does the same; no other `kinds` filtering
+  happens on the hub, so filter by kind on your side.
 
 The hub then sends:
 
 ```json
 {"type":"event","seq":41,"event":{"kind":"pr","action":"opened","repo":"acme/app",…}}
-{"type":"hello","last":57,"first":1,"more":false}
+{"type":"hello","last":57,"first":1,"more":false,"epoch":"3f9c1a07b2e84d5516aa90cd"}
 {"type":"event","seq":58,"event":{…}}
 ```
 
@@ -56,6 +62,10 @@ The events before `hello` are the replay; the ones after it arrive live.
   `false` means you have every event you can see through `last`, so set `since = max(since, last)`.
   Filtering is per client, so `last` can be above the last event you got.
 - `last < since` means the hub's log was reset (for example, a new deployment). Start over from 0.
+- `epoch`: a random id for this log, made once when the hub's storage is created and unchanged by reconnects,
+  hibernation or redeploys. If it differs from the one you saw on an earlier connection, the log was reset even
+  if its seqs have since grown past your cursor (where `last < since` cannot see it): treat everything you hold
+  as stale and start over. Hubs from before 0.5 do not send it, so a missing `epoch` means "cannot tell".
 
 The client can send `ping` (text) at any time and the hub answers `pong`; send one every 30s or so to keep
 proxies from closing the socket. Close codes:
@@ -75,7 +85,7 @@ This is the Streamable HTTP transport with JSON responses and no sessions. Send
 Both return `{events: [{seq, …event}], next_since, last, first}`. Pass `next_since` back as `since` and you
 see every event exactly once.
 - `repos` takes `owner/name` or `owner/*`.
-- `kinds` defaults to every kind except `ping`.
+- `kinds` defaults to every kind except `ping`. `touch` is not offered here and never returned, even if asked for.
 
 ## Events
 
@@ -83,7 +93,7 @@ Every event has these fields:
 
 | field | |
 |---|---|
-| `kind` | `pr`, `issue`, `comment`, `review`, `check`, `push`, `ping`, `install` |
+| `kind` | `pr`, `issue`, `comment`, `review`, `check`, `push`, `ping`, `install`, and `touch` (opt-in) |
 | `action` | see each kind |
 | `repo` | `owner/name`; `owner/*` for an org hook's ping and for `install` |
 | `private` | `false` only when GitHub said the repo is public |
@@ -148,5 +158,23 @@ account the app is installed on, and `private` is always true.
 - `selection`: `all` (every repo, new ones included) or `selected`
 - `repos`: the repos the action is about (all of them for created/deleted, the added or removed ones otherwise), at most 100
 - `count`: how many there were
+
+**`touch`** (opt-in; `pull_request`, `issues`, `issue_comment`, `pull_request_review_comment`,
+`pull_request_review`, `workflow_run`): "something about this item changed". It exists so a client that mirrors
+GitHub state (the `gh-live pr list --follow` family) knows when to refetch. It carries no content.
+- Delivery: only to a WebSocket client whose first frame has `"touch": true` (or `"touch"` in `kinds`). It is never
+  sent to default clients, `gh-live tail`/`watch`/`wait`/`list`, or MCP. A keyless client with the opt-in still
+  gets only public repos' touches. Touch events take seqs in the same 1000-event log as every other event.
+- `item`: `pr`, `issue`, `run`, `comment` or `review`
+- `action`: for `pr`: edited, assigned, unassigned, review_requested, review_request_removed, milestoned,
+  demilestoned, auto_merge_enabled, auto_merge_disabled, locked, unlocked. For `issue`: edited, assigned,
+  unassigned, milestoned, demilestoned, typed, untyped, pinned, unpinned, transferred, deleted, locked, unlocked.
+  For `comment`: edited, deleted. For `review`: edited, dismissed. For `run`: requested, in_progress
+- `number`: the PR or issue (for a comment or review, the one it belongs to). Not set for runs
+- `id`: the comment, review or run id, when GitHub sent one
+- `updated_at`: the item's own `updated_at` from the payload (the review's `submitted_at` if that is all there is),
+  when present. Compare it with what you fetched to tell a stale read from an up-to-date one
+- `on`: `issue` or `pr`, for comments
+- `attempt`, `status`, `name`, `branch`, `sha`, `url`: runs only (`url` is the run's page)
 
 Titles are cut at 300 characters and bodies at 1000. Everything else stays at GitHub: use `url`, or the API.

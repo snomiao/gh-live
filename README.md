@@ -91,6 +91,24 @@ add `--json` for JSON lines. Lines are flushed as they arrive. When the reader e
 
 More, including prompts that work: [docs/agents.md](docs/agents.md).
 
+## Fast `gh` commands
+
+`gh-live` also answers a few read-only `gh` commands itself, with the same output and fewer round trips:
+`pr list|view|checks`, `issue list|view` and `run list|view|watch`. Anything it is not sure about runs the real
+`gh` with your exact arguments.
+
+```sh
+gh-live pr list -R owner/name                    # same bytes as `gh pr list`, from one request
+gh-live run list -R owner/name --follow          # the list, then a +/~/- line per change, woken by the hub
+gh live pr checks 123                            # as a gh extension
+gh-live shim install                             # then plain `gh pr list` goes through it too
+GH_LIVE_DISABLE=1 gh pr list                     # kill switch: always the real gh
+```
+
+What is served, what is handed to `gh`, the shim, `--follow`, how fresh it is, one deviation from `gh` (watch
+commands reprint a block only when it changed) and the switches `GH_LIVE_DISABLE`, `GH_LIVE_TRACE`,
+`GH_LIVE_EXPERIMENTAL` and `GH_LIVE_VERIFY`: [docs/gh-compat.md](docs/gh-compat.md).
+
 ## Events
 
 Every event has `seq`, `kind`, `action`, `repo`, `private` and `sender`, plus fields for its kind:
@@ -105,6 +123,7 @@ Every event has `seq`, `kind`, `action`, `repo`, `private` and `sender`, plus fi
 | `push` | pushed (default branch only) | `push` |
 | `ping` | ping | `ping` (when a hook is created or pinged) |
 | `install` | created, deleted, suspend, unsuspend, new_permissions_accepted, added, removed | `installation`, `installation_repositories` (GitHub Apps) |
+| `touch` (opt-in) | edited, assigned, milestoned, review_requested, in_progress, … | the same GitHub events: "this item changed", see below |
 
 ```json
 {"seq":42,"kind":"check","action":"completed","repo":"acme/app","private":false,"sender":"alice","source":"workflow_run",
@@ -112,6 +131,12 @@ Every event has `seq`, `kind`, `action`, `repo`, `private` and `sender`, plus fi
 ```
 
 Field by field: [docs/protocol.md](docs/protocol.md).
+
+`touch` is for clients that mirror GitHub state, such as `gh-live pr list --follow`: an edit, an assignee, a
+milestone or a run starting says "refetch this", with no content. It is sent only to a WebSocket client that asks
+for it (`"touch": true` in its first frame). `tail`, `watch`, `wait`, `list` and MCP never include it. The `hello`
+frame carries an `epoch`, an id for the hub's log that changes if the log is reset
+([docs/protocol.md](docs/protocol.md#hello)).
 
 ### Use the normalizer in your own code
 
