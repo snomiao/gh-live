@@ -584,3 +584,14 @@ fn the_table_after_the_watch_loop_is_the_sorted_slice_sorted_again() {
     }
     assert!(moved > 0, "at least one golden table moves when sorted twice");
 }
+
+#[test]
+fn a_repeated_or_padded_json_flag_is_gh_s() {
+    let flag = |a: &[&str]| {
+        let a: Vec<String> = a.iter().map(|s| s.to_string()).collect();
+        matches!(CHECKS.parse(&a), Err(Fallback(Reason::Flag(_))))
+    };
+    assert!(flag(&["1", "--json", "name", "--json", "bucket"]));
+    assert!(flag(&["1", "--json", "name, bucket"]));
+    assert!(!flag(&["1", "--json", "name,bucket"]));
+}

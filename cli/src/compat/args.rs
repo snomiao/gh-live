@@ -22,8 +22,9 @@ pub struct FlagSpec {
 
 /// `-R/--repo OWNER/REPO`, the only global flag.
 pub const REPO: FlagSpec = FlagSpec { long: "repo", short: Some('R'), takes_value: true, repeatable: false };
-/// `--json f1,f2`.
-pub const JSON: FlagSpec = FlagSpec { long: "json", short: None, takes_value: true, repeatable: false };
+/// `--json f1,f2`. Repeatable on purpose: gh accumulates `--json a --json b`, so `Parsed::from_raw` sees every
+/// value and hands a repeated flag to gh instead of serving only the last one.
+pub const JSON: FlagSpec = FlagSpec { long: "json", short: None, takes_value: true, repeatable: true };
 /// `-L/--limit N`.
 pub const LIMIT: FlagSpec = FlagSpec { long: "limit", short: Some('L'), takes_value: true, repeatable: false };
 

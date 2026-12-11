@@ -497,6 +497,12 @@ fn run_list_parse_table() {
     for a in [&["-L", "0"][..], &["-L", "x"], &["-s", "bogus"], &["extra"], &["--timeout", "5"], &["--count", "2"], &["--json", "nope"], &["--json", "jobs"], &["--json", ""]] {
         assert!(flag(a), "{a:?}");
     }
+    // gh's enum flag rejects an empty status; a repeated --json is the union of the fields; fields are not trimmed.
+    for a in [&["-s", ""][..], &["--status="], &["--json", "databaseId", "--json", "status"], &["--json", "databaseId, status"], &["--json", " status"]] {
+        assert!(flag(a), "{a:?}");
+    }
+    let vflag = |a: &[&str]| matches!(VIEW.parse(&strs(a)), Err(Fallback(Reason::Flag(_))));
+    assert!(vflag(&["1", "--json", "databaseId", "--json", "status"]) && vflag(&["1", "--json", "databaseId, status"]));
     assert_eq!(LIST.feature(&LIST.parse(&strs(&[])).unwrap()), Feature::RunListText);
     assert_eq!(LIST.feature(&LIST.parse(&strs(&["--json", "status"])).unwrap()), Feature::RunListJson);
 }

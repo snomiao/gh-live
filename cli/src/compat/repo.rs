@@ -40,21 +40,30 @@ pub fn resolve(raw: &Raw, env: &dyn Fn(&str) -> Option<String>, cwd: &Path) -> R
     from_config(&config, &global)
 }
 
-/// `OWNER/REPO`, `github.com/OWNER/REPO` or a github.com URL, as typed after `-R` or in `GH_REPO`.
+/// `OWNER/REPO`, `github.com/OWNER/REPO` or a plain `https://github.com/OWNER/REPO`, as typed after `-R` or in
+/// `GH_REPO`. Strict on purpose: gh does not trim, does not drop a `.git` suffix from a plain name (that repo
+/// does not exist) and only knows lower-case URL schemes, so each of those is gh's to report. The lenient
+/// parsing is `parse_remote_url`, for the URLs in `.git/config`.
 pub(crate) fn from_spec(spec: &str) -> Res<Repo> {
-    let spec = spec.trim();
-    if spec.contains("://") || spec.contains('@') { return parse_remote_url(spec); }
+    if spec.contains("://") || spec.contains('@') {
+        let plain = spec.starts_with("https://") || spec.starts_with("http://");
+        if !plain || spec.contains('@') || spec.trim_end_matches('/').ends_with(".git") { return Err(Fallback(Reason::Repo)); }
+        return parse_remote_url(spec);
+    }
+    // GitHub has no repo named `x.git`: gh asks for it and fails, so it is gh's to report.
+    if spec.ends_with(".git") { return Err(Fallback(Reason::Repo)); }
     let parts: Vec<&str> = spec.split('/').collect();
     match parts.as_slice() {
-        [owner, name] => repo_of(owner, name),
-        [host, owner, name] if is_github(host) => repo_of(owner, name),
+        [owner, name] => repo_of(owner, name, false),
+        [host, owner, name] if is_github(host) => repo_of(owner, name, false),
         [_, _, _] => Err(Fallback(Reason::Host)),
         _ => Err(Fallback(Reason::Repo)),
     }
 }
 
-fn repo_of(owner: &str, name: &str) -> Res<Repo> {
-    let name = name.strip_suffix(".git").unwrap_or(name);
+/// `strip_git` drops a `.git` suffix: right for a git remote URL, wrong for `-R` and `GH_REPO`.
+fn repo_of(owner: &str, name: &str, strip_git: bool) -> Res<Repo> {
+    let name = if strip_git { name.strip_suffix(".git").unwrap_or(name) } else { name };
     let word = |s: &str| !s.is_empty() && s.chars().all(|c| c.is_ascii_alphanumeric() || matches!(c, '-' | '_' | '.'));
     if word(owner) && word(name) { Ok(Repo { owner: owner.to_string(), name: name.to_string() }) } else { Err(Fallback(Reason::Repo)) }
 }
@@ -62,7 +71,6 @@ fn repo_of(owner: &str, name: &str) -> Res<Repo> {
 /// The repo of a git remote URL on github.com: `https://github.com/o/r.git`, `git@github.com:o/r`,
 /// `ssh://git@github.com[:22]/o/r`, `git://github.com/o/r`. Credentials in the URL are dropped, never kept.
 fn parse_remote_url(url: &str) -> Res<Repo> {
-    let url = url.trim();
     let (host, path) = if let Some((scheme, rest)) = url.split_once("://") {
         if !matches!(scheme.to_ascii_lowercase().as_str(), "https" | "http" | "ssh" | "git" | "git+ssh" | "ssh+git") {
             return Err(Fallback(Reason::Repo));
@@ -81,7 +89,7 @@ fn parse_remote_url(url: &str) -> Res<Repo> {
     let path = path.split(['?', '#']).next().unwrap_or("").trim_matches('/');
     let mut seg = path.split('/');
     match (seg.next(), seg.next(), seg.next()) {
-        (Some(owner), Some(name), None) => repo_of(owner, name),
+        (Some(owner), Some(name), None) => repo_of(owner, name, true),
         _ => Err(Fallback(Reason::Repo)),
     }
 }
@@ -224,7 +232,7 @@ fn from_config(local: &str, global: &str) -> Res<Repo> {
     let mut resolved: Option<Repo> = None;
     for (_, (url, mark)) in ordered {
         let Some(url) = url else { continue };
-        let repo = parse_remote_url(&rewrite(url))?;
+        let repo = parse_remote_url(rewrite(url).trim())?;
         match mark.as_deref() {
             Some("base") if resolved.is_none() => resolved = Some(repo.clone()),
             Some(m) if m.contains('/') && resolved.is_none() => resolved = Some(from_spec(m)?),
@@ -258,6 +266,20 @@ mod tests {
         for bad in ["", "a", "a/", "/b", "a/b/c/d", "a b/c", "a/b c"] {
             assert_eq!(from_spec(bad), Err(Fallback(Reason::Repo)), "{bad:?}");
         }
+    }
+
+    #[test]
+    fn spec_is_strict_where_gh_is() {
+        // gh: not trimmed, no .git strip on a plain name, lower-case schemes only.
+        for bad in [
+            " a/b", "a/b ", "a/b.git", "github.com/a/b.git", "https://github.com/a/b.git", "HTTPS://github.com/a/b",
+            "git@github.com:a/b", "https://u@github.com/a/b", " https://github.com/a/b",
+        ] {
+            assert_eq!(from_spec(bad), Err(Fallback(Reason::Repo)), "{bad:?}");
+        }
+        // The lenient path stays for remotes in .git/config.
+        assert_eq!(parse_remote_url("https://github.com/a/b.git"), Ok(repo("a", "b")));
+        assert_eq!(from_config("[remote \"origin\"]\n url = https://github.com/a/b.git\n", ""), Ok(repo("a", "b")));
     }
 
     #[test]

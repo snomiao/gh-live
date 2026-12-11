@@ -443,7 +443,7 @@ impl Command for RunList {
             return Err(flag("limit")); // gh: "invalid limit"
         }
         if let Some(status) = p.raw.value("status") {
-            if !status.is_empty() && !STATUSES.contains(&status) {
+            if !STATUSES.contains(&status) {
                 return Err(flag("status"));
             }
         }

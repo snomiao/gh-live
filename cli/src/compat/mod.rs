@@ -221,6 +221,8 @@ fn serve(cmd: &'static dyn Command, group: &str, sub: &str, rest: &[String], d: 
     let allowed = |f: Feature| gate::allowed_with(f, d.graduated, experimental.as_deref());
 
     // 2. stdout must be a pipe or a file, and nobody forced terminal behavior.
+    // GH_DEBUG makes gh trace its requests on stderr, which a served command does not do.
+    if set(d.env, "GH_DEBUG") { return Err(Reason::Flag("GH_DEBUG".into()).into_fell()); }
     if (d.tty)() || set(d.env, "GH_FORCE_TTY") || (d.env)("CLICOLOR_FORCE").is_some_and(|v| !v.is_empty() && v != "0") {
         return Err(Reason::Tty.into_fell());
     }
@@ -330,10 +332,13 @@ fn serve_one_shot(cmd: &dyn Command, parsed: &Parsed, repo: &Repo, d: &Deps, out
     if parsed.json.is_none() && snapshot.items.is_empty() { return Err(Reason::Empty.into_fell()); }
     let output = cmd.render(&snapshot, parsed, d.clock)?;
     if parsed.json.is_none() && output.stdout.is_empty() { return Err(Reason::Empty.into_fell()); }
-    let _ = out.write_all(output.stdout.as_bytes());
-    let _ = out.flush();
+    // A reader that went away: gh dies of SIGPIPE (the shell sees 141); other write errors are gh's exit 1.
+    let written = out.write_all(output.stdout.as_bytes()).and_then(|_| out.flush());
     let _ = err.write_all(output.stderr.as_bytes());
     let _ = err.flush();
+    if let Err(e) = written {
+        return Ok(if e.kind() == std::io::ErrorKind::BrokenPipe { 141 } else { 1 });
+    }
     Ok(output.code)
 }
 

@@ -111,6 +111,17 @@ struct Case {
     graduated: Vec<Feature>,
     /// A directory holding a repo whose origin is github.com/cfg/repo, unless None.
     repo_dir: Option<TempDir>,
+    /// Make every write to stdout fail with this error.
+    fail_out: Option<std::io::ErrorKind>,
+}
+
+/// A stdout that has gone away.
+struct FailWriter(std::io::ErrorKind);
+
+impl Write for FailWriter {
+    fn write(&mut self, _: &[u8]) -> std::io::Result<usize> { Err(self.0.into()) }
+
+    fn flush(&mut self) -> std::io::Result<()> { Err(self.0.into()) }
 }
 
 impl Case {
@@ -125,6 +136,7 @@ impl Case {
             reply: two_items(),
             graduated: Vec::new(),
             repo_dir: Some(repo_dir),
+            fail_out: None,
         }
     }
 
@@ -137,6 +149,8 @@ impl Case {
     fn reply(mut self, r: Reply) -> Case { self.reply = r; self }
 
     fn graduated(mut self, f: &[Feature]) -> Case { self.graduated = f.to_vec(); self }
+
+    fn fail_out(mut self, kind: std::io::ErrorKind) -> Case { self.fail_out = Some(kind); self }
 
     fn no_repo_dir(mut self) -> Case { self.repo_dir = None; self }
 
@@ -174,7 +188,10 @@ impl Case {
             clock: &clock,
         };
         let (mut out, mut err) = (Vec::new(), Vec::new());
-        let outcome = route(&self.argv, &deps, &mut out, &mut err);
+        let outcome = match self.fail_out {
+            Some(kind) => route(&self.argv, &deps, &mut FailWriter(kind), &mut err),
+            None => route(&self.argv, &deps, &mut out, &mut err),
+        };
         let run = Run {
             outcome,
             out: String::from_utf8(out).unwrap(),
@@ -366,6 +383,44 @@ fn a_terminal_is_gh_s() {
     Case::new(&["gh-live", "pr", "list"]).exp().env("CLICOLOR_FORCE", "0").run().assert_served(ROWS);
     let run = Case::new(&["gh-live", "pr", "list"]).exp().tty().run();
     assert_eq!((run.transports, run.calls.len()), (0, 0), "no fetch when stdout is a terminal");
+}
+
+#[test]
+fn a_failed_write_is_not_exit_zero() {
+    use std::io::ErrorKind;
+    // gh dies of SIGPIPE when the reader goes away (the shell sees 141); any other write error is exit 1.
+    let run = Case::new(&["gh-live", "pr", "list"]).exp().fail_out(ErrorKind::BrokenPipe).run();
+    assert!(matches!(run.outcome, Outcome::Done { code: 141, .. }), "{:?}", run.outcome);
+    let run = Case::new(&["gh-live", "pr", "list"]).exp().fail_out(ErrorKind::StorageFull).run();
+    assert!(matches!(run.outcome, Outcome::Done { code: 1, .. }), "{:?}", run.outcome);
+}
+
+#[test]
+fn gh_debug_is_gh_s() {
+    Case::new(&["gh-live", "pr", "list"]).exp().env("GH_DEBUG", "api").run().assert_clean_exec(reason(Reason::Flag("GH_DEBUG".into())));
+    Case::new(&["gh-live", "pr", "list"]).exp().env("GH_DEBUG", "1").run().assert_clean_exec(reason(Reason::Flag("GH_DEBUG".into())));
+    Case::new(&["gh-live", "pr", "list"]).exp().env("GH_DEBUG", "").run().assert_served(ROWS);
+}
+
+#[test]
+fn json_fields_are_gh_s_to_judge_unless_they_are_exact() {
+    let flag = |f: &str| reason(Reason::Flag(f.into()));
+    // gh unions a repeated --json; we do not serve only the last one.
+    Case::new(&["gh-live", "pr", "list", "--json", "number", "--json", "title"]).exp().run().assert_clean_exec(flag("json"));
+    Case::new(&["gh-live", "pr", "list", "--json=number", "--json", "title"]).exp().run().assert_clean_exec(flag("json"));
+    // Numbers are signed 64-bit in gh: i64::MAX + 1 is out of range there.
+    Case::new(&["gh-live", "pr", "list", "-L", "9223372036854775808"]).exp().run().assert_clean_exec(flag("limit"));
+    Case::new(&["gh-live", "pr", "list", "-L", "18446744073709551615"]).exp().run().assert_clean_exec(flag("limit"));
+    Case::new(&["gh-live", "pr", "list", "-L", "9223372036854775807"]).exp().run().assert_served(ROWS);
+}
+
+#[test]
+fn a_repo_spec_gh_would_reject_is_gh_s() {
+    for spec in ["snomiao/agent-yes.git", " snomiao/agent-yes", "snomiao/agent-yes ", "HTTPS://github.com/snomiao/agent-yes"] {
+        Case::new(&["gh-live", "pr", "list", "-R", spec]).exp().run().assert_clean_exec(reason(Reason::Repo));
+        Case::new(&["gh-live", "pr", "list"]).exp().env("GH_REPO", spec).run().assert_clean_exec(reason(Reason::Repo));
+    }
+    Case::new(&["gh-live", "pr", "list", "-R", "snomiao/agent-yes"]).exp().run().assert_served(ROWS);
 }
 
 #[test]

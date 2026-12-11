@@ -216,13 +216,18 @@ impl Parsed {
         let number = |long: &str| -> Res<Option<u64>> {
             match raw.value(long) {
                 None => Ok(None),
-                Some(v) => v.parse::<u64>().map(Some).map_err(|_| Fallback(Reason::Flag(long.to_string()))),
+                // gh's int flags are signed 64-bit: above i64::MAX gh reports "value out of range" (exit 1).
+                Some(v) => v.parse::<i64>().ok().and_then(|n| u64::try_from(n).ok()).map(Some)
+                    .ok_or_else(|| Fallback(Reason::Flag(long.to_string()))),
             }
         };
+        // gh accumulates a repeated --json into the union of the fields; we hand that case to gh.
+        if raw.all("json").len() > 1 { return Err(Fallback(Reason::Flag("json".into()))); }
         let json = match raw.value("json") {
             None => None,
             Some(v) => {
-                let fields: Vec<String> = v.split(',').map(|f| f.trim().to_string()).collect();
+                // No trimming: gh rejects " title" as an unknown field, so a padded name must not validate.
+                let fields: Vec<String> = v.split(',').map(str::to_string).collect();
                 if fields.iter().any(String::is_empty) { return Err(Fallback(Reason::Flag("json".into()))); }
                 Some(fields)
             }
@@ -423,7 +428,8 @@ mod tests {
     fn parsed_decodes_the_common_flags() {
         let p = Parsed::from_raw(raw(&[("repo", "a/b"), ("json", "number, title"), ("limit", "30")], &[], &["7"])).unwrap();
         assert_eq!(p.repo.as_deref(), Some("a/b"));
-        assert_eq!(p.json.as_deref(), Some(&["number".to_string(), "title".to_string()][..]));
+        // Not trimmed: gh rejects " title" as an unknown field, so validation must see the padded name.
+        assert_eq!(p.json.as_deref(), Some(&["number".to_string(), " title".to_string()][..]));
         assert_eq!(p.limit, Some(30));
         assert_eq!(p.id(), Some("7"));
         assert!(p.follow.is_none() && !p.watch && !p.exit_status);
