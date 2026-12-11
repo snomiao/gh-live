@@ -12,12 +12,13 @@ pub const GRADUATED: &[Feature] = &[];
 
 /// Whether this feature may be served: graduated, or `GH_LIVE_EXPERIMENTAL=1`.
 pub fn allowed(f: Feature) -> bool {
-    allowed_with(f, std::env::var("GH_LIVE_EXPERIMENTAL").ok().as_deref())
+    allowed_with(f, GRADUATED, std::env::var("GH_LIVE_EXPERIMENTAL").ok().as_deref())
 }
 
-/// `allowed` with the value of `GH_LIVE_EXPERIMENTAL` passed in (so tests need no env changes).
-fn allowed_with(f: Feature, experimental: Option<&str>) -> bool {
-    GRADUATED.contains(&f) || experimental == Some("1")
+/// `allowed` with the graduated list and the value of `GH_LIVE_EXPERIMENTAL` passed in (so tests need no env
+/// changes). Only the exact value `1` opens the experimental features.
+pub fn allowed_with(f: Feature, graduated: &[Feature], experimental: Option<&str>) -> bool {
+    graduated.contains(&f) || experimental == Some("1")
 }
 
 #[cfg(test)]
@@ -27,10 +28,19 @@ mod tests {
     #[test]
     fn experimental_switch_opens_every_feature() {
         for f in Feature::ALL {
-            assert!(allowed_with(f, Some("1")));
-            assert_eq!(allowed_with(f, None), GRADUATED.contains(&f));
-            assert_eq!(allowed_with(f, Some("0")), GRADUATED.contains(&f));
-            assert_eq!(allowed_with(f, Some("")), GRADUATED.contains(&f));
+            assert!(allowed_with(f, GRADUATED, Some("1")));
+            assert_eq!(allowed_with(f, GRADUATED, None), GRADUATED.contains(&f));
+            assert_eq!(allowed_with(f, GRADUATED, Some("0")), GRADUATED.contains(&f));
+            assert_eq!(allowed_with(f, GRADUATED, Some("")), GRADUATED.contains(&f));
+            assert_eq!(allowed_with(f, GRADUATED, Some("true")), GRADUATED.contains(&f));
+        }
+    }
+
+    #[test]
+    fn graduated_features_are_served_by_default_and_only_those() {
+        let graduated = [Feature::PrListText, Feature::RunListJson];
+        for f in Feature::ALL {
+            assert_eq!(allowed_with(f, &graduated, None), graduated.contains(&f), "{f:?}");
         }
     }
 }
