@@ -147,8 +147,9 @@ gh-live 0.5.0 is available (this is 0.4.0). Update: npm install -g gh-live@lates
 (GH_LIVE_UPDATES=off turns these notices off.)
 ```
 
-The notice follows a command's output. `tail`, `watch` and `wait` can run for hours, so they show it as soon as the
-day's check has answered, once, on stderr: never in the events on stdout.
+The notice follows a command's output. `tail`, `watch` and `wait` can run for hours, so they don't hold it until they
+exit: they show it once, a few seconds in, when the day's check has answered. It goes to stderr, never into the events
+on stdout.
 
 ```sh
 gh-live upgrade                 # update with the package manager that installed this copy
@@ -198,7 +199,7 @@ gh-live was published as `ghwh` up to 0.2.1. Nothing you already have stops work
 
 ```sh
 bun install
-bun run test                  # worker unit tests + cargo test
+bun run test                  # bun tests (worker, setup, launcher) + cargo test
 bun run dev                   # wrangler dev on localhost:8787 (put secrets in worker/.dev.vars)
 bun setup/setup.ts --help     # the wizard from source
 bun run build                 # npm packages into npm/dist

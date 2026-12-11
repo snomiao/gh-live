@@ -3,6 +3,7 @@
 //! other version is itself) and, where it needs one, a fake hub. Nothing that turns updates off reaches the binary:
 //! CI, GITHUB_ACTIONS, NODE_ENV and the like are taken out. tests/updates.test.ts does the same for the JavaScript
 //! entry. The npm layouts are Linux and macOS ones.
+#![cfg_attr(not(unix), allow(dead_code))]
 
 use futures_util::{SinkExt, StreamExt};
 use serde_json::json;

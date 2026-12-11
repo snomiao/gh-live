@@ -540,16 +540,18 @@ fn notify(updates: Option<update_check::Updates>) {
     }
 }
 
-/// When a command that streams (tail, watch, wait) gives its update notice: as soon as the shared state holds one,
-/// looking once a second for the first minute, by which the check `start` began has answered. Never where stderr
-/// isn't a terminal, which gets no notice anyway; and not after that minute, so a later answer waits for the exit.
+/// When a command that streams (tail, watch, wait) gives its update notice: once the shared state holds one, looked
+/// at 2, 6 and 15 seconds in. By then the check `start` began has answered (its two requests time out after 5
+/// seconds each). Only three looks, since each one starts a check where the state can't be written, as every run
+/// does there. Never where stderr isn't a terminal, which gets no notice anyway; a later answer waits for the exit.
 async fn notice_due(config: &update_check::Config<'_>) {
     if std::io::stderr().is_terminal() {
-        for _ in 0..60 {
+        let began = Instant::now();
+        for seconds in [2, 6, 15] {
+            tokio::time::sleep_until(began + Duration::from_secs(seconds)).await;
             if update_check::poll(config).is_some() {
                 return;
             }
-            sleep(Duration::from_secs(1)).await;
         }
     }
     std::future::pending::<()>().await
