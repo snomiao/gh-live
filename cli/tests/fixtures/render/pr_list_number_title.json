@@ -1,0 +1,1 @@
+[{"number":177,"title":"chore: release v0.2.1"},{"number":176,"title":"feat(cli): otoji is native on Windows arm64 (win32-arm64 build and platform package)"},{"number":175,"title":"chore: release v0.2.0"},{"number":174,"title":"feat(cli): the npm otoji is the native CLI, behind a small front that keeps otoji node on node alone"}]
