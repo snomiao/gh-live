@@ -59,9 +59,24 @@ export type InstallEvent = Common & {
   kind: "install"; action: "created" | "deleted" | "suspend" | "unsuspend" | "new_permissions_accepted" | "added" | "removed";
   app: string; installation: number; selection: string; repos: string[]; count: number;
 };
-export type HookEvent = PrEvent | IssueEvent | CommentEvent | ReviewEvent | CheckEvent | PushEvent | PingEvent | InstallEvent;
+/**
+ * "Something about this item changed" (an edit, an assignee, a milestone, a run starting…). Not a lifecycle event:
+ * it only exists so a client that mirrors GitHub state (`gh-live` compat commands) knows to refetch. It is opt-in:
+ * a stream client gets it only with `"touch": true` (or `"touch"` in its first frame's `kinds`), and `matches()` never
+ * lets it through unless the filter says `touch: true`, so tail, watch, wait and MCP never see it.
+ * `item` says what changed. `number` is the PR or issue (for a comment or review, the one it is on), `id` the comment,
+ * review or run. `updated_at` is the item's own `updated_at` when the payload has one. Runs add `attempt`, `status`,
+ * `name`, `branch`, `sha` and `url`; comments add `on`.
+ */
+export type TouchEvent = Common & {
+  kind: "touch"; item: "pr" | "issue" | "run" | "comment" | "review"; action: string;
+  number?: number; id?: number; attempt?: number; status?: string; updated_at?: string;
+  on?: "issue" | "pr"; name?: string; branch?: string; sha?: string; url?: string;
+};
+export type HookEvent = PrEvent | IssueEvent | CommentEvent | ReviewEvent | CheckEvent | PushEvent | PingEvent | InstallEvent | TouchEvent;
 export type Kind = HookEvent["kind"];
-export const KINDS: Kind[] = ["pr", "issue", "comment", "review", "check", "push", "ping", "install"];
+/** The kinds a client can ask for by default. `touch` is not in the list: it is opt-in (see TouchEvent). */
+export const KINDS: Exclude<Kind, "touch">[] = ["pr", "issue", "comment", "review", "check", "push", "ping", "install"];
 
 /** The GitHub events a webhook should send for every kind above. */
 export const GITHUB_EVENTS = ["pull_request", "issues", "issue_comment", "pull_request_review", "pull_request_review_comment", "check_suite", "workflow_run", "push"];
@@ -69,11 +84,60 @@ export const GITHUB_EVENTS = ["pull_request", "issues", "issue_comment", "pull_r
 const INSTALL_ACTIONS = new Set(["created", "deleted", "suspend", "unsuspend", "new_permissions_accepted", "added", "removed"]);
 const PR_ACTIONS = new Set(["opened", "reopened", "ready_for_review", "converted_to_draft", "closed", "synchronize", "labeled", "unlabeled"]);
 const ISSUE_ACTIONS = new Set(["opened", "reopened", "closed", "labeled", "unlabeled"]);
+/** `touch` actions per GitHub event (the ones summarize() drops from the lifecycle kinds). */
+const TOUCH_ACTIONS: Record<string, Set<string>> = {
+  pull_request: new Set(["edited", "assigned", "unassigned", "review_requested", "review_request_removed", "milestoned", "demilestoned", "auto_merge_enabled", "auto_merge_disabled", "locked", "unlocked"]),
+  issues: new Set(["edited", "assigned", "unassigned", "milestoned", "demilestoned", "typed", "untyped", "pinned", "unpinned", "transferred", "deleted", "locked", "unlocked"]),
+  issue_comment: new Set(["edited", "deleted"]),
+  pull_request_review_comment: new Set(["edited", "deleted"]),
+  pull_request_review: new Set(["edited", "dismissed"]),
+  workflow_run: new Set(["requested", "in_progress"]),
+};
 const TITLE = 300, BODY = 1000;
 const str = (v: unknown, max = TITLE) => String(v ?? "").slice(0, max);
 const firstLine = (v: unknown) => str(String(v ?? "").split("\n")[0]);
+const at = (...times: unknown[]) => { const t = times.find(x => typeof x === "string" && x); return t ? { updated_at: String(t) } : {}; };
+const maybe = <K extends string>(k: K, v: unknown) => (typeof v === "number" && Number.isFinite(v) ? ({ [k]: v } as Record<K, number>) : {});
 
-/** The fields consumers need, or null for events nobody watches. */
+/** The `touch` summary for an event whose lifecycle summary was dropped, or null when the action is not a touch. */
+function touch(event: string, payload: any, common: Common): TouchEvent | null {
+  const action = payload?.action;
+  if (typeof action !== "string" || !TOUCH_ACTIONS[event]?.has(action)) return null;
+  const base = { kind: "touch" as const, action, ...common };
+  switch (event) {
+    case "pull_request": {
+      const pr = payload.pull_request ?? {};
+      return { ...base, item: "pr", number: Number(pr.number), ...at(pr.updated_at) };
+    }
+    case "issues": {
+      const is = payload.issue ?? {};
+      if (is.pull_request) return null;
+      return { ...base, item: "issue", number: Number(is.number), ...at(is.updated_at) };
+    }
+    case "issue_comment": {
+      const is = payload.issue ?? {}, c = payload.comment ?? {};
+      return { ...base, item: "comment", on: is.pull_request ? "pr" : "issue", number: Number(is.number), ...maybe("id", c.id), ...at(c.updated_at, is.updated_at) };
+    }
+    case "pull_request_review_comment": {
+      const pr = payload.pull_request ?? {}, c = payload.comment ?? {};
+      return { ...base, item: "comment", on: "pr", number: Number(pr.number), ...maybe("id", c.id), ...at(c.updated_at, pr.updated_at) };
+    }
+    case "pull_request_review": {
+      const pr = payload.pull_request ?? {}, rv = payload.review ?? {};
+      return { ...base, item: "review", number: Number(pr.number), ...maybe("id", rv.id), ...at(pr.updated_at, rv.submitted_at) };
+    }
+    case "workflow_run": {
+      const wr = payload.workflow_run ?? {};
+      return {
+        ...base, item: "run", ...maybe("id", wr.id), ...maybe("attempt", wr.run_attempt), status: str(wr.status), name: str(wr.name),
+        branch: str(wr.head_branch), sha: str(wr.head_sha), url: str(wr.html_url), ...at(wr.updated_at),
+      };
+    }
+  }
+  return null;
+}
+
+/** The fields consumers need, or null for events nobody watches. Edits and the like come back as `touch` (opt-in). */
 export function summarize(event: string | null, payload: any): HookEvent | null {
   if (event === "installation" || event === "installation_repositories") return installation(event, payload);
   const r = payload?.repository;
@@ -86,7 +150,7 @@ export function summarize(event: string | null, payload: any): HookEvent | null 
       return { kind: "ping", action: "ping", ...common, hookId: Number(payload.hook_id) || 0 };
     case "issues": {
       const is = payload.issue ?? {};
-      if (!ISSUE_ACTIONS.has(payload.action) || is.pull_request) return null;
+      if (!ISSUE_ACTIONS.has(payload.action) || is.pull_request) return touch(event, payload, common);
       return {
         kind: "issue", action: payload.action, ...common, number: Number(is.number), title: str(is.title),
         url: str(is.html_url), author: str(is.user?.login), reason: str(is.state_reason), ...label,
@@ -94,7 +158,7 @@ export function summarize(event: string | null, payload: any): HookEvent | null 
     }
     case "issue_comment": {
       const is = payload.issue ?? {}, c = payload.comment ?? {};
-      if (payload.action !== "created") return null;
+      if (payload.action !== "created") return touch(event, payload, common);
       return {
         kind: "comment", action: "created", ...common, on: is.pull_request ? "pr" : "issue", number: Number(is.number),
         title: str(is.title), url: str(c.html_url), author: str(c.user?.login), body: str(c.body, BODY),
@@ -102,7 +166,7 @@ export function summarize(event: string | null, payload: any): HookEvent | null 
     }
     case "pull_request_review_comment": {
       const pr = payload.pull_request ?? {}, c = payload.comment ?? {};
-      if (payload.action !== "created") return null;
+      if (payload.action !== "created") return touch(event, payload, common);
       return {
         kind: "comment", action: "created", ...common, on: "pr", number: Number(pr.number), title: str(pr.title),
         url: str(c.html_url), author: str(c.user?.login), body: str(c.body, BODY), path: str(c.path),
@@ -110,7 +174,7 @@ export function summarize(event: string | null, payload: any): HookEvent | null 
     }
     case "pull_request_review": {
       const pr = payload.pull_request ?? {}, rv = payload.review ?? {};
-      if (payload.action !== "submitted") return null;
+      if (payload.action !== "submitted") return touch(event, payload, common);
       return {
         kind: "review", action: "submitted", ...common, number: Number(pr.number), title: str(pr.title),
         url: str(rv.html_url), author: str(rv.user?.login), state: str(rv.state).toLowerCase(), body: str(rv.body, BODY),
@@ -128,7 +192,7 @@ export function summarize(event: string | null, payload: any): HookEvent | null 
     }
     case "workflow_run": {
       const wr = payload.workflow_run ?? {};
-      if (payload.action !== "completed") return null;
+      if (payload.action !== "completed") return touch(event, payload, common);
       return {
         kind: "check", action: "completed", ...common, source: "workflow_run", name: str(wr.name), conclusion: str(wr.conclusion),
         branch: str(wr.head_branch), sha: str(wr.head_sha), prs: prNumbers(wr.pull_requests), url: str(wr.html_url),
@@ -146,7 +210,7 @@ export function summarize(event: string | null, payload: any): HookEvent | null 
     }
     case "pull_request": {
       const pr = payload.pull_request ?? {};
-      if (!PR_ACTIONS.has(payload.action)) return null;
+      if (!PR_ACTIONS.has(payload.action)) return touch(event, payload, common);
       return {
         kind: "pr", action: payload.action, ...common, number: Number(pr.number), title: str(pr.title), url: str(pr.html_url),
         author: str(pr.user?.login), draft: !!pr.draft, merged: !!pr.merged, base: str(pr.base?.ref),
@@ -188,10 +252,12 @@ export function isClassic(ev: HookEvent): boolean {
 /** Keyless clients see an event only when GitHub marked its repo public (`private: false`). */
 export const isPublic = (ev: HookEvent) => (ev as { private?: boolean }).private === false;
 
-export type Filter = { repos?: string[]; kinds?: string[]; actions?: string[] };
+/** `touch: true` lets `touch` events through (see TouchEvent). Nothing in the hub's MCP or default paths sets it. */
+export type Filter = { repos?: string[]; kinds?: string[]; actions?: string[]; touch?: boolean };
 
-/** Same rules as the CLI: repo is owner/name or owner/*; kinds default to everything but ping. */
+/** Same rules as the CLI: repo is owner/name or owner/*; kinds default to everything but ping (and touch, which is opt-in). */
 export function matches(f: Filter, ev: HookEvent): boolean {
+  if (ev.kind === "touch" && f.touch !== true) return false;
   const kinds = f.kinds?.length ? f.kinds : null;
   if (kinds ? !kinds.includes(ev.kind) : ev.kind === "ping") return false;
   if (f.actions?.length && !f.actions.includes(ev.action)) return false;
@@ -204,4 +270,60 @@ export function matches(f: Filter, ev: HookEvent): boolean {
     if (!ok) return false;
   }
   return true;
+}
+
+/** The first frame a stream client sends. Only these fields are read; anything else is ignored. */
+export type FirstFrame = { auth?: unknown; since?: unknown; all?: unknown; touch?: unknown; kinds?: unknown };
+
+/** True when the client asked for `touch` events: `"touch": true`, or `"touch"` among its `kinds`. */
+export const wantsTouch = (f: FirstFrame): boolean =>
+  f.touch === true || (Array.isArray(f.kinds) && f.kinds.includes("touch"));
+
+/** What a socket remembers about its client (kept across hibernation; old sockets lack `all` and `touch`). */
+export type Visibility = { access?: "key" | "public"; all?: boolean; touch?: boolean };
+
+/**
+ * Does a stream client get this event? `touch` events only with the opt-in; everything else by the existing rules
+ * (keyless: public repos only; without `all`: the classic kinds only).
+ */
+export function visibleTo(a: Visibility, ev: HookEvent): boolean {
+  if (a.access === "public" && !isPublic(ev)) return false;
+  if (ev.kind === "touch") return a.touch === true;
+  return !!a.all || isClassic(ev);
+}
+
+/** The `hello` frame that ends the replay. The field names are the protocol; old clients ignore `epoch`. */
+export const helloFrame = (last: number, first: number, more: boolean, epoch: string): string =>
+  JSON.stringify({ type: "hello", last, first, more, epoch });
+
+/** The part of Durable Object SQL storage `ensureEpoch` needs (`ctx.storage.sql.exec`). */
+export type SqlExec = (query: string, ...bindings: unknown[]) => { toArray(): any[] };
+
+/**
+ * The hub's epoch: a random id made once, when the log's storage is first created, and kept in `meta`. A client that
+ * sees it change knows the log was reset, even if the new log has grown past its old cursor (`last < since` cannot
+ * tell). Same storage, same epoch: it survives hibernation, eviction and redeploys.
+ */
+export function ensureEpoch(exec: SqlExec): string {
+  exec("CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT)");
+  const fresh = [...crypto.getRandomValues(new Uint8Array(12))].map(b => b.toString(16).padStart(2, "0")).join("");
+  exec("INSERT OR IGNORE INTO meta (k, v) VALUES ('epoch', ?)", fresh);
+  return String(exec("SELECT v FROM meta WHERE k = 'epoch'").toArray()[0].v);
+}
+
+/**
+ * Matching events after `since`, oldest first, at most `limit`. `next_since` is where to continue: the last event
+ * returned when the limit cut the list short, otherwise the last seq looked at. `rows` must be in seq order.
+ */
+export function selectEvents(rows: Iterable<{ seq: number; event: HookEvent }>, since: number, filter: Filter, limit: number, access: "key" | "public"): { events: { seq: number; event: HookEvent }[]; next_since: number } {
+  const events: { seq: number; event: HookEvent }[] = [];
+  let next = since;
+  for (const r of rows) {
+    if ((access === "key" || isPublic(r.event)) && matches(filter, r.event)) {
+      if (events.length >= limit) break;
+      events.push(r);
+    }
+    next = r.seq;
+  }
+  return { events, next_since: next };
 }
