@@ -1,0 +1,286 @@
+{
+ "number": 688,
+ "pages": [
+  {
+   "repository": {
+    "pullRequest": {
+     "headRefName": "fix/strict-room-minimum",
+     "statusCheckRollup": {
+      "nodes": [
+       {
+        "commit": {
+         "statusCheckRollup": {
+          "contexts": {
+           "nodes": [
+            {
+             "__typename": "CheckRun",
+             "checkSuite": {
+              "workflowRun": {
+               "event": "pull_request",
+               "workflow": {
+                "name": "Build Rust Binaries"
+               }
+              }
+             },
+             "completedAt": "2026-12-11T05:39:59Z",
+             "conclusion": "SUCCESS",
+             "detailsUrl": "https://github.com/snomiao/agent-yes/actions/runs/48722342190/job/149771561000",
+             "name": "changes",
+             "startedAt": "2026-12-11T05:39:49Z",
+             "status": "COMPLETED"
+            },
+            {
+             "__typename": "CheckRun",
+             "checkSuite": {
+              "workflowRun": {
+               "event": "pull_request",
+               "workflow": {
+                "name": "Docker Build and Push"
+               }
+              }
+             },
+             "completedAt": "2026-12-11T05:46:15Z",
+             "conclusion": "SUCCESS",
+             "detailsUrl": "https://github.com/snomiao/agent-yes/actions/runs/48722341562/job/149771559241",
+             "name": "build-and-push",
+             "startedAt": "2026-12-11T05:39:48Z",
+             "status": "COMPLETED"
+            },
+            {
+             "__typename": "CheckRun",
+             "checkSuite": {
+              "workflowRun": {
+               "event": "pull_request",
+               "workflow": {
+                "name": "Matrix Test"
+               }
+              }
+             },
+             "completedAt": "2026-12-11T05:47:48Z",
+             "conclusion": "SUCCESS",
+             "detailsUrl": "https://github.com/snomiao/agent-yes/actions/runs/48722341558/job/149771559047",
+             "name": "test (ubuntu-latest, node)",
+             "startedAt": "2026-12-11T05:39:48Z",
+             "status": "COMPLETED"
+            },
+            {
+             "__typename": "CheckRun",
+             "checkSuite": {
+              "workflowRun": {
+               "event": "pull_request",
+               "workflow": {
+                "name": "UI Test"
+               }
+              }
+             },
+             "completedAt": "2026-12-11T05:41:28Z",
+             "conclusion": "SUCCESS",
+             "detailsUrl": "https://github.com/snomiao/agent-yes/actions/runs/48722341568/job/149771559162",
+             "name": "ui-dom",
+             "startedAt": "2026-12-11T05:39:49Z",
+             "status": "COMPLETED"
+            },
+            {
+             "__typename": "CheckRun",
+             "checkSuite": {
+              "workflowRun": {
+               "event": "pull_request",
+               "workflow": {
+                "name": "Matrix Test"
+               }
+              }
+             },
+             "completedAt": "2026-12-11T05:47:50Z",
+             "conclusion": "SUCCESS",
+             "detailsUrl": "https://github.com/snomiao/agent-yes/actions/runs/48722341558/job/149771558752",
+             "name": "test (ubuntu-latest, bun)",
+             "startedAt": "2026-12-11T05:39:48Z",
+             "status": "COMPLETED"
+            },
+            {
+             "__typename": "CheckRun",
+             "checkSuite": {
+              "workflowRun": {
+               "event": "pull_request",
+               "workflow": {
+                "name": "Matrix Test"
+               }
+              }
+             },
+             "completedAt": "2026-12-11T05:43:28Z",
+             "conclusion": "SUCCESS",
+             "detailsUrl": "https://github.com/snomiao/agent-yes/actions/runs/48722341558/job/149771559056",
+             "name": "test (windows-latest, node)",
+             "startedAt": "2026-12-11T05:39:48Z",
+             "status": "COMPLETED"
+            },
+            {
+             "__typename": "CheckRun",
+             "checkSuite": {
+              "workflowRun": {
+               "event": "pull_request",
+               "workflow": {
+                "name": "Matrix Test"
+               }
+              }
+             },
+             "completedAt": "2026-12-11T05:41:41Z",
+             "conclusion": "SUCCESS",
+             "detailsUrl": "https://github.com/snomiao/agent-yes/actions/runs/48722341558/job/149771558997",
+             "name": "test (windows-latest, bun)",
+             "startedAt": "2026-12-11T05:39:49Z",
+             "status": "COMPLETED"
+            },
+            {
+             "__typename": "CheckRun",
+             "checkSuite": {
+              "workflowRun": {
+               "event": "pull_request",
+               "workflow": {
+                "name": "Build Rust Binaries"
+               }
+              }
+             },
+             "completedAt": "2026-12-11T05:39:59Z",
+             "conclusion": "SKIPPED",
+             "detailsUrl": "https://github.com/snomiao/agent-yes/actions/runs/48722342190/job/149771650249",
+             "name": "Build ${{ matrix.target }}",
+             "startedAt": "2026-12-11T05:39:59Z",
+             "status": "COMPLETED"
+            },
+            {
+             "__typename": "CheckRun",
+             "checkSuite": {
+              "workflowRun": {
+               "event": "pull_request",
+               "workflow": {
+                "name": "Docker Build and Push"
+               }
+              }
+             },
+             "completedAt": "2026-12-11T05:45:46Z",
+             "conclusion": "SUCCESS",
+             "detailsUrl": "https://github.com/snomiao/agent-yes/actions/runs/48722341562/job/149771558820",
+             "name": "build-and-push-mini",
+             "startedAt": "2026-12-11T05:39:49Z",
+             "status": "COMPLETED"
+            },
+            {
+             "__typename": "CheckRun",
+             "checkSuite": {
+              "workflowRun": {
+               "event": "pull_request",
+               "workflow": {
+                "name": "UI Test"
+               }
+              }
+             },
+             "completedAt": "2026-12-11T05:41:00Z",
+             "conclusion": "SUCCESS",
+             "detailsUrl": "https://github.com/snomiao/agent-yes/actions/runs/48722341568/job/149771558770",
+             "name": "ui-render",
+             "startedAt": "2026-12-11T05:39:48Z",
+             "status": "COMPLETED"
+            },
+            {
+             "__typename": "CheckRun",
+             "checkSuite": {
+              "workflowRun": {
+               "event": "pull_request",
+               "workflow": {
+                "name": "Build Rust Binaries"
+               }
+              }
+             },
+             "completedAt": "2026-12-11T05:39:59Z",
+             "conclusion": "SKIPPED",
+             "detailsUrl": "https://github.com/snomiao/agent-yes/actions/runs/48722342190/job/149771650989",
+             "name": "Combine Artifacts",
+             "startedAt": "2026-12-11T05:39:59Z",
+             "status": "COMPLETED"
+            },
+            {
+             "__typename": "CheckRun",
+             "checkSuite": {
+              "workflowRun": {
+               "event": "pull_request",
+               "workflow": {
+                "name": "Build Rust Binaries"
+               }
+              }
+             },
+             "completedAt": "2026-12-11T05:39:59Z",
+             "conclusion": "SKIPPED",
+             "detailsUrl": "https://github.com/snomiao/agent-yes/actions/runs/48722342190/job/149771650961",
+             "name": "Upload to Release",
+             "startedAt": "2026-12-11T05:39:59Z",
+             "status": "COMPLETED"
+            },
+            {
+             "__typename": "CheckRun",
+             "checkSuite": {
+              "workflowRun": {
+               "event": "pull_request",
+               "workflow": {
+                "name": "Build Rust Binaries"
+               }
+              }
+             },
+             "completedAt": "2026-12-11T05:39:59Z",
+             "conclusion": "SKIPPED",
+             "detailsUrl": "https://github.com/snomiao/agent-yes/actions/runs/48722342190/job/149771652230",
+             "name": "npm platform packages",
+             "startedAt": "2026-12-11T05:39:59Z",
+             "status": "COMPLETED"
+            },
+            {
+             "__typename": "CheckRun",
+             "checkSuite": {
+              "workflowRun": {
+               "event": "pull_request",
+               "workflow": {
+                "name": "Build Rust Binaries"
+               }
+              }
+             },
+             "completedAt": "2026-12-11T05:39:59Z",
+             "conclusion": "SKIPPED",
+             "detailsUrl": "https://github.com/snomiao/agent-yes/actions/runs/48722342190/job/149771651972",
+             "name": "publish-dry-run",
+             "startedAt": "2026-12-11T05:39:59Z",
+             "status": "COMPLETED"
+            },
+            {
+             "__typename": "CheckRun",
+             "checkSuite": {
+              "workflowRun": {
+               "event": "pull_request",
+               "workflow": {
+                "name": "Build Rust Binaries"
+               }
+              }
+             },
+             "completedAt": "2026-12-11T05:40:03Z",
+             "conclusion": "SUCCESS",
+             "detailsUrl": "https://github.com/snomiao/agent-yes/actions/runs/48722342190/job/149771650298",
+             "name": "native-gate",
+             "startedAt": "2026-12-11T05:40:01Z",
+             "status": "COMPLETED"
+            }
+           ],
+           "pageInfo": {
+            "endCursor": "MTU",
+            "hasNextPage": false
+           }
+          }
+         }
+        }
+       }
+      ]
+     }
+    }
+   }
+  }
+ ],
+ "repo": "snomiao/agent-yes"
+}

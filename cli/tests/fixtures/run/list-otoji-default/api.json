@@ -1,0 +1,587 @@
+{
+ "repo": "snomiao/otoji",
+ "rest": {
+  "repos/snomiao/otoji/actions/runs?per_page=20&exclude_pull_requests=true": {
+   "total_count": 1249,
+   "workflow_runs": [
+    {
+     "conclusion": "failure",
+     "created_at": "2026-12-11T09:34:15Z",
+     "display_title": "chore: release v0.2.1",
+     "event": "pull_request",
+     "head_branch": "release-plz-2026-12-11T09-31-45Z",
+     "head_commit": {
+      "message": "chore: release v0.2.1"
+     },
+     "head_repository": {
+      "name": "otoji",
+      "owner": {
+       "login": "snomiao"
+      }
+     },
+     "head_sha": "08668f19cb63aef05377855f483ff384ac6da51c",
+     "html_url": "https://github.com/snomiao/otoji/actions/runs/48755323884",
+     "id": 48755323884,
+     "name": "rust-npm-release",
+     "run_attempt": 1,
+     "run_number": 13,
+     "run_started_at": "2026-12-11T09:34:15Z",
+     "status": "completed",
+     "updated_at": "2026-12-11T09:34:16Z",
+     "workflow_id": 447505040
+    },
+    {
+     "conclusion": "failure",
+     "created_at": "2026-12-11T09:34:14Z",
+     "display_title": "chore: release v0.2.1",
+     "event": "pull_request",
+     "head_branch": "release-plz-2026-12-11T09-31-45Z",
+     "head_commit": {
+      "message": "chore: release v0.2.1"
+     },
+     "head_repository": {
+      "name": "otoji",
+      "owner": {
+       "login": "snomiao"
+      }
+     },
+     "head_sha": "08668f19cb63aef05377855f483ff384ac6da51c",
+     "html_url": "https://github.com/snomiao/otoji/actions/runs/48755322984",
+     "id": 48755322984,
+     "name": "ci",
+     "run_attempt": 1,
+     "run_number": 684,
+     "run_started_at": "2026-12-11T09:34:14Z",
+     "status": "completed",
+     "updated_at": "2026-12-11T09:34:16Z",
+     "workflow_id": 257756275
+    },
+    {
+     "conclusion": "failure",
+     "created_at": "2026-12-11T09:32:38Z",
+     "display_title": "release",
+     "event": "workflow_dispatch",
+     "head_branch": "main",
+     "head_commit": {
+      "message": "feat(cli): otoji is native on Windows arm64 (win32-arm64 build and platform package) (#176)"
+     },
+     "head_repository": {
+      "name": "otoji",
+      "owner": {
+       "login": "snomiao"
+      }
+     },
+     "head_sha": "b128a2b0d41619e7eb17e6f5c42cebea26a43b0b",
+     "html_url": "https://github.com/snomiao/otoji/actions/runs/48755068437",
+     "id": 48755068437,
+     "name": "release",
+     "run_attempt": 1,
+     "run_number": 558,
+     "run_started_at": "2026-12-11T09:32:38Z",
+     "status": "completed",
+     "updated_at": "2026-12-11T09:51:01Z",
+     "workflow_id": 257771460
+    },
+    {
+     "conclusion": "action_required",
+     "created_at": "2026-12-11T09:31:53Z",
+     "display_title": "chore: release v0.2.1",
+     "event": "pull_request",
+     "head_branch": "release-plz-2026-12-11T09-31-45Z",
+     "head_commit": {
+      "message": "chore: release v0.2.1"
+     },
+     "head_repository": {
+      "name": "otoji",
+      "owner": {
+       "login": "snomiao"
+      }
+     },
+     "head_sha": "e7c13a24eeca097d208f57c16ce67d6548f524fc",
+     "html_url": "https://github.com/snomiao/otoji/actions/runs/48754947472",
+     "id": 48754947472,
+     "name": "rust-npm-release",
+     "run_attempt": 1,
+     "run_number": 12,
+     "run_started_at": "2026-12-11T09:31:53Z",
+     "status": "completed",
+     "updated_at": "2026-12-11T09:31:53Z",
+     "workflow_id": 447505040
+    },
+    {
+     "conclusion": "action_required",
+     "created_at": "2026-12-11T09:31:53Z",
+     "display_title": "chore: release v0.2.1",
+     "event": "pull_request",
+     "head_branch": "release-plz-2026-12-11T09-31-45Z",
+     "head_commit": {
+      "message": "chore: release v0.2.1"
+     },
+     "head_repository": {
+      "name": "otoji",
+      "owner": {
+       "login": "snomiao"
+      }
+     },
+     "head_sha": "e7c13a24eeca097d208f57c16ce67d6548f524fc",
+     "html_url": "https://github.com/snomiao/otoji/actions/runs/48754946939",
+     "id": 48754946939,
+     "name": "ci",
+     "run_attempt": 1,
+     "run_number": 683,
+     "run_started_at": "2026-12-11T09:31:53Z",
+     "status": "completed",
+     "updated_at": "2026-12-11T09:31:53Z",
+     "workflow_id": 257756275
+    },
+    {
+     "conclusion": "success",
+     "created_at": "2026-12-11T09:29:54Z",
+     "display_title": "feat(cli): otoji is native on Windows arm64 (win32-arm64 build and pl\u2026",
+     "event": "push",
+     "head_branch": "main",
+     "head_commit": {
+      "message": "feat(cli): otoji is native on Windows arm64 (win32-arm64 build and platform package) (#176)"
+     },
+     "head_repository": {
+      "name": "otoji",
+      "owner": {
+       "login": "snomiao"
+      }
+     },
+     "head_sha": "b128a2b0d41619e7eb17e6f5c42cebea26a43b0b",
+     "html_url": "https://github.com/snomiao/otoji/actions/runs/48754617857",
+     "id": 48754617857,
+     "name": "release",
+     "run_attempt": 1,
+     "run_number": 557,
+     "run_started_at": "2026-12-11T09:29:54Z",
+     "status": "completed",
+     "updated_at": "2026-12-11T09:31:55Z",
+     "workflow_id": 257771460
+    },
+    {
+     "conclusion": "success",
+     "created_at": "2026-12-11T09:29:54Z",
+     "display_title": "feat(cli): otoji is native on Windows arm64 (win32-arm64 build and pl\u2026",
+     "event": "push",
+     "head_branch": "main",
+     "head_commit": {
+      "message": "feat(cli): otoji is native on Windows arm64 (win32-arm64 build and platform package) (#176)"
+     },
+     "head_repository": {
+      "name": "otoji",
+      "owner": {
+       "login": "snomiao"
+      }
+     },
+     "head_sha": "b128a2b0d41619e7eb17e6f5c42cebea26a43b0b",
+     "html_url": "https://github.com/snomiao/otoji/actions/runs/48754617669",
+     "id": 48754617669,
+     "name": "ci",
+     "run_attempt": 1,
+     "run_number": 682,
+     "run_started_at": "2026-12-11T09:29:54Z",
+     "status": "completed",
+     "updated_at": "2026-12-11T09:31:06Z",
+     "workflow_id": 257756275
+    },
+    {
+     "conclusion": "success",
+     "created_at": "2026-12-11T09:14:55Z",
+     "display_title": "feat(cli): otoji is native on Windows arm64 (win32-arm64 build and platform package)",
+     "event": "pull_request",
+     "head_branch": "feat/win32-arm64-native",
+     "head_commit": {
+      "message": "fix(cli): on Windows arm64 the front names the ARM64 Visual C++ runtime"
+     },
+     "head_repository": {
+      "name": "otoji",
+      "owner": {
+       "login": "snomiao"
+      }
+     },
+     "head_sha": "39dff496ed182c1cb79d3fe7922c8ec3bce0f399",
+     "html_url": "https://github.com/snomiao/otoji/actions/runs/48752277241",
+     "id": 48752277241,
+     "name": "rust-npm-release",
+     "run_attempt": 1,
+     "run_number": 11,
+     "run_started_at": "2026-12-11T09:14:55Z",
+     "status": "completed",
+     "updated_at": "2026-12-11T09:29:03Z",
+     "workflow_id": 447505040
+    },
+    {
+     "conclusion": "success",
+     "created_at": "2026-12-11T09:14:55Z",
+     "display_title": "feat(cli): otoji is native on Windows arm64 (win32-arm64 build and platform package)",
+     "event": "pull_request",
+     "head_branch": "feat/win32-arm64-native",
+     "head_commit": {
+      "message": "fix(cli): on Windows arm64 the front names the ARM64 Visual C++ runtime"
+     },
+     "head_repository": {
+      "name": "otoji",
+      "owner": {
+       "login": "snomiao"
+      }
+     },
+     "head_sha": "39dff496ed182c1cb79d3fe7922c8ec3bce0f399",
+     "html_url": "https://github.com/snomiao/otoji/actions/runs/48752276354",
+     "id": 48752276354,
+     "name": "ci",
+     "run_attempt": 1,
+     "run_number": 681,
+     "run_started_at": "2026-12-11T09:14:55Z",
+     "status": "completed",
+     "updated_at": "2026-12-11T09:18:52Z",
+     "workflow_id": 257756275
+    },
+    {
+     "conclusion": "failure",
+     "created_at": "2026-12-11T09:05:17Z",
+     "display_title": "feat(cli): otoji is native on Windows arm64 (win32-arm64 build and platform package)",
+     "event": "pull_request",
+     "head_branch": "feat/win32-arm64-native",
+     "head_commit": {
+      "message": "ci(cli): name the Windows binary check for what it checks"
+     },
+     "head_repository": {
+      "name": "otoji",
+      "owner": {
+       "login": "snomiao"
+      }
+     },
+     "head_sha": "de110503852566a95881412a89abba847680dfc1",
+     "html_url": "https://github.com/snomiao/otoji/actions/runs/48750749006",
+     "id": 48750749006,
+     "name": "rust-npm-release",
+     "run_attempt": 1,
+     "run_number": 10,
+     "run_started_at": "2026-12-11T09:05:17Z",
+     "status": "completed",
+     "updated_at": "2026-12-11T09:13:17Z",
+     "workflow_id": 447505040
+    },
+    {
+     "conclusion": "failure",
+     "created_at": "2026-12-11T09:05:17Z",
+     "display_title": "feat(cli): otoji is native on Windows arm64 (win32-arm64 build and platform package)",
+     "event": "pull_request",
+     "head_branch": "feat/win32-arm64-native",
+     "head_commit": {
+      "message": "ci(cli): name the Windows binary check for what it checks"
+     },
+     "head_repository": {
+      "name": "otoji",
+      "owner": {
+       "login": "snomiao"
+      }
+     },
+     "head_sha": "de110503852566a95881412a89abba847680dfc1",
+     "html_url": "https://github.com/snomiao/otoji/actions/runs/48750748355",
+     "id": 48750748355,
+     "name": "ci",
+     "run_attempt": 1,
+     "run_number": 680,
+     "run_started_at": "2026-12-11T09:05:17Z",
+     "status": "completed",
+     "updated_at": "2026-12-11T09:09:50Z",
+     "workflow_id": 257756275
+    },
+    {
+     "conclusion": "cancelled",
+     "created_at": "2026-12-11T09:04:15Z",
+     "display_title": "feat(cli): otoji is native on Windows arm64 (win32-arm64 build and platform package)",
+     "event": "pull_request",
+     "head_branch": "feat/win32-arm64-native",
+     "head_commit": {
+      "message": "feat(cli): otoji is native on Windows arm64 (win32-arm64 build and platform package)"
+     },
+     "head_repository": {
+      "name": "otoji",
+      "owner": {
+       "login": "snomiao"
+      }
+     },
+     "head_sha": "37f19c6986a5b818e23319aba48af33543ebef74",
+     "html_url": "https://github.com/snomiao/otoji/actions/runs/48750584739",
+     "id": 48750584739,
+     "name": "rust-npm-release",
+     "run_attempt": 1,
+     "run_number": 9,
+     "run_started_at": "2026-12-11T09:04:15Z",
+     "status": "completed",
+     "updated_at": "2026-12-11T09:05:36Z",
+     "workflow_id": 447505040
+    },
+    {
+     "conclusion": "cancelled",
+     "created_at": "2026-12-11T09:04:14Z",
+     "display_title": "feat(cli): otoji is native on Windows arm64 (win32-arm64 build and platform package)",
+     "event": "pull_request",
+     "head_branch": "feat/win32-arm64-native",
+     "head_commit": {
+      "message": "feat(cli): otoji is native on Windows arm64 (win32-arm64 build and platform package)"
+     },
+     "head_repository": {
+      "name": "otoji",
+      "owner": {
+       "login": "snomiao"
+      }
+     },
+     "head_sha": "37f19c6986a5b818e23319aba48af33543ebef74",
+     "html_url": "https://github.com/snomiao/otoji/actions/runs/48750584045",
+     "id": 48750584045,
+     "name": "ci",
+     "run_attempt": 1,
+     "run_number": 679,
+     "run_started_at": "2026-12-11T09:04:14Z",
+     "status": "completed",
+     "updated_at": "2026-12-11T09:05:34Z",
+     "workflow_id": 257756275
+    },
+    {
+     "conclusion": "success",
+     "created_at": "2026-12-11T08:45:39Z",
+     "display_title": "release",
+     "event": "schedule",
+     "head_branch": "main",
+     "head_commit": {
+      "message": "chore: release v0.2.0 (#175)"
+     },
+     "head_repository": {
+      "name": "otoji",
+      "owner": {
+       "login": "snomiao"
+      }
+     },
+     "head_sha": "449c2659f0a1723441000d5ade2362bcb5f39547",
+     "html_url": "https://github.com/snomiao/otoji/actions/runs/48747742402",
+     "id": 48747742402,
+     "name": "release",
+     "run_attempt": 1,
+     "run_number": 556,
+     "run_started_at": "2026-12-11T08:45:39Z",
+     "status": "completed",
+     "updated_at": "2026-12-11T08:46:09Z",
+     "workflow_id": 257771460
+    },
+    {
+     "conclusion": "failure",
+     "created_at": "2026-12-10T17:44:20Z",
+     "display_title": "chore: release v0.2.0",
+     "event": "pull_request",
+     "head_branch": "release-plz-2026-12-10T17-40-43Z",
+     "head_commit": {
+      "message": "chore: release v0.2.0"
+     },
+     "head_repository": {
+      "name": "otoji",
+      "owner": {
+       "login": "snomiao"
+      }
+     },
+     "head_sha": "2275bd4b80ff03ab4d704c37c036dae72f1e72e5",
+     "html_url": "https://github.com/snomiao/otoji/actions/runs/48607803413",
+     "id": 48607803413,
+     "name": "rust-npm-release",
+     "run_attempt": 1,
+     "run_number": 8,
+     "run_started_at": "2026-12-10T17:44:20Z",
+     "status": "completed",
+     "updated_at": "2026-12-10T17:44:21Z",
+     "workflow_id": 447505040
+    },
+    {
+     "conclusion": "failure",
+     "created_at": "2026-12-10T17:44:20Z",
+     "display_title": "chore: release v0.2.0",
+     "event": "pull_request",
+     "head_branch": "release-plz-2026-12-10T17-40-43Z",
+     "head_commit": {
+      "message": "chore: release v0.2.0"
+     },
+     "head_repository": {
+      "name": "otoji",
+      "owner": {
+       "login": "snomiao"
+      }
+     },
+     "head_sha": "2275bd4b80ff03ab4d704c37c036dae72f1e72e5",
+     "html_url": "https://github.com/snomiao/otoji/actions/runs/48607801134",
+     "id": 48607801134,
+     "name": "ci",
+     "run_attempt": 1,
+     "run_number": 678,
+     "run_started_at": "2026-12-10T17:44:20Z",
+     "status": "completed",
+     "updated_at": "2026-12-10T17:44:21Z",
+     "workflow_id": 257756275
+    },
+    {
+     "conclusion": "success",
+     "created_at": "2026-12-10T17:41:28Z",
+     "display_title": "release",
+     "event": "workflow_dispatch",
+     "head_branch": "main",
+     "head_commit": {
+      "message": "feat(cli): the npm otoji is the native CLI, behind a small front that keeps otoji node on node alone (#174)"
+     },
+     "head_repository": {
+      "name": "otoji",
+      "owner": {
+       "login": "snomiao"
+      }
+     },
+     "head_sha": "bb8afbcbfd77dd44f55620359150dacf63f3443d",
+     "html_url": "https://github.com/snomiao/otoji/actions/runs/48607228120",
+     "id": 48607228120,
+     "name": "release",
+     "run_attempt": 3,
+     "run_number": 555,
+     "run_started_at": "2026-12-10T20:09:35Z",
+     "status": "completed",
+     "updated_at": "2026-12-10T20:49:27Z",
+     "workflow_id": 257771460
+    },
+    {
+     "conclusion": "action_required",
+     "created_at": "2026-12-10T17:40:53Z",
+     "display_title": "chore: release v0.2.0",
+     "event": "pull_request",
+     "head_branch": "release-plz-2026-12-10T17-40-43Z",
+     "head_commit": {
+      "message": "chore: release v0.2.0"
+     },
+     "head_repository": {
+      "name": "otoji",
+      "owner": {
+       "login": "snomiao"
+      }
+     },
+     "head_sha": "a09a2c9dafb7a61a5e5a44a2e6ea7ad8251772cb",
+     "html_url": "https://github.com/snomiao/otoji/actions/runs/48607109990",
+     "id": 48607109990,
+     "name": "rust-npm-release",
+     "run_attempt": 1,
+     "run_number": 7,
+     "run_started_at": "2026-12-10T17:40:53Z",
+     "status": "completed",
+     "updated_at": "2026-12-10T17:40:53Z",
+     "workflow_id": 447505040
+    },
+    {
+     "conclusion": "action_required",
+     "created_at": "2026-12-10T17:40:53Z",
+     "display_title": "chore: release v0.2.0",
+     "event": "pull_request",
+     "head_branch": "release-plz-2026-12-10T17-40-43Z",
+     "head_commit": {
+      "message": "chore: release v0.2.0"
+     },
+     "head_repository": {
+      "name": "otoji",
+      "owner": {
+       "login": "snomiao"
+      }
+     },
+     "head_sha": "a09a2c9dafb7a61a5e5a44a2e6ea7ad8251772cb",
+     "html_url": "https://github.com/snomiao/otoji/actions/runs/48607109506",
+     "id": 48607109506,
+     "name": "ci",
+     "run_attempt": 1,
+     "run_number": 677,
+     "run_started_at": "2026-12-10T17:40:53Z",
+     "status": "completed",
+     "updated_at": "2026-12-10T17:40:53Z",
+     "workflow_id": 257756275
+    },
+    {
+     "conclusion": "success",
+     "created_at": "2026-12-10T17:38:55Z",
+     "display_title": "feat(cli): the npm otoji is the native CLI, behind a small front that\u2026",
+     "event": "push",
+     "head_branch": "main",
+     "head_commit": {
+      "message": "feat(cli): the npm otoji is the native CLI, behind a small front that keeps otoji node on node alone (#174)"
+     },
+     "head_repository": {
+      "name": "otoji",
+      "owner": {
+       "login": "snomiao"
+      }
+     },
+     "head_sha": "bb8afbcbfd77dd44f55620359150dacf63f3443d",
+     "html_url": "https://github.com/snomiao/otoji/actions/runs/48606717087",
+     "id": 48606717087,
+     "name": "release",
+     "run_attempt": 1,
+     "run_number": 554,
+     "run_started_at": "2026-12-10T17:38:55Z",
+     "status": "completed",
+     "updated_at": "2026-12-10T17:40:57Z",
+     "workflow_id": 257771460
+    }
+   ]
+  },
+  "repos/snomiao/otoji/actions/workflows?per_page=100": {
+   "total_count": 13,
+   "workflows": [
+    {
+     "id": 257784701,
+     "name": "_build"
+    },
+    {
+     "id": 425082002,
+     "name": "Browser SDK compatibility"
+    },
+    {
+     "id": 257756275,
+     "name": "ci"
+    },
+    {
+     "id": 304796316,
+     "name": "deploy-web"
+    },
+    {
+     "id": 423526279,
+     "name": "Meeting transcript SDK"
+    },
+    {
+     "id": 422305279,
+     "name": "Standalone microphone"
+    },
+    {
+     "id": 424031635,
+     "name": "Private word audio SDK"
+    },
+    {
+     "id": 257771460,
+     "name": "release"
+    },
+    {
+     "id": 447505040,
+     "name": "rust-npm-release"
+    },
+    {
+     "id": 257762484,
+     "name": "smoke-published"
+    },
+    {
+     "id": 439284377,
+     "name": ".github/workflows/tray-instance.yml"
+    },
+    {
+     "id": 423495445,
+     "name": "Browser voiceprint SDK"
+    },
+    {
+     "id": 276617037,
+     "name": "Copilot code review"
+    }
+   ]
+  }
+ }
+}

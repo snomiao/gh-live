@@ -1,0 +1,43 @@
+{
+ "number": 38715,
+ "pages": [
+  {
+   "repository": {
+    "pullRequest": {
+     "headRefName": "fix/38713-module-let-constant-propagation",
+     "statusCheckRollup": {
+      "nodes": [
+       {
+        "commit": {
+         "statusCheckRollup": {
+          "contexts": {
+           "nodes": [
+            {
+             "__typename": "CheckRun",
+             "checkSuite": {
+              "workflowRun": null
+             },
+             "completedAt": "2026-12-11T10:54:13Z",
+             "conclusion": "ACTION_REQUIRED",
+             "detailsUrl": "https://probot.github.io/apps/dco/",
+             "name": "DCO",
+             "startedAt": "2026-12-11T10:54:12Z",
+             "status": "COMPLETED"
+            }
+           ],
+           "pageInfo": {
+            "endCursor": "MQ",
+            "hasNextPage": false
+           }
+          }
+         }
+        }
+       }
+      ]
+     }
+    }
+   }
+  }
+ ],
+ "repo": "facebook/react"
+}

@@ -1,0 +1,150 @@
+{
+ "number": 166,
+ "pages": [
+  {
+   "repository": {
+    "pullRequest": {
+     "headRefName": "feat/meeting-transcript",
+     "statusCheckRollup": {
+      "nodes": [
+       {
+        "commit": {
+         "statusCheckRollup": {
+          "contexts": {
+           "nodes": [
+            {
+             "__typename": "CheckRun",
+             "checkSuite": {
+              "workflowRun": {
+               "event": "pull_request",
+               "workflow": {
+                "name": "ci"
+               }
+              }
+             },
+             "completedAt": "2026-11-19T07:39:58Z",
+             "conclusion": "FAILURE",
+             "detailsUrl": "https://github.com/snomiao/otoji/actions/runs/44480636261/job/135411725639",
+             "name": "fmt + clippy + check",
+             "startedAt": "2026-11-19T07:34:19Z",
+             "status": "COMPLETED"
+            },
+            {
+             "__typename": "CheckRun",
+             "checkSuite": {
+              "workflowRun": {
+               "event": "pull_request",
+               "workflow": {
+                "name": "Meeting transcript SDK"
+               }
+              }
+             },
+             "completedAt": "2026-11-19T07:34:43Z",
+             "conclusion": "SUCCESS",
+             "detailsUrl": "https://github.com/snomiao/otoji/actions/runs/44480636204/job/135411724993",
+             "name": "check",
+             "startedAt": "2026-11-19T07:34:20Z",
+             "status": "COMPLETED"
+            },
+            {
+             "__typename": "CheckRun",
+             "checkSuite": {
+              "workflowRun": {
+               "event": "pull_request",
+               "workflow": {
+                "name": "ci"
+               }
+              }
+             },
+             "completedAt": "2026-11-19T07:37:40Z",
+             "conclusion": "SUCCESS",
+             "detailsUrl": "https://github.com/snomiao/otoji/actions/runs/44480636261/job/135411726098",
+             "name": "build / aarch64-apple-darwin",
+             "startedAt": "2026-11-19T07:34:20Z",
+             "status": "COMPLETED"
+            },
+            {
+             "__typename": "CheckRun",
+             "checkSuite": {
+              "workflowRun": {
+               "event": "pull_request",
+               "workflow": {
+                "name": "ci"
+               }
+              }
+             },
+             "completedAt": "2026-11-19T07:37:30Z",
+             "conclusion": "SUCCESS",
+             "detailsUrl": "https://github.com/snomiao/otoji/actions/runs/44480636261/job/135411725961",
+             "name": "build / x86_64-apple-darwin",
+             "startedAt": "2026-11-19T07:34:19Z",
+             "status": "COMPLETED"
+            },
+            {
+             "__typename": "CheckRun",
+             "checkSuite": {
+              "workflowRun": {
+               "event": "pull_request",
+               "workflow": {
+                "name": "ci"
+               }
+              }
+             },
+             "completedAt": "2026-11-19T07:40:20Z",
+             "conclusion": "SUCCESS",
+             "detailsUrl": "https://github.com/snomiao/otoji/actions/runs/44480636261/job/135411725990",
+             "name": "build / x86_64-unknown-linux-gnu",
+             "startedAt": "2026-11-19T07:34:19Z",
+             "status": "COMPLETED"
+            },
+            {
+             "__typename": "CheckRun",
+             "checkSuite": {
+              "workflowRun": {
+               "event": "pull_request",
+               "workflow": {
+                "name": "ci"
+               }
+              }
+             },
+             "completedAt": "2026-11-19T07:35:05Z",
+             "conclusion": "SUCCESS",
+             "detailsUrl": "https://github.com/snomiao/otoji/actions/runs/44480636261/job/135411726447",
+             "name": "build / aarch64-unknown-linux-gnu",
+             "startedAt": "2026-11-19T07:34:22Z",
+             "status": "COMPLETED"
+            },
+            {
+             "__typename": "CheckRun",
+             "checkSuite": {
+              "workflowRun": {
+               "event": "pull_request",
+               "workflow": {
+                "name": "ci"
+               }
+              }
+             },
+             "completedAt": "2026-11-19T07:38:34Z",
+             "conclusion": "SUCCESS",
+             "detailsUrl": "https://github.com/snomiao/otoji/actions/runs/44480636261/job/135411726132",
+             "name": "build / x86_64-pc-windows-msvc",
+             "startedAt": "2026-11-19T07:34:19Z",
+             "status": "COMPLETED"
+            }
+           ],
+           "pageInfo": {
+            "endCursor": "Nw",
+            "hasNextPage": false
+           }
+          }
+         }
+        }
+       }
+      ]
+     }
+    }
+   }
+  }
+ ],
+ "repo": "snomiao/otoji"
+}
