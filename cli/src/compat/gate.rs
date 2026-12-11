@@ -7,8 +7,26 @@
 
 pub use super::types::Feature;
 
-/// Features served by default. Empty until parity reports are attached; the intended 0.5.0 set is in spec 1.4.
-pub const GRADUATED: &[Feature] = &[];
+/// Features served by default.
+///
+/// PARITY-A, `bun scripts/parity.ts` (gh 2.102.0 against gh-live with `GH_LIVE_EXPERIMENTAL=1`, stdout bytes and exit
+/// code, each case run as two gh/gh-live pairs) on snomiao/otoji, snomiao/agent-yes, snolab/{lianki,CapsLockX,
+/// liagent,caye} and public repos: zero mismatches, with this many served cases that matched
+/// (passthrough cases, such as the empty text lists, are not counted):
+/// PrListText 42, PrListJson 49, IssueListText 30, IssueListJson 38, RunListText 54, RunListJson 40,
+/// PrViewJson 74, IssueViewJson 43, RunViewJson 50 (run of 2026-12-12, 443 cases in all).
+/// The rest of the 0.5.0 set in spec 1.4 (`PrChecksJson`) is graduated by its own parity run.
+pub const GRADUATED: &[Feature] = &[
+    Feature::PrListText,
+    Feature::PrListJson,
+    Feature::IssueListText,
+    Feature::IssueListJson,
+    Feature::RunListText,
+    Feature::RunListJson,
+    Feature::PrViewJson,
+    Feature::IssueViewJson,
+    Feature::RunViewJson,
+];
 
 /// Whether this feature may be served: graduated, or `GH_LIVE_EXPERIMENTAL=1`.
 pub fn allowed(f: Feature) -> bool {
@@ -33,6 +51,20 @@ mod tests {
             assert_eq!(allowed_with(f, GRADUATED, Some("0")), GRADUATED.contains(&f));
             assert_eq!(allowed_with(f, GRADUATED, Some("")), GRADUATED.contains(&f));
             assert_eq!(allowed_with(f, GRADUATED, Some("true")), GRADUATED.contains(&f));
+        }
+    }
+
+    #[test]
+    fn the_graduated_set_is_the_nine_features_parity_passed() {
+        // Adding to this list needs a green parity run (scripts/parity.ts); removing one is what a parity failure does.
+        let expected = [
+            Feature::PrListText, Feature::PrListJson, Feature::IssueListText, Feature::IssueListJson, Feature::RunListText,
+            Feature::RunListJson, Feature::PrViewJson, Feature::IssueViewJson, Feature::RunViewJson,
+        ];
+        assert_eq!(GRADUATED, expected);
+        for f in [Feature::PrViewText, Feature::IssueViewText, Feature::RunViewText, Feature::RunWatch, Feature::PrChecksText,
+                  Feature::PrChecksWatch, Feature::NoArgPr, Feature::JqSubset, Feature::FollowText, Feature::FollowJson] {
+            assert!(!allowed_with(f, GRADUATED, None), "{f:?} is not graduated");
         }
     }
 
