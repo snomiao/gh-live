@@ -1,0 +1,526 @@
+{
+ "graphql": {
+  "PullRequestForRun": {
+   "repository": {
+    "pullRequests": {
+     "nodes": []
+    }
+   }
+  }
+ },
+ "id": "48616912485",
+ "repo": "snomiao/agent-yes",
+ "rest": {
+  "repos/snomiao/agent-yes/actions/runs/48616912485/artifacts?per_page=100": {
+   "artifacts": [],
+   "total_count": 0
+  },
+  "repos/snomiao/agent-yes/actions/runs/48616912485/jobs?per_page=100": {
+   "jobs": [
+    {
+     "completed_at": "2026-12-10T18:44:14Z",
+     "conclusion": "failure",
+     "html_url": "https://github.com/snomiao/agent-yes/actions/runs/48616912485/job/149404245848",
+     "id": 149404245848,
+     "name": "publish-beta",
+     "run_id": 48616912485,
+     "started_at": "2026-12-10T18:30:07Z",
+     "status": "completed",
+     "steps": [
+      {
+       "completed_at": "2026-12-10T18:30:10Z",
+       "conclusion": "success",
+       "name": "Set up job",
+       "number": 1,
+       "started_at": "2026-12-10T18:30:08Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-10T18:30:12Z",
+       "conclusion": "success",
+       "name": "Run actions/checkout@v5",
+       "number": 2,
+       "started_at": "2026-12-10T18:30:10Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-10T18:30:13Z",
+       "conclusion": "success",
+       "name": "Run actions/setup-node@v5",
+       "number": 3,
+       "started_at": "2026-12-10T18:30:12Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-10T18:30:15Z",
+       "conclusion": "success",
+       "name": "Run oven-sh/setup-bun@v2",
+       "number": 4,
+       "started_at": "2026-12-10T18:30:13Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-10T18:30:21Z",
+       "conclusion": "success",
+       "name": "Run bun install --frozen-lockfile",
+       "number": 5,
+       "started_at": "2026-12-10T18:30:15Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-10T18:30:22Z",
+       "conclusion": "success",
+       "name": "Install Rust toolchain",
+       "number": 6,
+       "started_at": "2026-12-10T18:30:21Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-10T18:30:23Z",
+       "conclusion": "success",
+       "name": "Cache Rust build",
+       "number": 7,
+       "started_at": "2026-12-10T18:30:22Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-10T18:33:33Z",
+       "conclusion": "success",
+       "name": "Build Rust binary before tests",
+       "number": 8,
+       "started_at": "2026-12-10T18:30:23Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-10T18:33:33Z",
+       "conclusion": "success",
+       "name": "Verify exact-version native runner before tests",
+       "number": 9,
+       "started_at": "2026-12-10T18:33:33Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-10T18:35:14Z",
+       "conclusion": "success",
+       "name": "Run bun run test",
+       "number": 10,
+       "started_at": "2026-12-10T18:33:33Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-10T18:35:14Z",
+       "conclusion": "success",
+       "name": "Set unique beta version",
+       "number": 11,
+       "started_at": "2026-12-10T18:35:14Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-10T18:35:17Z",
+       "conclusion": "success",
+       "name": "Run bun run build",
+       "number": 12,
+       "started_at": "2026-12-10T18:35:14Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-10T18:35:18Z",
+       "conclusion": "success",
+       "name": "Check beta source is not superseded by newer changes",
+       "number": 13,
+       "started_at": "2026-12-10T18:35:17Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-10T18:35:20Z",
+       "conclusion": "success",
+       "name": "Create GitHub prerelease",
+       "number": 14,
+       "started_at": "2026-12-10T18:35:18Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-10T18:35:29Z",
+       "conclusion": "success",
+       "name": "Trigger matching native binary build",
+       "number": 15,
+       "started_at": "2026-12-10T18:35:20Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-10T18:44:09Z",
+       "conclusion": "failure",
+       "name": "Wait for native binaries",
+       "number": 16,
+       "started_at": "2026-12-10T18:35:29Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-10T18:44:09Z",
+       "conclusion": "skipped",
+       "name": "Verify prerelease assets",
+       "number": 17,
+       "started_at": "2026-12-10T18:44:09Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-10T18:44:09Z",
+       "conclusion": "skipped",
+       "name": "Publish agent-yes@beta",
+       "number": 18,
+       "started_at": "2026-12-10T18:44:09Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-10T18:44:09Z",
+       "conclusion": "skipped",
+       "name": "Post Cache Rust build",
+       "number": 33,
+       "started_at": "2026-12-10T18:44:09Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-10T18:44:09Z",
+       "conclusion": "skipped",
+       "name": "Post Run oven-sh/setup-bun@v2",
+       "number": 34,
+       "started_at": "2026-12-10T18:44:09Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-10T18:44:09Z",
+       "conclusion": "skipped",
+       "name": "Post Run actions/setup-node@v5",
+       "number": 35,
+       "started_at": "2026-12-10T18:44:09Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-10T18:44:10Z",
+       "conclusion": "success",
+       "name": "Post Run actions/checkout@v5",
+       "number": 36,
+       "started_at": "2026-12-10T18:44:09Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-10T18:44:10Z",
+       "conclusion": "success",
+       "name": "Complete job",
+       "number": 37,
+       "started_at": "2026-12-10T18:44:10Z",
+       "status": "completed"
+      }
+     ]
+    },
+    {
+     "completed_at": "2026-12-10T19:08:03Z",
+     "conclusion": "failure",
+     "html_url": "https://github.com/snomiao/agent-yes/actions/runs/48616912485/job/149404246339",
+     "id": 149404246339,
+     "name": "release",
+     "run_id": 48616912485,
+     "started_at": "2026-12-10T18:30:08Z",
+     "status": "completed",
+     "steps": [
+      {
+       "completed_at": "2026-12-10T18:30:10Z",
+       "conclusion": "success",
+       "name": "Set up job",
+       "number": 1,
+       "started_at": "2026-12-10T18:30:09Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-10T18:30:13Z",
+       "conclusion": "success",
+       "name": "Run actions/checkout@v5",
+       "number": 2,
+       "started_at": "2026-12-10T18:30:10Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-10T18:30:13Z",
+       "conclusion": "success",
+       "name": "Run actions/setup-node@v5",
+       "number": 3,
+       "started_at": "2026-12-10T18:30:13Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-10T18:30:15Z",
+       "conclusion": "success",
+       "name": "Run oven-sh/setup-bun@v2",
+       "number": 4,
+       "started_at": "2026-12-10T18:30:13Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-10T18:30:26Z",
+       "conclusion": "success",
+       "name": "Run bun i",
+       "number": 5,
+       "started_at": "2026-12-10T18:30:15Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-10T18:30:26Z",
+       "conclusion": "success",
+       "name": "Install Rust toolchain",
+       "number": 6,
+       "started_at": "2026-12-10T18:30:26Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-10T18:30:27Z",
+       "conclusion": "success",
+       "name": "Cache Rust build",
+       "number": 7,
+       "started_at": "2026-12-10T18:30:26Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-10T18:34:27Z",
+       "conclusion": "success",
+       "name": "Build Rust binary",
+       "number": 8,
+       "started_at": "2026-12-10T18:30:27Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-10T18:34:30Z",
+       "conclusion": "success",
+       "name": "Run bun run build",
+       "number": 9,
+       "started_at": "2026-12-10T18:34:27Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-10T18:37:29Z",
+       "conclusion": "success",
+       "name": "Run bun run test",
+       "number": 10,
+       "started_at": "2026-12-10T18:34:30Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-10T18:37:45Z",
+       "conclusion": "success",
+       "name": "Run bunx semantic-release",
+       "number": 11,
+       "started_at": "2026-12-10T18:37:29Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-10T18:37:45Z",
+       "conclusion": "success",
+       "name": "Get new release tag",
+       "number": 12,
+       "started_at": "2026-12-10T18:37:45Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-10T18:37:53Z",
+       "conclusion": "success",
+       "name": "Trigger Rust build",
+       "number": 13,
+       "started_at": "2026-12-10T18:37:45Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-10T19:07:59Z",
+       "conclusion": "failure",
+       "name": "Wait for Rust build to complete",
+       "number": 14,
+       "started_at": "2026-12-10T18:37:53Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-10T19:07:59Z",
+       "conclusion": "skipped",
+       "name": "Post Cache Rust build",
+       "number": 25,
+       "started_at": "2026-12-10T19:07:59Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-10T19:07:59Z",
+       "conclusion": "skipped",
+       "name": "Post Run oven-sh/setup-bun@v2",
+       "number": 26,
+       "started_at": "2026-12-10T19:07:59Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-10T19:07:59Z",
+       "conclusion": "skipped",
+       "name": "Post Run actions/setup-node@v5",
+       "number": 27,
+       "started_at": "2026-12-10T19:07:59Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-10T19:07:59Z",
+       "conclusion": "success",
+       "name": "Post Run actions/checkout@v5",
+       "number": 28,
+       "started_at": "2026-12-10T19:07:59Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-10T19:08:00Z",
+       "conclusion": "success",
+       "name": "Complete job",
+       "number": 29,
+       "started_at": "2026-12-10T19:07:59Z",
+       "status": "completed"
+      }
+     ]
+    },
+    {
+     "completed_at": "2026-12-10T18:30:05Z",
+     "conclusion": "skipped",
+     "html_url": "https://github.com/snomiao/agent-yes/actions/runs/48616912485/job/149404248700",
+     "id": 149404248700,
+     "name": "publish-native-beta",
+     "run_id": 48616912485,
+     "started_at": "2026-12-10T18:30:05Z",
+     "status": "completed",
+     "steps": []
+    },
+    {
+     "completed_at": "2026-12-10T18:30:05Z",
+     "conclusion": "skipped",
+     "html_url": "https://github.com/snomiao/agent-yes/actions/runs/48616912485/job/149404249302",
+     "id": 149404249302,
+     "name": "held",
+     "run_id": 48616912485,
+     "started_at": "2026-12-10T18:30:05Z",
+     "status": "completed",
+     "steps": []
+    },
+    {
+     "completed_at": "2026-12-10T18:30:05Z",
+     "conclusion": "skipped",
+     "html_url": "https://github.com/snomiao/agent-yes/actions/runs/48616912485/job/149404325184",
+     "id": 149404325184,
+     "name": "verify-beta ${{ matrix.os }}",
+     "run_id": 48616912485,
+     "started_at": "2026-12-10T18:30:12Z",
+     "status": "completed",
+     "steps": []
+    },
+    {
+     "completed_at": "2026-12-10T18:30:05Z",
+     "conclusion": "skipped",
+     "html_url": "https://github.com/snomiao/agent-yes/actions/runs/48616912485/job/149404335856",
+     "id": 149404335856,
+     "name": "rehearse",
+     "run_id": 48616912485,
+     "started_at": "2026-12-10T18:30:13Z",
+     "status": "completed",
+     "steps": []
+    },
+    {
+     "completed_at": "2026-12-10T19:08:04Z",
+     "conclusion": "skipped",
+     "html_url": "https://github.com/snomiao/agent-yes/actions/runs/48616912485/job/149431338891",
+     "id": 149431338891,
+     "name": "verify ${{ matrix.os }}",
+     "run_id": 48616912485,
+     "started_at": "2026-12-10T19:08:04Z",
+     "status": "completed",
+     "steps": []
+    },
+    {
+     "completed_at": "2026-12-10T19:08:04Z",
+     "conclusion": "skipped",
+     "html_url": "https://github.com/snomiao/agent-yes/actions/runs/48616912485/job/149431339062",
+     "id": 149431339062,
+     "name": "publish",
+     "run_id": 48616912485,
+     "started_at": "2026-12-10T19:08:04Z",
+     "status": "completed",
+     "steps": []
+    },
+    {
+     "completed_at": "2026-12-10T19:08:04Z",
+     "conclusion": "skipped",
+     "html_url": "https://github.com/snomiao/agent-yes/actions/runs/48616912485/job/149431339094",
+     "id": 149431339094,
+     "name": "retire",
+     "run_id": 48616912485,
+     "started_at": "2026-12-10T19:08:04Z",
+     "status": "completed",
+     "steps": []
+    },
+    {
+     "completed_at": "2026-12-10T19:08:04Z",
+     "conclusion": "skipped",
+     "html_url": "https://github.com/snomiao/agent-yes/actions/runs/48616912485/job/149431339707",
+     "id": 149431339707,
+     "name": "settle-latest",
+     "run_id": 48616912485,
+     "started_at": "2026-12-10T19:08:04Z",
+     "status": "completed",
+     "steps": []
+    }
+   ],
+   "total_count": 10
+  },
+  "repos/snomiao/agent-yes/actions/runs/48616912485?exclude_pull_requests=true": {
+   "conclusion": "failure",
+   "created_at": "2026-12-10T18:30:05Z",
+   "display_title": "Merge pull request #684 from snomiao/fix/quiet-failures",
+   "event": "push",
+   "head_branch": "main",
+   "head_commit": {
+    "message": "Merge pull request #684 from snomiao/fix/quiet-failures"
+   },
+   "head_repository": {
+    "name": "agent-yes",
+    "owner": {
+     "login": "snomiao"
+    }
+   },
+   "head_sha": "185092f993c255b0489090812f8518684381ac93",
+   "html_url": "https://github.com/snomiao/agent-yes/actions/runs/48616912485",
+   "id": 48616912485,
+   "name": "Release",
+   "run_attempt": 1,
+   "run_number": 917,
+   "run_started_at": "2026-12-10T18:30:05Z",
+   "status": "completed",
+   "updated_at": "2026-12-10T19:08:04Z",
+   "workflow_id": 195207623
+  },
+  "repos/snomiao/agent-yes/actions/workflows/195207623": {
+   "id": 195207623,
+   "name": "Release"
+  },
+  "repos/snomiao/agent-yes/check-runs/149404245848/annotations": [
+   {
+    "annotation_level": "failure",
+    "message": "Process completed with exit code 1.",
+    "path": ".github",
+    "start_line": 3336
+   }
+  ],
+  "repos/snomiao/agent-yes/check-runs/149404246339/annotations": [
+   {
+    "annotation_level": "failure",
+    "message": "Process completed with exit code 1.",
+    "path": ".github",
+    "start_line": 18650
+   }
+  ],
+  "repos/snomiao/agent-yes/check-runs/149404248700/annotations": [],
+  "repos/snomiao/agent-yes/check-runs/149404249302/annotations": [],
+  "repos/snomiao/agent-yes/check-runs/149404325184/annotations": [],
+  "repos/snomiao/agent-yes/check-runs/149404335856/annotations": [],
+  "repos/snomiao/agent-yes/check-runs/149431338891/annotations": [],
+  "repos/snomiao/agent-yes/check-runs/149431339062/annotations": [],
+  "repos/snomiao/agent-yes/check-runs/149431339094/annotations": [],
+  "repos/snomiao/agent-yes/check-runs/149431339707/annotations": []
+ }
+}

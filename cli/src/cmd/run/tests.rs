@@ -697,7 +697,7 @@ fn run_watch_refreshes_until_the_run_completes_and_exits_like_gh() {
     let last = out.rsplit(refresh).next().unwrap();
     assert!(!out.ends_with(refresh));
     assert!(last.contains("X native win32-x64 in 1m9s (ID 149865081959)\n  ✓ Set up job\n"), "{last}");
-    assert!(out.contains("* ") || out.contains("in_progress") || out.contains("*"), "{out}");
+    assert!(out.contains("\n* native") || out.contains("\n* "), "the job that is still going has gh's * glyph:\n{out}");
     assert!(last.contains("\nJOBS\n") && last.contains("\nANNOTATIONS\n"));
 }
 
@@ -868,4 +868,55 @@ fn annotation_blocks_in_gh_s_form() {
     let a = |level: &str, msg: &str, line: u64| json!({"job": "J", "message": msg, "path": "p.rs", "level": level, "line": line});
     let text = render_annotations(&[a("failure", "bad", 3), a("warning", "meh", 4), a("notice", "fyi", 5)]);
     assert_eq!(text, "X bad\nJ: p.rs#3\n\n! meh\nJ: p.rs#4\n\n- fyi\nJ: p.rs#5\n");
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// run list --follow, end to end through the join loop
+
+#[test]
+fn run_list_follow_prints_the_snapshot_then_a_marker_row_per_change() {
+    let dir = list_cases().into_iter().find(|d| d.to_string_lossy().contains("agent-yes-L30")).unwrap();
+    let api = api_of(&dir);
+    let t = FakeTransport::from_api(&api);
+    let clock = clock_of(&dir);
+    let mut argv = list_argv(&dir);
+    argv.extend(strs(&["--follow", "--count", "2"]));
+    let p = LIST.parse(&argv).unwrap();
+    let repo = repo_of(&api);
+    let runs_key = api["rest"].as_object().unwrap().keys().find(|k| k.contains("/actions/runs?")).unwrap().clone();
+    let (tx, rx) = mpsc::channel(8);
+    tx.try_send(WakeMsg::Hello(Hello { first: 1, last: 10, more: false, epoch: None })).unwrap();
+    tx.try_send(WakeMsg::Event { seq: 11, ev: json!({"kind": "check", "source": "workflow_run", "repo": api["repo"], "action": "completed"}) }).unwrap();
+    // an event of another kind is ignored; one for another repo too
+    tx.try_send(WakeMsg::Event { seq: 12, ev: json!({"kind": "pr", "repo": api["repo"], "number": 1}) }).unwrap();
+    let cfg = Config::new(&LIST, &p, &repo, Kind::Follow, Mode::Stream, 10);
+    let n = std::cell::Cell::new(0);
+    let fetch = || -> Pin<Box<dyn Future<Output = Res<Snapshot>>>> {
+        n.set(n.get() + 1);
+        if n.get() == 2 {
+            // a new run on top, and the second one is now running
+            let mut body = api["rest"][&runs_key].clone();
+            let mut fresh = body["workflow_runs"][0].clone();
+            fresh["id"] = json!(999_000_111u64);
+            fresh["status"] = json!("queued");
+            fresh["conclusion"] = Value::Null;
+            body["workflow_runs"].as_array_mut().unwrap().insert(0, fresh);
+            t.set_rest(&runs_key, body);
+        }
+        let r = LIST.fetch(&t, &clock, &p, &repo);
+        Box::pin(async move { r })
+    };
+    let rt = tokio::runtime::Builder::new_current_thread().enable_all().start_paused(true).build().unwrap();
+    let mut buf = Vec::new();
+    let out = rt.block_on(drive(fetch, rx, &clock, &mut buf, cfg, Box::pin(std::future::pending()))).unwrap();
+    let text = String::from_utf8(buf).unwrap();
+    let golden = read(&dir, "list.txt");
+    assert!(text.starts_with(&golden), "the snapshot is gh's list");
+    let rest: Vec<&str> = text[golden.len()..].lines().collect();
+    // the new run is a "+" row; the run that fell off the end (limit 30) is a "-" with its id
+    assert_eq!(rest.len(), 2, "{rest:?}");
+    assert!(rest[0].starts_with("+\tqueued\t\t"), "{}", rest[0]);
+    assert!(rest[0].contains("\t999000111\t"));
+    assert!(rest[1].starts_with("-\t"), "{}", rest[1]);
+    assert_eq!(out.code, 0, "--count reached");
 }
