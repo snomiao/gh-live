@@ -1,0 +1,205 @@
+197888	Keep the Portainer resume button available	the-cyberspace:portainer-resume-button-available	OPEN	2026-12-11T14:28:41Z
+197887	Keep departed Portainer containers known	the-cyberspace:portainer-keep-departed-containers	OPEN	2026-12-11T14:28:38Z
+197886	Allow changing Enigma2 options while the receiver is unreachable	the-cyberspace:enigma2-options-not-loaded	OPEN	2026-12-11T14:26:40Z
+197885	Bump aiowebostv to 2.0.2	thecode/bump-aiowebostv-to-2.0.2	OPEN	2026-12-11T14:12:47Z
+197884	Return state changes for entities without statistics in get_history	llm-get-history-state-changes	DRAFT	2026-12-11T13:59:47Z
+197883	Don't resolve a kept Z-Wave JS device to the replacement node	claude/project-thread-xtyu10	OPEN	2026-12-11T13:56:46Z
+197879	Add Aerosmart operating diagnostics	kayloehmann:aerosmart-diagnostic-inputs	OPEN	2026-12-11T13:27:30Z
+197878	Add Aerosmart boost controls	kayloehmann:aerosmart-boost-controls	OPEN	2026-12-11T13:27:28Z
+197877	Add support for AC ELWA-E to my-PV integration	my-PV:mypv_elwa-e	DRAFT	2026-12-11T13:10:54Z
+197876	Bump HAP-python to 6.0.0	xDhii:hap6-upgrade	DRAFT	2026-12-11T12:50:47Z
+197870	Bump aiovodafone to 3.3.15	chemelli74:chemelli74-aiovodafone-bump	OPEN	2026-12-11T11:56:23Z
+197869	Bump aiocomelit to 3.0.3	chemelli74:chemelli74-aiocomelit-bump	OPEN	2026-12-11T11:56:02Z
+197867	Bump aiovitesy to 1.4.10	chemelli74:chemelli74-aiovitesy-bump	OPEN	2026-12-11T11:50:15Z
+197866	Bump aiohpprinter to 3.9.1	chemelli74:chemelli74-aiohpprinter-bump	OPEN	2026-12-11T11:49:53Z
+197865	Bump aioamazondevices to 18.2.1	chemelli74:chemelli74-aioamazondevices-bump	OPEN	2026-12-11T11:49:31Z
+197863	Add entity options to the Apple Home page	homekit/entity-options	DRAFT	2026-12-11T11:46:33Z
+197862	Use new discovery schemas for Z-Wave indicator and volume numbers	claude/project-thread-j767zy	OPEN	2026-12-11T11:42:52Z
+197861	Defer initial Velux rain-sensor reads during startup	gazoodle:codex/velux-rain-sensor-startup	OPEN	2026-12-11T11:33:13Z
+197860	Bump energyid-webhooks to 0.0.18	EnergieID:energyid-webhooks-0.0.18-b	OPEN	2026-12-11T11:26:05Z
+197858	Add SMA Home Manager 2.0 support via Speedwire to the SMA integration	joekerna:sma-homemanager-2	OPEN	2026-12-11T10:55:53Z
+197857	Keep the Tesla Fleet export rule when the energy site omits it	varunbhandarii:tesla-fleet-export-rule-vpp	OPEN	2026-12-11T10:50:08Z
+197856	Report Withings API errors as failed updates, not unexpected errors	varunbhandarii:withings-update-failed	OPEN	2026-12-11T10:49:17Z
+197852	Set quality scale to platinum in Palazzetti	dotvav:quality-scale-platinum	OPEN	2026-12-11T10:29:03Z
+197846	YoLink SDK capabilities and availability in the integration	YoSmart-Inc:yolink-pr-part-2	OPEN	2026-12-11T09:49:48Z
+197843	Allow saving unreachable host during ESPHome reconfigure	Komzpa:esphome-reconfigure-offline-host	OPEN	2026-12-11T09:18:45Z
+197842	Bump accuweather to 6.0.0	bieniu:accuweather-6.0.0	OPEN	2026-12-11T09:11:15Z
+197840	Add lametric.send_message and deprecate legacy LaMetric notify action	lametric-deprecate-legacy-notify	OPEN	2026-12-11T09:07:19Z
+197838	Check the Victron BLE key against the latest advertisement	varunbhandarii:victron-ble-latest-advertisement	OPEN	2026-12-11T08:43:57Z
+197837	Send MCP structured tool results to the model only once	dsumeet14:fix/mcp-structured-content	OPEN	2026-12-11T08:30:35Z
+197836	Keep SMA host on transient DHCP lease	erwindouna:sma-dhcp-transient-ip	OPEN	2026-12-11T08:26:10Z
+197833	Add air quality sensors to the Duco box	ronaldvdmeer:duco-box-air-quality-sensors	OPEN	2026-12-11T08:12:43Z
+197832	Raise translated errors for failed Hive commands	dsumeet14:fix/hive-service-errors	OPEN	2026-12-11T08:08:08Z
+197831	Add Modbus reconfigure flow to Nibe Heat Pump	sburghol:nibe-heatpump-reconfigure	OPEN	2026-12-11T08:06:01Z
+197830	Add http:// to a Touchline controller address without a scheme	mnordseth:touchline-add-http-scheme	OPEN	2026-12-11T08:00:10Z
+197829	Allow Libre Hardware Monitor setup to finish if the computer is offline	Sab44:offline-lhm-computer-is-not-an-error	OPEN	2026-12-11T07:38:57Z
+197820	Update types stubs	renovate/types-stubs	OPEN	2026-12-11T05:14:28Z
+197816	Fix Seerr get_requests when a request has no modifier	ak7660:overseerr-get-requests-unmodified	DRAFT	2026-12-11T02:50:56Z
+197814	Check for Core updates when a new alert identifies a fixed version	balloobbot:alert-security-update	OPEN	2026-12-11T02:11:02Z
+197810	Declare single_config_entry and Bronze quality scale for WeatherFlow	mikeodr:mikeodr/weatherflow-single-config-entry	DRAFT	2026-12-11T01:27:26Z
+197809	Update httpx2 to 2.18.0	renovate/httpx2-2.x	OPEN	2026-12-11T01:01:47Z
+197808	Update astral-sh/setup-uv action to v10.4.2	renovate/astral-sh-setup-uv-10.x	OPEN	2026-12-11T01:01:33Z
+197804	Remove user-configurable scan interval from `iperf3`	tr4nt0r:iperf3_remove_scan_interval	OPEN	2026-12-10T23:47:29Z
+197802	Add session ID to OpenRouter requests	jcarvalho:open_router-session-id	OPEN	2026-12-10T22:51:05Z
+197801	Clear MQTT device discovery topics when a device is removed in Home Assistant	mqtt-device-removal-clears-discovery-topics	DRAFT	2026-12-10T22:30:13Z
+197800	Add local heating power limit control to Mill	LaStrada:codex/mill-limited-heating-power	OPEN	2026-12-10T22:25:46Z
+197799	Add select platform to local Mill heaters	joostlek:mill-select	OPEN	2026-12-10T22:24:20Z
+197798	Add local lock mode select to Mill	LaStrada:codex/mill-local-locks	DRAFT	2026-12-10T22:24:04Z
+197796	Restart engie_be authentication after terminal MFA failures	DaanVervacke:engie-be-restart-auth-after-terminal-mfa-failure	OPEN	2026-12-10T21:57:32Z
+197791	Remove the iOS integration	bgoncal:remove-ios-integration	DRAFT	2026-12-10T21:15:24Z
+197788	Bump asyncsleepiq to v1.9.2	kbickar:sleepiq-1.9.2	OPEN	2026-12-10T20:33:08Z
+197786	Keep Matter Electrical Sensor's Node Topology readings off its own split	lboue:matter-node-topology-electrical-sensor	OPEN	2026-12-10T20:22:43Z
+197785	Remove unused Z-Wave config update websocket commands	claude/project-thread-w9437h	DRAFT	2026-12-10T20:21:35Z
+197784	Re-poll Sonos media position after transport changes	PeteRager:sonos-poll-position	OPEN	2026-12-10T20:09:08Z
+197783	Add Image Processing Config Flow Hooks	robweber:image-processing-update	OPEN	2026-12-10T20:00:30Z
+197781	Add audio support flags to Assist pipeline list and get	synesthesiam-20261210-pipeline-audio-flags	DRAFT	2026-12-10T19:48:55Z
+197780	Deprecate the ESPHome voice assistant speaker	synesthesiam-20261210-esphome-speaker-deprecation	DRAFT	2026-12-10T19:48:32Z
+197779	Deprecate Wyoming satellites	synesthesiam-20261210-wyoming-satellite-deprecation	DRAFT	2026-12-10T19:46:33Z
+197777	Deprecate UDP audio for ESPHome voice assistants	synesthesiam-20261210-esphome-udp-audio-deprecation	OPEN	2026-12-10T19:31:47Z
+197774	Use new discovery schemas for Z-Wave Sensor Alarm sensors	claude/project-thread-75z24b	OPEN	2026-12-10T19:12:27Z
+197767	Add zeroconf discovery to Mill	joostlek:mill-zeroconf	DRAFT	2026-12-10T18:23:16Z
+197766	Add support for GigaBeam devices to Ubiquiti airOS	CoMPaTech:airos-gigabeam	OPEN	2026-12-10T18:13:47Z
+197765	Use MAC address as unique ID for local Mill entries	joostlek:mill-mac-unique-id	OPEN	2026-12-10T18:05:30Z
+197757	Mark docs-removal-instructions as done in WeatherFlow	mikeodr:mikeodr/tempest-qulaity	OPEN	2026-12-10T17:21:40Z
+197746	Add quality scale file to ASUSWRT	Vaskivskyi:asuswrt-quality-scale	OPEN	2026-12-10T16:55:04Z
+197744	Render translated service errors before raising them to a caller thread	Humper:service-call-error-message	OPEN	2026-12-10T16:19:47Z
+197737	Ignore the all-zero Refoss frame sent after a device reboot	udivankin:refoss-ignore-reboot-frame	OPEN	2026-12-10T15:58:04Z
+197728	Create only the entities an Intesis Modbus gateway supports	TimoPtr:intesis-modbus-supported-entities	OPEN	2026-12-10T15:32:03Z
+197726	Add entity registry list filters and subscribe_entries	felipecrs:entity-registry-subscribe-entries	DRAFT	2026-12-10T15:13:52Z
+197721	Add on/off light for Bosch SHC Light Control II channels	kwizzlek:bosch-shc-light-control-light	OPEN	2026-12-10T14:53:08Z
+197717	Add Zendure binary_sensor platform	Zendure:zendure-binary-sensor	OPEN	2026-12-10T14:39:56Z
+197715	Remove Shelly CoIoT repair when the config entry unloads	InterferencePattern:shelly-coiot-repair	OPEN	2026-12-10T14:26:34Z
+197703	Ask for reauthentication when an Axis device rejects the credentials	Mo3he:axis-auth-no-serial	OPEN	2026-12-10T13:40:48Z
+197701	Restore attributes for whole-template template entities	hasan2733:fix/template-restore-attributes-template	OPEN	2026-12-10T13:13:26Z
+197700	Add support for avoiding highways to Waze travel time	bernieke:waze-avoid-highways	OPEN	2026-12-10T13:11:06Z
+197672	Remove the new States tool Labs preview feature	timmo001:frontend-drop-states-tool-labs	OPEN	2026-12-10T09:36:22Z
+197660	Block recreate action for Portainer agents	erwindouna:portainer-recreate-service-guard	OPEN	2026-12-10T09:21:00Z
+197658	Add date platform to Nibe Heat Pump	tomek360:nibe-date-platform	DRAFT	2026-12-10T09:00:09Z
+197653	Re-scan for Fronius devices that were offline while setting up	JoeHaenf:fronius-rescan-optional-devices	DRAFT	2026-12-10T08:40:18Z
+197648	Report unknown for idle Home Connect program sensors	the-cyberspace:home-connect-program-sensor-unknown	OPEN	2026-12-10T08:21:24Z
+197647	Fix Motionblinds push updates when a multicast interface is selected	ThomasMouritsen:motion-blinds-multicast-bind	OPEN	2026-12-10T07:58:20Z
+197644	Keep IPv4 host when Android TV Remote announces only IPv6	hod25:androidtv-remote-keep-ipv4-host	OPEN	2026-12-10T07:32:18Z
+197639	Add zone tamper alarm and tamper alarm memory sensors to Satel Integra	c-soft:satel-integra-zone-tamper-alarm	DRAFT	2026-12-10T06:46:42Z
+197638	Add set_time action to Satel Integra	c-soft:satel-integra-set-time	OPEN	2026-12-10T06:46:40Z
+197636	Apply ESPHome static infos before the device state update on reconnect	pcc0x:fix-esphome-button-static-info	OPEN	2026-12-10T05:22:52Z
+197634	Use sentence-style capitalization for Google Wifi sensor names	EReaso:google-wifi-sentence-case	OPEN	2026-12-10T04:31:24Z
+197631	Enable long-term statistics and energy unit resolution for emoncms feeds	horaceli:emoncms-long-term-statistics	DRAFT	2026-12-10T03:29:33Z
+197625	Better explain bluetooth degraded mode in the missing permissions repair	bdraco:bluetooth-degraded-repair	DRAFT	2026-12-10T01:44:32Z
+197624	Add pull request scope guidelines to agent instructions	EReaso:clanker/agents-md-pr-scope-guidelines	OPEN	2026-12-10T01:37:43Z
+197618	Remove QR Code integration	tr4nt0r:remove_qrcode	OPEN	2026-12-10T01:06:29Z
+197617	Update awalsh128/cache-apt-pkgs-action action to v2.0.1	renovate/awalsh128-cache-apt-pkgs-action-2.x	OPEN	2026-12-10T01:04:20Z
+197610	Replace Google Wifi status sensor with binary sensor	yashwantsonkar298-sys:fix/google-wifi-status-197470	DRAFT	2026-12-09T23:40:46Z
+197592	Add pylint check for coordinator entities storing the coordinator twice	claude/pylint-coordinator-entity-redundant-coordinator-1796851455	OPEN	2026-12-09T22:20:18Z
+197591	Update quality scale rules in ENGIE Belgium	DaanVervacke:engie-be-updated-quality-scale-rules	OPEN	2026-12-09T22:18:16Z
+197589	Allow disabling individual choose options	eseverson:choose-option-enabled	OPEN	2026-12-09T21:36:10Z
+197587	Raise an error when recorder.purge_entities only matches statistics	pcc0x:fix-181285	OPEN	2026-12-09T21:19:19Z
+197583	Add pylint check for redundant async_setup	clanker/zealous-goodall-uwkuv7	DRAFT	2026-12-09T21:15:56Z
+197580	Bump pyElectra to 2.5.0	noamokman:bump-pyelectra-2.2.0	OPEN	2026-12-09T20:20:26Z
+197576	Bump growattServer to 2.3.2 and handle its rate limit error	johanzander:bump-growattServer-to-2.3.2	OPEN	2026-12-09T19:57:20Z
+197563	Give each Digital Loggers socket its own WeMo device	ausil:wemo-dli-device-per-port	OPEN	2026-12-09T17:27:35Z
+197558	Add custom HTTP headers to LiteLLM	Schnurzel700:litellm-custom-headers	OPEN	2026-12-09T16:36:13Z
+197557	Add hopper last dispensed sensor to Litter-Robot 5	matthewhadley:litterrobot-hopper-last-dispensed	DRAFT	2026-12-09T16:17:38Z
+197555	Fix file and line of config errors for included mappings and blueprint	included_mapping_annotation	DRAFT	2026-12-09T15:40:59Z
+197554	Reject base keys in options of old-style triggers	reject_base_fields_in_options	OPEN	2026-12-09T15:38:17Z
+197550	Make InvalidDeviceAutomationConfig a config validation error	invalid_device_automation_config_is_invalid	OPEN	2026-12-09T15:02:09Z
+197545	Support multiple onvif cameras on the same host (different ports)	karlp:pr/onvif-multi-port-same-host	DRAFT	2026-12-09T14:29:01Z
+197542	Add S3 Pro, voice IDs and reauth to Fish Audio, and fix streaming	SecOps-7:fish-audio-improvements	OPEN	2026-12-09T14:05:03Z
+197539	Split composed Matter electrical sensors into child devices	lboue:matter-composed-child-devices	OPEN	2026-12-09T13:34:44Z
+197533	Remove deprecated async_register_info from system_health	deprecation-cleanup/system_health-2027.1	OPEN	2026-12-09T12:38:42Z
+197530	Remove deprecated trigger behavior values from entity triggers	deprecation-cleanup/helpers-trigger-entity_trigger-2027.1-deprecated_trigger_behavior	OPEN	2026-12-09T12:28:46Z
+197527	Add Electrolux appliance alert binary sensors	bnlqn:electrolux-care-alerts	DRAFT	2026-12-09T12:19:57Z
+197526	Map missing Electrolux tumble dryer programs	bnlqn:electrolux-dryer-programs	DRAFT	2026-12-09T12:19:43Z
+197525	Give recovery mode its own Zeroconf instance	javitonino:zeroconf-disable-catcher-on-close	OPEN	2026-12-09T11:49:04Z
+197523	Add unique_id and translation_key to the sun entity	chemelli74:chemelli74-sun-unique-id-translation-key	OPEN	2026-12-09T11:33:34Z
+197515	Add protection resumes sensor to AdGuard Home	bjrnptrsn:adguard-pause-protection	OPEN	2026-12-09T10:48:32Z
+197510	Test migrating HomeKit setups to Apple Home	homekit/migration-tests	DRAFT	2026-12-09T09:48:26Z
+197505	Add Tuya meter combined active energy sensor	XiyeNishino:tuya-meter-active-energy	OPEN	2026-12-09T09:22:58Z
+197504	Reload selected Roborock map when map_present is 0	Harshithkv07:fix/roborock-recover-missing-map	OPEN	2026-12-09T09:06:21Z
+197499	Make orphaned template triggers and actions a validation error	template_config_format_errors	DRAFT	2026-12-09T08:25:56Z
+197494	Show the stored workday custom holidays in the options form	varunbhandarii:workday-options-section-values	DRAFT	2026-12-09T07:45:46Z
+197490	Replace discogs-client with python3-discogs-client	cerealkiller57540:bump/discogs-python3-client	DRAFT	2026-12-09T06:56:59Z
+197485	Update cryptography to 51.0.1	renovate/cryptography-51.x	OPEN	2026-12-09T04:06:11Z
+197483	Start SmartTub reauth when login fails during polling	mdz:claude/smarttub-reauth-polling-e88f78	DRAFT	2026-12-09T03:56:55Z
+197481	Keep sleeping Tuya jtmspro locks available while reported offline	thix1606:tuya-jtmspro-availability	DRAFT	2026-12-09T03:55:18Z
+197479	Keep the last statistics sample when initializing from the database	mia03ther:fix/197453-statistics-keep-last-sample	DRAFT	2026-12-09T03:49:33Z
+197478	Drop None values from Google Generative AI tool parameter enums	mia03ther:fix/197383-gemini-functiondeclaration-enum	DRAFT	2026-12-09T03:48:57Z
+197477	Retry the Withings webhook subscription when the callback URL is rejected	mia03ther:fix/197175-withings-webhook-retry	DRAFT	2026-12-09T03:47:42Z
+197476	Add Tuya lock alarm and unlock events for jtmspro locks	thix1606:tuya-jtmspro-event	DRAFT	2026-12-09T03:44:51Z
+197475	Add Tuya door and lock binary sensors for jtmspro locks	thix1606:tuya-jtmspro-binary-sensor	DRAFT	2026-12-09T03:44:48Z
+197474	Add Tuya battery sensors for jtmspro locks	thix1606:tuya-jtmspro-sensor	DRAFT	2026-12-09T03:44:46Z
+197473	Add Tuya door heater binary sensor for kt category	thix1606:tuya-kt-door-heater	DRAFT	2026-12-09T03:30:42Z
+197472	Add Tuya beer zone temperature sensors for kt category	thix1606:tuya-kt-beer-zone-sensors	DRAFT	2026-12-09T03:30:40Z
+197461	Fix Control4 room media player failing on a non-numeric volume	dirtyvanity:control4-string-volume	OPEN	2026-12-09T02:31:12Z
+197447	Use lazy discovery for the Deerma MJJSQ humidifier in xiaomi_miio	aaaler:xiaomi-miio-deerma-lazy-discover	DRAFT	2026-12-08T23:07:14Z
+197446	Add get_messages action for Rehlko	PeteRager:rehlko-actions	OPEN	2026-12-08T23:02:55Z
+197438	Exclude sensitive fields from auth model representations	CHLINDE:fix/auth-model-repr	OPEN	2026-12-08T20:56:59Z
+197433	Defer stale operational status masking with a timeout for Matter covers	lboue:matter-cover-stale-operational-status-timeout	OPEN	2026-12-08T20:23:25Z
+197432	Fix inverted position and direction of awnings in WMS WebControl pro	cvk77:wmspro-fix-awning-direction	OPEN	2026-12-08T19:57:37Z
+197421	Increase Miele auxiliary coordinator polling interval to 15 minutes	Earthsplitter:miele-aux-polling-interval	DRAFT	2026-12-08T18:20:00Z
+197420	Preserve cached Miele actions on transient fetch errors	Earthsplitter:miele-preserve-cached-actions	DRAFT	2026-12-08T18:19:58Z
+197415	Raise LibreSync to the gold quality scale	drsound:libresync-gold	DRAFT	2026-12-08T17:42:09Z
+197412	Add FGLair devices that come online after setup	fdcastel:fglair-dynamic-devices	DRAFT	2026-12-08T16:33:40Z
+197406	Add dynamic current temperature for Namron 16A Touch Z-Wave thermostat	esplor:zwave-js-namron-16a-touch	OPEN	2026-12-08T16:20:10Z
+197402	Don't block script.turn_on when the script mode refuses the run	akilhassane:script-turn-on-no-wait	OPEN	2026-12-08T16:09:36Z
+197391	Change the atmospheric pressure device class icon to gauge	szhorvat:patch-1	OPEN	2026-12-08T14:59:44Z
+197389	Add router LAN MAC to device connections for Vodafone Station	chemelli74-vodafone_station-lan-mac	OPEN	2026-12-08T14:47:45Z
+197388	Add commands to list infrared and radio frequency consumers	infrared-rf-list-consumers	OPEN	2026-12-08T14:10:25Z
+197387	Add diagnostics to Foreca	aryamangodara:foreca-diagnostics	OPEN	2026-12-08T14:04:39Z
+197382	Add auxiliary heating to Škoda	mobility-lab-vsb:skoda-auxiliary-heating	DRAFT	2026-12-08T12:58:26Z
+197381	Add timer list platorm to Alexa Devices	jamesonuk:ad_timer_lists	DRAFT	2026-12-08T12:54:15Z
+197378	Pair HomeKit accessories on their own, and suggest them	homekit/accessories	DRAFT	2026-12-08T12:19:34Z
+197377	Let Home Assistant manage the HomeKit bridges	homekit/managed-bridges	DRAFT	2026-12-08T12:19:32Z
+197375	Add plant state and humidity control sensors to Flexit Nordic (BACnet)	rybickipiotr:flexit-bacnet-plant-state-sensors	OPEN	2026-12-08T12:03:55Z
+197370	Retry Cert Expiry with static-RSA ciphers on TLS handshake failure	stickpin:fix_cert_expiry	OPEN	2026-12-08T11:20:23Z
+197368	Add date and datetime DPT support to KNX sensors	claude/wizardly-ritchie-4np136	OPEN	2026-12-08T10:44:40Z
+197355	Default the number selector step to any in box mode	maartenla:number-selector-box-step-any	OPEN	2026-12-08T09:34:14Z
+197354	Add zone alarm and alarm memory binary sensors to Satel Integra	c-soft:satel-integra-zone-alarm	OPEN	2026-12-08T09:09:58Z
+197349	Preserve calculated Victron GX energy totals across restarts	tomer-w:tomer-w-victron-gx-checkpoint-opt-in	OPEN	2026-12-08T08:47:52Z
+197334	Move Radio Browser countries into a By Country folder	3jam3:radio-browser-by-country	OPEN	2026-12-08T08:18:09Z
+197316	Call tilt services for tilt-only cover intents	joshs85:tilt-only-cover-intents	DRAFT	2026-12-08T07:35:57Z
+197298	Remove the HomeKit options flow, replaced by the Apple Home page	homekit/apple-home	DRAFT	2026-12-08T07:17:48Z
+197297	Add repair flows for the Apple Home repairs	homekit/repairs	DRAFT	2026-12-08T07:17:41Z
+197296	Add the HomeKit websocket API for the Apple Home page	homekit/websocket-api	DRAFT	2026-12-08T07:17:33Z
+197295	Manage HomeKit bridges with sharing rules and import YAML once	homekit/manager	DRAFT	2026-12-08T07:17:25Z
+197294	Add HomeKit sharing rules and bridge consolidation	homekit/share-rules	DRAFT	2026-12-08T07:17:18Z
+197293	Split HomeKit linked sensor detection and the accessory type lookup out	homekit/linked-sensors	OPEN	2026-12-08T07:17:11Z
+197288	Add Tuya meter per-channel energy sensors	XiyeNishino:tuya-meter-channel-energy	OPEN	2026-12-08T06:58:12Z
+197283	Refresh Dropdown entity ID suggestions after renaming	chandak-Shubham:fix-input-select-recreated-id	DRAFT	2026-12-08T06:34:53Z
+197278	Add software update state sensor to Starlink	hoffmang9:starlink-software-update-state	OPEN	2026-12-08T06:00:29Z
+197269	Handle non-numeric CURRENT_VOLUME in Control4 media player	chandak-Shubham:fix-control4-non-numeric-volume	OPEN	2026-12-08T04:36:31Z
+197268	Add Smart Lock Ultra Max JP support to SwitchBot Cloud	chandak-Shubham:feat-switchbot-cloud-smart-lock-ultra-max-jp	DRAFT	2026-12-08T04:35:23Z
+197266	Poll Alexa todo lists on coordinator refresh as push fallback	seboss123:fix/alexa-devices-poll-todo-lists	DRAFT	2026-12-08T04:14:37Z
+197265	Raise HomeAssistantError on Telegram errors in notify entity	dirtyvanity:telegram-notify-network-error	DRAFT	2026-12-08T03:27:01Z
+197264	Add alarm switches and time entities to Yoto	gclenaghan:yoto-alarms	OPEN	2026-12-08T03:15:08Z
+197262	Add DHCP discovery for additional Kasa switch MAC prefixes	rafael:fix/tplink-kasa-dhcp-prefixes	OPEN	2026-12-08T02:52:05Z
+197252	Add hot water schedule actions to ViCare	languitar:vicare-hot-water-schedule	OPEN	2026-12-07T23:47:12Z
+197251	Add wake_word_audio_ms to assist_pipeline/run websocket command	TheDevRo:feat/ws-wake-word-audio-ms	DRAFT	2026-12-07T23:33:04Z
+197250	Fix Atlantic operating time sensor units in Overkiz	gwadang:patch-3	OPEN	2026-12-07T23:33:00Z
+197249	Keep Marketplace repository refreshes consistent	olliemaller:marketplace-refresh-consistency	OPEN	2026-12-07T23:17:00Z
+197248	Mark Google Assistant SDK send_text_command command field as required	Michael-Civitillo:patch-1	OPEN	2026-12-07T23:12:36Z
+197247	Add option to disable polling of external USB devices in Synology DSM	synology-dsm-external-usb-option	DRAFT	2026-12-07T22:05:35Z
+197244	Add quality scale file to Deutscher Wetterdienst (DWD) Weather Warnings	stephan192:dwd_quality_scale_file	OPEN	2026-12-07T21:51:27Z
+197243	Add network internet access switches to UniFi Network	dbl-0:unifi-network-internet-access	DRAFT	2026-12-07T21:48:04Z
+197239	Add charging current control to Škoda	dvx76:skoda-charging-current	OPEN	2026-12-07T21:09:34Z
+197236	Fix go2rtc race dropping WebRTC candidates sent during stream sync	dermotduffy:webrtc-is-hanging-my-tests	OPEN	2026-12-07T20:55:17Z
+197235	Abort Solarman config flow for unsupported devices	hereiszepedro:solarman-unsupported-device	OPEN	2026-12-07T20:44:32Z
+197233	Keep HEOS account signed in across session loss	rosch100:fix/heos-session-restore	OPEN	2026-12-07T20:42:51Z
+197232	Add boost preset to EPH Controls (ephember)	roberty99:ephember-boost-preset	OPEN	2026-12-07T20:34:09Z
+197227	Add native Core update notifications for Container installations	BookCatKid:feat/container-update-notifications	DRAFT	2026-12-07T19:17:13Z
+197223	Make Nintendo add_bonus_time an admin-only action	theSiegs:nintendo/admin-bonus-time	OPEN	2026-12-07T18:31:57Z
+197215	Add cancel bonus time action to Nintendo Parental Controls	theSiegs:nintendo/cancel-bonus-time	OPEN	2026-12-07T17:21:15Z
+197197	Fix LastFM to allow handling new API requirement (Pro subscription)	AlexKalopsia:lastfm-pro-handling	DRAFT	2026-12-07T16:21:19Z
+197194	Make myself Wake-on-LAN codeowner	Jump-333:wake-on-lan-codeowner	OPEN	2026-12-07T16:09:57Z
+197192	Prevent Ring events from replaying earlier alerts	slashr:codex/ring-event-replay	DRAFT	2026-12-07T16:04:13Z
+197190	Fix Fully Kiosk MQTT discovery for compact deviceID payloads	8666:fix/fully-kiosk-deviceid	OPEN	2026-12-07T15:38:56Z
+197189	Add sub channel support to Reolink	starkillerOG:reolink_sub_channel	OPEN	2026-12-07T15:36:11Z
+197188	Send Nanoleaf turn on as one state request	speckofthecosmos:nanoleaf-turn-on-one-request	OPEN	2026-12-07T15:36:06Z
+197187	Add a dedicated error for Modbus devices in use with other link settings	TimoPtr:modbus-device-in-use-error	OPEN	2026-12-07T15:27:07Z
+197186	Validate MAC and IP addresses on Wake on LAN integration	Jump-333:validate-mac-ip	OPEN	2026-12-07T15:25:56Z
+197184	Add Matter thermostat unoccupied setpoint number entities	lboue:matter-unoccupied-setpoints-read-pr	OPEN	2026-12-07T15:18:03Z
+197177	Add (admin) user impersonation	MickLesk:ha_impersonation	DRAFT	2026-12-07T14:54:56Z
+197166	Mark diagnostics as done in the MeteoAlarm quality scale	aryamangodara:meteoalarm-quality-scale-diagnostics	OPEN	2026-12-07T14:14:00Z
+197164	Fix Tesla Fleet media player zero volume and position handling	lingyicute:dev	OPEN	2026-12-07T14:05:21Z
+197145	Show a fallback page after OAuth callbacks	JakeMartin-ICL:oauth-callback-fallback	OPEN	2026-12-07T13:18:18Z
+197142	Add a repair to move gas in energy units to heat	energy-gas-to-heat-repair	OPEN	2026-12-07T13:13:34Z
+197139	Skip keyring tunnel host check for KNX UDP tunnels	chandak-Shubham:fix-knx-udp-tunnel-keyring-validation	DRAFT	2026-12-07T13:11:34Z

@@ -1,0 +1,38 @@
+title:	ay --worktree=<name>: run the agent in its own git worktree under .agent-yes/.worktrees/<name>
+state:	CLOSED
+author:	snomiao (sno)
+labels:	
+comments:	3
+assignees:	
+projects:	
+milestone:	
+issue-type:	
+parent:	
+sub-issues:	
+sub-issues-completed:	
+blocked-by:	
+blocking:	
+number:	648
+--
+I want to start an agent in its own git worktree with one command, the way `claude -w <name>` does:
+
+```sh
+ay --worktree=admin claude -- "build the admin page"
+```
+
+Today `ay` has no such flag, so I create the worktree by hand, `cd` into it, then run `ay`.
+
+What I'd like:
+
+- `--worktree=<name>` (maybe `-w <name>`) creates `<repo root>/.agent-yes/.worktrees/<name>` from the current HEAD on a new branch `<name>`, then runs the agent there. If that worktree already exists, reuse it.
+- It works for every CLI, not only claude, and is handled by `ay` itself (not passed through to the CLI).
+- The main checkout stays clean: add `.agent-yes/` to `.git/info/exclude` (or the repo's `.gitignore`) when the first worktree is created.
+- `ay ls` shows the worktree as the agent's cwd, as it already does for `tree/<branch>` checkouts.
+- If a live agent is already in that worktree, refuse or ask (two agents in one worktree share the branch and the index).
+
+Things to check:
+
+- A worktree nested inside the main checkout can be picked up by tools run from the main checkout (`bun test`, vitest, tsc, file watchers). Exclude `.agent-yes/` where possible, or document it.
+- Dependencies: a fresh worktree has no `node_modules`. Optionally run the repo's install (bun/npm/pnpm by lockfile) and never symlink `node_modules` from the main checkout.
+- Removal: `ay worktree rm <name>` (or similar) that refuses while the worktree has uncommitted changes or unmerged commits.
+
