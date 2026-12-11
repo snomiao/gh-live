@@ -4,8 +4,10 @@
 //   POST /github           GitHub's payload URL. Signature-checked; kept events are stored once per
 //                          X-GitHub-Delivery (the last KEEP of them).
 //   GET  /github/stream    WebSocket. First frame {"auth": STREAM_KEY, "since": <seq>, "all": true};
-//                          the hub replays newer events, sends {"type":"hello","last":N,"first":M,"more":bool},
-//                          then pushes each new one as {"type":"event","seq":N,"event":{…}}.
+//                          the hub replays newer events, sends {"type":"hello","last":N,"first":M,"more":bool,
+//                          "version":V,"protocol":P}, then pushes each new one as {"type":"event","seq":N,"event":{…}}.
+//                          The 101 response carries the version and protocol too (x-gh-live-version,
+//                          x-gh-live-protocol). Clients may say theirs (gh-live sends User-Agent: gh-live/<version>).
 //                          - Without "all": only the classic kinds (PR/issue lifecycle, ping).
 //                          - Without "auth", when PUBLIC_EVENTS is on: only events from public repos.
 //                          - "more": the replay stopped at REPLAY events; reconnect from the last seq.
@@ -23,7 +25,7 @@ import { isClassic, isPublic, matches, summarize, verifyGithubSignature, type Fi
 import { handleMcp } from "./mcp.ts";
 import { handleApp, redeliverAll, type AppRow, type OwnerType } from "./app.ts";
 
-import { publicEnabled, VERSION, type Access, type Env, type Row } from "./common.ts";
+import { PROTOCOL, publicEnabled, VERSION, versionHeaders, type Access, type Env, type Row } from "./common.ts";
 
 const KEEP = 1000;     // events kept for replay
 const REPLAY = 500;    // at most this many replayed per WebSocket connect
@@ -59,7 +61,7 @@ export default {
     if (path === "/" || path === "/github") {
       // Health check for `gh-live setup`: says whether both secrets are in place, never their values.
       // "ghwh" repeats the version under the old name, for setup and clients from before the rename.
-      return Response.json({ "gh-live": VERSION, ghwh: VERSION, secrets: { GITHUB_WEBHOOK_SECRET: !!env.GITHUB_WEBHOOK_SECRET, STREAM_KEY: !!env.STREAM_KEY }, publicEvents: publicEnabled(env), features: ["apps"] });
+      return Response.json({ "gh-live": VERSION, ghwh: VERSION, protocol: PROTOCOL, secrets: { GITHUB_WEBHOOK_SECRET: !!env.GITHUB_WEBHOOK_SECRET, STREAM_KEY: !!env.STREAM_KEY }, publicEvents: publicEnabled(env), features: ["apps"] });
     }
     return new Response("not found", { status: 404 });
   },
@@ -122,7 +124,7 @@ export class Hub extends DurableObject<Env> {
     this.ctx.acceptWebSocket(pair[1]);
     pair[1].serializeAttachment({ authed: false, at: Date.now() });
     await this.ctx.storage.setAlarm(Date.now() + 5_000); // drop sockets that never authenticate
-    return new Response(null, { status: 101, webSocket: pair[0] });
+    return new Response(null, { status: 101, webSocket: pair[0], headers: versionHeaders() });
   }
 
   async webSocketMessage(ws: WebSocket, msg: string | ArrayBuffer): Promise<void> {
@@ -151,7 +153,7 @@ export class Hub extends DurableObject<Env> {
       ws.send(frame(r.seq, r.body));
       sent++;
     }
-    ws.send(JSON.stringify({ type: "hello", last: this.last(), first: this.first(), more }));
+    ws.send(JSON.stringify({ type: "hello", last: this.last(), first: this.first(), more, version: VERSION, protocol: PROTOCOL }));
   }
 
   async alarm(): Promise<void> {

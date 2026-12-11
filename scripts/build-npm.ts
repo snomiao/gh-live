@@ -1,5 +1,5 @@
 // Build the npm packages into npm/dist/:
-//   gh-live/              the launcher, the bundled setup wizard, the Worker source
+//   gh-live/              the launcher, the bundled setup wizard, the Worker source, the update check (updates.mjs)
 //   gh-live-<os>-<cpu>/   one per prebuilt binary found in --bins <dir> (<dir>/<rust-target>/gh-live[.exe]):
 //                         package "gh-live", version <version>-<os>-<cpu> (see scripts/targets.ts)
 // The version comes from cli/Cargo.toml. Usage: bun scripts/build-npm.ts [--bins artifacts]
@@ -18,6 +18,8 @@ rmSync(out, { recursive: true, force: true });
 const main = join(out, "gh-live");
 mkdirSync(join(main, "worker/src"), { recursive: true });
 cpSync(join(root, "npm/gh-live/bin"), join(main, "bin"), { recursive: true });
+// The rustify updates template: the launcher imports it, and the binary runs it (`updates.mjs check`, `upgrade`).
+cpSync(join(root, "npm/gh-live/updates.mjs"), join(main, "updates.mjs"));
 for (const f of readdirSync(join(root, "worker/src"))) {
   if (f.endsWith(".ts") && !f.endsWith(".test.ts")) cpSync(join(root, "worker/src", f), join(main, "worker/src", f));
 }
