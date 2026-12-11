@@ -16,8 +16,9 @@
 //! - In a pipe the table has no header and no summary, `cancel` prints as `fail`, and a failing check gives exit
 //!   code 1 before a pending one gives 8. A cancelled check alone exits 0.
 //! - `--watch` in a pipe prints `Refreshing checks status every N seconds. Press Ctrl+C to quit.`, a blank line,
-//!   and the table, for every poll while something is pending, then the table again at the end. We print a block
-//!   only when it changes and the final block once (spec 1.3, a documented deviation).
+//!   and the table, for every poll while something is pending, then the table again at the end (so a finished PR
+//!   is its table twice, with no header: parity run PARITY-B, 31 cases). We print a block only when it changes
+//!   (spec 1.3, a documented deviation), and the last block is the table twice, as gh's last two prints are.
 //!
 //! Deviations from the skeleton (listed in the lane report): the GraphQL query is built here (it fetches the PR's
 //! `headRefName` and the rollup in ONE request, where gh needs two), so `gh::queries::pr_checks` is not used;
@@ -528,9 +529,16 @@ fn exit_code(c: &Counts) -> i32 {
 }
 
 /// The tab rows of `printTable` for a pipe, sorted with gh's comparator.
-fn table(items: &[(Key, Value)]) -> String {
+fn table(items: &[(Key, Value)]) -> String { table_sorted(items, 1) }
+
+/// `table` after `passes` sorts of the same slice. gh sorts `checks` in place, so the table it prints after its
+/// watch loop is the already sorted slice sorted again; the comparator is not a strict weak order, so that second
+/// sort moves rows (parity: snomiao/agent-yes#686 has 33 checks and a different second table).
+fn table_sorted(items: &[(Key, Value)], passes: usize) -> String {
     let mut sorted: Vec<&Value> = items.iter().map(|(_, v)| v).collect();
-    gosort::slice(&mut sorted, |a, b| row_less(a, b));
+    for _ in 0..passes {
+        gosort::slice(&mut sorted, |a, b| row_less(a, b));
+    }
     let mut out = String::new();
     for v in sorted {
         let bucket = match str_field(v, "bucket") {
@@ -637,6 +645,13 @@ impl Command for PrChecks {
             stdout.push_str(&format!("Refreshing checks status every {secs} seconds. Press Ctrl+C to quit.\n\n"));
         }
         stdout.push_str(&table(&s.items));
+        // gh leaves the loop and prints the table once more (it leaves the alternate screen first, so on a screen the
+        // last table stays). In a pipe that is the table twice, the second time from the slice the first print
+        // sorted in place: so a finished PR is its table and then that table sorted again, and so is the last block
+        // of a watch that ends (nothing pending, or `--fail-fast` on the first failure).
+        if p.watch && (c.pending == 0 || (p.fail_fast && c.failed > 0)) {
+            stdout.push_str(&table_sorted(&s.items, 2));
+        }
         Ok(Out { stdout, stderr: String::new(), code: exit_code(&c) })
     }
 

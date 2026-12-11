@@ -459,26 +459,40 @@ fn watch_prints_the_refresh_line_while_pending_and_ends_with_the_table_alone() {
     assert_eq!(out.code, 0);
     assert_eq!(out.fetches, 3);
     let refresh = "Refreshing checks status every 5 seconds. Press Ctrl+C to quit.\n\n";
-    // the first block (pending): refresh line + table; the unchanged second poll prints nothing; the last block is
-    // the table alone (gh prints it twice: a documented deviation)
+    // the first block (pending): refresh line + table; the unchanged second poll prints nothing (the documented
+    // deviation); the last block is the table twice, as gh prints it (the loop's last table, then the final one)
     assert_eq!(text.matches(refresh).count(), 1, "{text}");
     assert!(text.starts_with(refresh));
     let lines: Vec<&str> = text[refresh.len()..].lines().collect();
-    assert_eq!(lines.len() % 2, 0, "two tables of the same size: {text}");
-    let (first, last) = lines.split_at(lines.len() / 2);
+    assert_eq!(lines.len() % 3, 0, "three tables of the same size: {text}");
+    let n = lines.len() / 3;
+    let (first, last) = lines.split_at(n);
     assert!(first.len() > 5 && first.iter().any(|l| l.contains("\tpending\t")));
     assert!(!last.iter().any(|l| l.contains("\tpending\t")), "{last:?}");
+    let (a, b) = (last[..n].to_vec(), last[n..].to_vec());
+    let (mut sa, mut sb) = (a.clone(), b.clone());
+    sa.sort();
+    sb.sort();
+    assert_eq!(sa, sb, "the final table is the same rows twice (the second one sorted again)");
 }
 
 #[test]
-fn watch_of_a_finished_pr_prints_the_table_once_and_exits_with_the_checks_code() {
+fn watch_of_a_finished_pr_prints_the_table_twice_and_exits_with_the_checks_code() {
     let t = FakeTransport::empty();
     t.set_pages(pages_of(&case("otoji-166")));
     let (_tx, rx) = mpsc::channel(1);
     let (out, text) = watch(&t, &[], rx, |_| {});
     assert_eq!(out.code, 1);
     assert_eq!(out.fetches, 1);
-    assert_eq!(text, read(&case("otoji-166"), "checks.txt"));
+    // gh prints the table in its loop and again after it (parity: `gh pr checks --watch` on a finished PR is the
+    // table twice, no header)
+    let table = read(&case("otoji-166"), "checks.txt");
+    assert!(text.starts_with(&table) && text.len() == 2 * table.len(), "{text}");
+    let mut rows: Vec<&str> = text[table.len()..].lines().collect();
+    let mut first: Vec<&str> = table.lines().collect();
+    rows.sort();
+    first.sort();
+    assert_eq!(rows, first, "the same rows");
 }
 
 #[test]
@@ -544,4 +558,29 @@ fn watch_polls_every_ten_seconds_by_default_and_wakes_on_a_matching_event() {
 #[test]
 fn fixtures_dir_exists() {
     assert!(fixtures("checks").is_dir());
+}
+
+#[test]
+fn the_table_after_the_watch_loop_is_the_sorted_slice_sorted_again() {
+    // gh's `printTable` sorts in place and the comparator is not a strict weak order, so the second print differs
+    // from the first on big tables (parity run: `gh pr checks --watch 686 -R snomiao/agent-yes`, 33 checks).
+    // Only that the second sort is done, and that it only permutes the rows, is checked here: the byte-exact
+    // comparison against gh is scripts/parity.ts (PrChecksWatch).
+    let mut moved = 0;
+    for dir in all_cases() {
+        let out = serve(&dir, &["--watch"]).unwrap();
+        let once = read(&dir, "checks.txt");
+        assert!(out.stdout.starts_with(&once) || out.stdout.contains("Refreshing"), "{}", dir.display());
+        if out.stdout.starts_with(&once) && out.stdout.len() == 2 * once.len() {
+            let second = &out.stdout[once.len()..];
+            let (mut a, mut b): (Vec<&str>, Vec<&str>) = (once.lines().collect(), second.lines().collect());
+            a.sort();
+            b.sort();
+            assert_eq!(a, b, "a permutation: {}", dir.display());
+            if second != once {
+                moved += 1;
+            }
+        }
+    }
+    assert!(moved > 0, "at least one golden table moves when sorted twice");
 }

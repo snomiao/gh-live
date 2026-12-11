@@ -221,6 +221,120 @@ add("PrViewJson", "pr", "view", "2000", "-R", "stedolan/jq", "--json", "number,u
 add("IssueViewJson", "issue", "view", "2000", "-R", "stedolan/jq", "--json", "number,url,title");
 
 // ---------------------------------------------------------------------------------------------------------------
+// PARITY-B: the experimental text features (pr view, issue view, run view text), pr checks, run watch, checks --watch.
+const CHECKS_PRS: [string, string][] = [
+  [OTOJI, "176"], [OTOJI, "174"], [OTOJI, "169"], [OTOJI, "173"], [OTOJI, "172"], [OTOJI, "168"], [OTOJI, "166"], [OTOJI, "165"],
+  [OTOJI, "164"], [OTOJI, "163"], [OTOJI, "161"], [OTOJI, "167"], [OTOJI, "170"],
+  [AY, "687"], [AY, "686"], [AY, "650"], [AY, "685"], [AY, "680"], [AY, "683"], [AY, "681"], [AY, "678"],
+  [LIANKI, "1182"], [LIANKI, "1200"], [LIANKI, "1194"], [LIANKI, "1204"], [LIANKI, "1203"], [LIANKI, "1202"],
+  [CLX, "149"], [CLX, "161"], [CLX, "159"], [CLX, "147"], [CLX, "160"], [LIAGENT, "50"], [LIAGENT, "49"], [LIAGENT, "48"],
+  ["neovim/neovim", "43152"], ["neovim/neovim", "43150"], ["neovim/neovim", "43184"], ["neovim/neovim", "43160"],
+  ["rust-lang/cargo", "17820"], ["rust-lang/cargo", "17727"], ["rust-lang/cargo", "17673"], ["astral-sh/ruff", "31760"],
+  ["astral-sh/ruff", "31759"], ["oven-sh/bun", "50459"], ["oven-sh/bun", "50487"], ["cli/cli", "14927"], ["microsoft/vscode", "353083"],
+  ["microsoft/vscode", "353067"], ["microsoft/vscode", "353069"], ["nodejs/node", "68142"], ["nodejs/node", "68143"],
+  ["tokio-rs/tokio", "8905"], ["jqlang/jq", "3832"], ["BurntSushi/ripgrep", "3652"],
+];
+const CHECK_FIELDS = "bucket completedAt description event link name startedAt state workflow".split(" ");
+for (const [r, n] of CHECKS_PRS) add("PrChecksText", "pr", "checks", n, "-R", r);
+add("PrChecksText", "pr", "checks", `https://github.com/${AY}/pull/686`);
+add("PrChecksText", "pr", "checks", "-R", AY, "680");
+add("PrChecksText", "pr", "checks", "--repo=" + OTOJI, "166");
+add("PrChecksText", "pr", "checks", "166", "-R", "SNOMIAO/Otoji");
+add("PrChecksText", "pr", "checks", "99999999", "-R", AY);
+add("PrChecksText", "pr", "checks", "1", "-R", "snomiao/no-such-repo-xyz");
+for (const [r, n] of CHECKS_PRS) add("PrChecksJson", "pr", "checks", n, "-R", r, "--json", CHECK_FIELDS.join(","));
+for (const f of CHECK_FIELDS) add("PrChecksJson", "pr", "checks", "166", "-R", OTOJI, "--json", f);
+for (const f of CHECK_FIELDS) add("PrChecksJson", "pr", "checks", "680", "-R", AY, "--json", f);
+for (const [r, n, f] of [
+  [OTOJI, "165", "name,state,bucket"], [AY, "686", "name,workflow,event"], [AY, "680", "name,bucket,link"], [LIANKI, "1203", "name,bucket,startedAt,completedAt"],
+  [CLX, "149", "name,state,description,link"], ["neovim/neovim", "43184", "name,bucket,state"], ["oven-sh/bun", "50459", "name,state,description,link,bucket"],
+  ["nodejs/node", "68142", "name,state,description,event"], ["rust-lang/cargo", "17820", "name,state,description,link"], ["astral-sh/ruff", "31760", "name,bucket"],
+  [LIAGENT, "50", "name,bucket,state"], [OTOJI, "166", "name,name"], [OTOJI, "166", "no-such-field"], [AY, "99999999", "name"],
+] as string[][]) add("PrChecksJson", "pr", "checks", n, "-R", r, "--json", f);
+
+add("PrChecksWatch", "pr", "checks", "--watch", "686", "-R", AY);
+for (const [r, n] of [[OTOJI, "176"], [OTOJI, "169"], [AY, "687"], [AY, "685"], [LIANKI, "1182"], [LIANKI, "1194"], [CLX, "160"], [LIAGENT, "49"], [LIAGENT, "48"], [OTOJI, "168"], [AY, "676"], [AY, "675"],
+  [OTOJI, "170"], [OTOJI, "167"], [CLX, "157"], [CLX, "156"], [LIANKI, "1201"], [LIANKI, "1199"], [LIAGENT, "47"], [LIAGENT, "46"], [AY, "674"], [CLX, "155"]]) add("PrChecksWatch", "pr", "checks", "--watch", n, "-R", r);
+add("PrChecksWatch", "pr", "checks", "--watch", "-i", "1", "686", "-R", AY);
+add("PrChecksWatch", "pr", "checks", "686", "-R", AY, "--watch", "--interval=5");
+add("PrChecksWatch", "pr", "checks", "--watch", "--fail-fast", "686", "-R", AY);
+add("PrChecksWatch", "pr", "checks", "--watch", "680", "-R", AY); // finished, six failures: exit 1
+add("PrChecksWatch", "pr", "checks", "--watch", "166", "-R", OTOJI);
+add("PrChecksWatch", "pr", "checks", "--watch", "--fail-fast", "680", "-R", AY);
+add("PrChecksWatch", "pr", "checks", "--watch", "1203", "-R", LIANKI);
+add("PrChecksWatch", "pr", "checks", "--watch", "149", "-R", CLX);
+
+// pr view text
+const PR_TEXT: [string, string][] = [
+  [AY, "687"], [AY, "686"], [AY, "683"], [AY, "663"], [AY, "610"], [AY, "616"], [AY, "552"], [AY, "680"], [AY, "650"], [OTOJI, "177"], [OTOJI, "176"],
+  [OTOJI, "173"], [OTOJI, "166"], [OTOJI, "165"], [LIANKI, "1201"], [LIANKI, "1184"], [LIANKI, "1203"], [LIANKI, "1125"], [LIANKI, "1200"], [CLX, "162"],
+  [CLX, "160"], [CLX, "159"], [CLX, "99"], [CLX, "149"], [CLX, "147"], [LIAGENT, "48"], [LIAGENT, "10"], [LIAGENT, "50"], [CAYE, "1"],
+  ["cli/cli", "124"], ["cli/cli", "9000"], ["jqlang/jq", "2000"], ["neovim/neovim", "42210"], ["rust-lang/cargo", "15117"], ["rust-lang/cargo", "17892"],
+  ["astral-sh/ruff", "31760"], ["oven-sh/bun", "50459"], ["nodejs/node", "68142"], ["tokio-rs/tokio", "8905"], ["BurntSushi/ripgrep", "3652"],
+  ["microsoft/vscode", "353069"], ["neovim/neovim", "43184"],
+];
+for (const [r, n] of PR_TEXT) add("PrViewText", "pr", "view", n, "-R", r);
+add("PrViewText", "pr", "view", `https://github.com/${CLX}/pull/99`);
+add("PrViewText", "pr", "view", "-R", AY, "686");
+add("PrViewText", "pr", "view", "--repo=" + AY, "686");
+add("PrViewText", "pr", "view", "686", "-R", "SNOMIAO/Agent-Yes");
+add("PrViewText", "pr", "view", "9999999", "-R", AY);
+add("PrViewText", "pr", "view", "2000", "-R", "stedolan/jq");
+
+// issue view text
+const ISSUE_TEXT: [string, string][] = [
+  [AY, "677"], [AY, "648"], [AY, "603"], [AY, "602"], [AY, "599"], [AY, "641"], [AY, "687"], [LIANKI, "98"], [LIANKI, "95"], [LIANKI, "90"],
+  [CLX, "114"], [CLX, "101"], [CLX, "100"], [CLX, "93"], [CLX, "91"], [CLX, "84"], [CLX, "77"], [CLX, "1"],
+  ["cli/cli", "59"], ["cli/cli", "61"], ["cli/cli", "9000"], ["jqlang/jq", "2000"], ["BurntSushi/ripgrep", "1000"], ["neovim/neovim", "42431"],
+  ["rust-lang/cargo", "17453"], ["junegunn/fzf", "1"], ["junegunn/fzf", "3000"], ["koalaman/shellcheck", "1000"], ["tokio-rs/tokio", "1000"], ["cli/cli", "1"],
+];
+for (const [r, n] of ISSUE_TEXT) add("IssueViewText", "issue", "view", n, "-R", r);
+// issue type, parent, sub-issues, blocking
+for (const [r, n] of [["microsoft/vscode", "342934"], ["microsoft/vscode", "353081"], ["dotnet/runtime", "138400"], ["dotnet/runtime", "136560"], ["cli/cli", "14510"],
+  ["cli/cli", "10093"], ["cli/cli", "14309"], ["astral-sh/ruff", "28070"], ["astral-sh/ruff", "15584"], ["astral-sh/ruff", "18972"], ["astral-sh/ruff", "30022"],
+  ["astral-sh/ruff", "1773"], ["vercel/next.js", "103222"]]) add("IssueViewText", "issue", "view", n, "-R", r);
+add("IssueViewText", "issue", "view", `https://github.com/${CLX}/issues/114`);
+add("IssueViewText", "issue", "view", "-R", AY, "603");
+add("IssueViewText", "issue", "view", "603", "-R", "SnoMiao/Agent-Yes");
+add("IssueViewText", "issue", "view", "99999", "-R", AY);
+
+// run view text
+const RUN_TEXT: [string, string][] = [
+  [OTOJI, "48755323884"], [OTOJI, "48755068437"], [OTOJI, "48754947472"], [OTOJI, "48754617857"], [OTOJI, "48752277241"], [OTOJI, "48750584739"], [OTOJI, "48607228120"],
+  [OTOJI, "48750748355"], [OTOJI, "48600550059"],
+  [AY, "48751213944"], [AY, "48722342190"], [AY, "48652098622"], [AY, "48618439057"], [AY, "48704679548"], [AY, "48818726259"], [AY, "48617967507"],
+  [LIANKI, "48755844780"], [LIANKI, "48445007597"], [LIANKI, "48441187617"], [LIANKI, "48393656138"], [LIANKI, "47595545461"], [LIANKI, "43096546244"], [LIANKI, "48403199862"],
+  [CLX, "48616300133"], [CLX, "48385231240"], [CLX, "48385227066"], [CLX, "48584167024"], [LIAGENT, "47321558996"], [LIAGENT, "44997860815"], [LIAGENT, "41611498869"],
+  [LIAGENT, "48817589984"], [LIAGENT, "44997721624"],
+  ["cli/cli", "48665119916"], ["cli/cli", "48584637926"], ["cli/cli", "48600844324"], ["cli/cli", "46928231690"], ["jqlang/jq", "48714668014"], ["jqlang/jq", "48784627490"],
+  ["BurntSushi/ripgrep", "46568515238"], ["rust-lang/cargo", "48765592403"], ["rust-lang/cargo", "48804509986"], ["neovim/neovim", "48795308958"],
+  ["neovim/neovim", "48809701632"], ["neovim/neovim", "48814034014"], ["astral-sh/ruff", "48822201021"], ["astral-sh/ruff", "48814573999"],
+  ["astral-sh/ruff", "39704038495"],
+];
+for (const [r, id] of RUN_TEXT) add("RunViewText", "run", "view", id, "-R", r);
+for (const [r, id] of RUN_TEXT.filter((_, i) => i % 4 === 0)) add("RunViewText", "run", "view", id, "-R", r, "-v");
+for (const [r, id] of RUN_TEXT.filter((_, i) => i % 5 === 2)) add("RunViewText", "run", "view", id, "-R", r, "--exit-status");
+for (const [r, id] of RUN_TEXT.filter((_, i) => i % 12 === 1)) add("RunViewText", "run", "view", id, "-R", r, "--verbose", "--exit-status");
+add("RunViewText", "run", "view", "-R", LIAGENT, "44997860815", "-v");
+add("RunViewText", "run", "view", "44997860815", "--repo=" + LIAGENT);
+add("RunViewText", "run", "view", `https://github.com/${LIAGENT}/actions/runs/44997860815`);
+add("RunViewText", "run", "view", "44997860815", "-R", "SNOLAB/LIAgent");
+add("RunViewText", "run", "view", "1", "-R", LIAGENT);
+add("RunViewText", "run", "view", "48823319506", "-R", "cli/cli");   // in progress
+add("RunViewText", "run", "view", "48809795412", "-R", "neovim/neovim", "-v"); // in progress
+add("RunViewText", "run", "view", "48823041551", "-R", "astral-sh/ruff"); // in progress
+add("RunViewText", "run", "view", "47899713679", "-R", "cli/cli"); // queued
+add("RunViewText", "run", "view", "31123216088", "-R", "rust-lang/cargo"); // queued
+
+// run watch on completed runs
+for (const [r, id] of RUN_TEXT.filter((_, i) => i % 3 === 0)) add("RunWatch", "run", "watch", id, "-R", r);
+for (const [r, id] of RUN_TEXT.filter((_, i) => i % 4 === 1)) add("RunWatch", "run", "watch", id, "-R", r, "--exit-status");
+add("RunWatch", "run", "watch", "44997860815", "-R", LIAGENT, "-i", "1", "--exit-status");
+add("RunWatch", "run", "watch", "44997860815", "-R", LIAGENT, "--interval=5");
+add("RunWatch", "run", "watch", "1", "-R", LIAGENT);
+add("RunWatch", "run", "watch", "47321558996", "-R", LIAGENT, "--exit-status");
+
+// ---------------------------------------------------------------------------------------------------------------
 // Running
 
 type Res = { code: number; out: Buffer; err: string; ms: number };
@@ -361,7 +475,7 @@ async function main() {
   const verdicts = await pool(list, conc, check);
   const feats = [...new Set(list.map((c) => c.feature))];
   const failures: Verdict[] = [];
-  console.log("feature".padEnd(16), "cases".padStart(6), "served-ok".padStart(10), "(drift)".padStart(8), "mismatch".padStart(9), "passthru".padStart(9), "  result");
+  console.log("feature".padEnd(16), "cases".padStart(6), "served-ok".padStart(10), "(drift)".padStart(8), "mismatch".padStart(9), "passthru".padStart(9), "  result   exit codes of served cases");
   for (const f of feats) {
     const vs = verdicts.filter((v) => v.c.feature === f);
     const n = (s: Verdict["status"]) => vs.filter((v) => v.status === s).length;
@@ -369,7 +483,10 @@ async function main() {
     const mism = n("mismatch");
     failures.push(...vs.filter((v) => v.status === "mismatch"));
     const result = mism > 0 ? "FAIL" : served >= 20 ? "GREEN" : `only ${served} served`;
-    console.log(f.padEnd(16), String(vs.length).padStart(6), String(served).padStart(10), String(n("drift")).padStart(8), String(mism).padStart(9), String(n("passthrough")).padStart(9), "  " + result);
+    const codes = new Map<number, number>();
+    for (const v of vs.filter((v) => v.status === "ok" || v.status === "drift")) codes.set(v.gh1!.code, (codes.get(v.gh1!.code) ?? 0) + 1);
+    const codeStr = [...codes].sort((a, b) => a[0] - b[0]).map(([c, k]) => `${c}:${k}`).join(" ");
+    console.log(f.padEnd(16), String(vs.length).padStart(6), String(served).padStart(10), String(n("drift")).padStart(8), String(mism).padStart(9), String(n("passthrough")).padStart(9), "  " + result.padEnd(8), codeStr);
   }
   for (const v of verdicts.filter((v) => v.status === "passthrough")) console.log(`PASSTHRU ${v.c.feature} :: ${v.c.argv.join(" ")} :: ${v.note}`);
   if (verbose) for (const v of verdicts.filter((v) => v.status === "drift")) console.log(`DRIFT ${v.c.feature} :: ${v.c.argv.join(" ")}`);
