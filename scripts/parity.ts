@@ -441,12 +441,24 @@ const TIMING: [string, string[]][] = [
   ["pr view --json", ["pr", "view", "686", "-R", AY, "--json", "number,title,state,labels,author,statusCheckRollup"]],
   ["issue view --json", ["issue", "view", "603", "-R", AY, "--json", "number,title,state,labels,author"]],
   ["run view --json", ["run", "view", "47321558996", "-R", LIAGENT, "--json", "databaseId,status,conclusion,jobs"]],
+  ["pr view", ["pr", "view", "686", "-R", AY]],
+  ["issue view", ["issue", "view", "603", "-R", AY]],
+  ["pr checks", ["pr", "checks", "686", "-R", AY]],
+  ["pr checks --json", ["pr", "checks", "686", "-R", AY, "--json", "name,bucket,state,link"]],
+  ["pr checks (many)", ["pr", "checks", "31760", "-R", "astral-sh/ruff"]],
+  ["run view", ["run", "view", "47321558996", "-R", LIAGENT]],
+  ["run view -v", ["run", "view", "44997860815", "-R", LIAGENT, "-v"]],
+  ["run view (failed)", ["run", "view", "44997860815", "-R", LIAGENT, "--exit-status"]],
+  ["run watch (done)", ["run", "watch", "47321558996", "-R", LIAGENT]],
+  ["pr checks --watch", ["pr", "checks", "--watch", "686", "-R", AY]],
 ];
 
 async function timing() {
   const med = (xs: number[]) => xs.slice().sort((a, b) => a - b)[Math.floor(xs.length / 2)];
   console.log("command".padEnd(20), "gh (ms)".padStart(9), "gh-live (ms)".padStart(13), "speedup".padStart(8));
+  const sel = process.argv.includes("--only") ? process.argv[process.argv.indexOf("--only") + 1].split(",") : null;
   for (const [name, argv] of TIMING) {
+    if (sel && !sel.some((x) => name.startsWith(x))) continue;
     await gh(argv);
     await live(argv); // warm connections / dns
     const a: number[] = [], b: number[] = [];

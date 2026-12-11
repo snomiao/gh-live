@@ -133,7 +133,8 @@ Extra flags, `--follow` only: `--timeout SECONDS` (exit 124 when it runs out) an
   the first failure.
 
 **Deviation from `gh`:** `gh run watch` and `gh pr checks --watch` print the whole block again on every refresh.
-gh-live prints the first block, the last block, and a new block only when something changed. A script that counts
+gh-live prints the first block, the last block, and a new block only when something changed. (At the end gh prints the
+checks table a second time, sorted again, so a finished PR is its table twice: gh-live does the same.) A script that counts
 blocks will see fewer of them.
 
 ### How it stays correct
@@ -187,10 +188,13 @@ served by default only after a comparison run against the real `gh` (the same co
 own, stdout and exit code identical byte for byte) has passed for it. The ones that go first:
 
 - `pr list`, `issue list`, `run list`: text and `--json`
-- `pr view`, `issue view`, `run view`, `pr checks`: `--json`
+- `pr view`, `issue view`, `run view`: `--json` and text
+- `pr checks`: text and `--json`
 
-The rest (text for `pr view`, `issue view`, `run view`, `run watch`, `pr checks` and its `--watch`, and `--follow`) follows
-as each passes. A failed comparison switches only that format off again. To see whether a format is on in your build, run it with `GH_LIVE_TRACE=1`: a format that is still off reports
+`run watch` and `pr checks --watch` match `gh` byte for byte on a run or a PR that is already finished, but they are
+not on by default: while something is pending they print a block only when it changes (see the deviation above),
+and a byte-for-byte comparison cannot show that to be the same. `--follow` follows as it passes.
+A failed comparison switches only that format off again. To see whether a format is on in your build, run it with `GH_LIVE_TRACE=1`: a format that is still off reports
 `Gate(<name>)` and runs `gh`. Output goldens come from `gh` 2.102.0.
 
 ## Hub changes that go with it

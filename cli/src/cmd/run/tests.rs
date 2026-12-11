@@ -616,8 +616,9 @@ fn run_watch_on_a_completed_run_is_gh_s_one_line() {
         // without --exit-status gh exits 0 even for a failed run
         let (_, out) = watch_once(&RunWatch::new(), &dir, &api, &t, &[id]).unwrap();
         assert_eq!(out.code, 0);
-        // only the run, its workflow (and the jobs, fetched in the same wave) were asked for: no annotations, no PR
-        assert!(t.calls().iter().all(|c| !c.contains("check-runs") && !c.contains("GRAPHQL")), "{:?}", t.calls());
+        // only the run and its workflow were asked for (the jobs are not: a second parallel request would cost a
+        // second connection, measured 1000 ms against gh's 700 ms): no jobs, no annotations, no PR
+        assert!(t.calls().iter().all(|c| !c.contains("check-runs") && !c.contains("GRAPHQL") && !c.contains("/jobs")), "{:?}", t.calls());
     }
 }
 

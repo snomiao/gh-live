@@ -170,6 +170,25 @@ where
         _ => None,
     };
 
+    // Step 1b (watches only): look before subscribing. A run or a PR whose checks are already finished has nothing
+    // to wait for, so it must not pay for the hub's hello (a TLS and WebSocket handshake, measured 200 ms: `run
+    // watch` of a finished run was slower than gh because of it). A snapshot that is still pending is dropped and
+    // taken again after the hello, as step 3 says, so no change can fall between "fetched" and "subscribed".
+    if wake_open && cfg.kind == Kind::Watch {
+        j.fetches += 1;
+        let early = tokio::select! {
+            _ = interrupt.as_mut() => return Ok(j.outcome(2)),
+            r = (j.fetch)() => r?,
+        };
+        let code = j.render(&early).map(|o| o.code).unwrap_or(0);
+        if !cfg.command.is_pending(&early) || (cfg.parsed.fail_fast && code == 1) {
+            if let Err(code) = j.print_first(&early)? {
+                return Ok(j.outcome(code));
+            }
+            return Ok(j.outcome(code));
+        }
+    }
+
     // Step 2: subscribe first. Wait for the hello (the stream task is already connecting) for at most 1.5 s.
     if wake_open {
         let hello_by = start + Duration::from_millis(cfg.hello_timeout_ms);

@@ -766,9 +766,18 @@ impl Command for RunWatch {
 
     fn fetch(&self, t: &dyn Transport, c: &dyn Clock, p: &Parsed, repo: &Repo) -> Res<Snapshot> {
         let id = run_id(p)?;
-        let mut wave1 = par(vec![get(t, run_path(repo, id)), get_all(t, jobs_path(repo, id), ALL)]).into_iter();
-        let run = wave1.next().ok_or_else(parse_err)??;
-        let jobs_body = wave1.next().ok_or_else(parse_err)?;
+        let seen = self.state.lock().unwrap_or_else(|e| e.into_inner()).started_completed.is_some();
+        let (run, jobs_body) = if seen {
+            let mut wave1 = par(vec![get(t, run_path(repo, id)), get_all(t, jobs_path(repo, id), ALL)]).into_iter();
+            (wave1.next().ok_or_else(parse_err)??, wave1.next().ok_or_else(parse_err)?)
+        } else {
+            // The first look: a run that is already done needs nothing but the run and its workflow, and two
+            // parallel requests would open a second connection (a second TLS handshake) for a jobs list nobody
+            // prints. So the run goes alone, and the jobs follow only when it is still going.
+            let run = get(t, run_path(repo, id))()?;
+            let jobs = if s(&run, "status") == "completed" { Ok(Value::Null) } else { get_all(t, jobs_path(repo, id), ALL)() };
+            (run, jobs)
+        };
         let completed = s(&run, "status") == "completed";
         let (first_completed, known_pr, cached): (bool, Option<String>, Vec<u64>) = {
             let mut st = self.state.lock().unwrap_or_else(|e| e.into_inner());

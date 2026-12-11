@@ -1008,3 +1008,16 @@ async fn spawn_stream_forwards_frames_and_reconnects_from_the_last_seq() {
     assert!(firsts[0].contains(&format!("\"since\":{}", hubstream::NOW)) && firsts[0].contains("\"touch\":true"), "{}", firsts[0]);
     assert!(firsts[1].contains("\"since\":6"), "{}", firsts[1]);
 }
+
+#[tokio::test(start_paused = true)]
+async fn case14f_a_finished_item_does_not_wait_for_the_hub_hello() {
+    // No hello is ever sent: a finished watch must end on the first snapshot and not sit out the 1.5 s hello wait
+    // (found by the timing run: `run watch` of a finished run was slower than gh by the hub handshake).
+    let world = World::new(vec![item("1", "run")]);
+    let t0 = tokio::time::Instant::now();
+    let d = go(&world, &Opts::watch(3), |_| {}, |_tx, _| async move {}).await;
+    assert_eq!(d.code(), 0);
+    assert_eq!(d.outcome().fetches, 1);
+    assert!(!d.outcome().degraded, "no hub warning: the hub was never needed");
+    assert!(t0.elapsed() < std::time::Duration::from_millis(500), "{:?}", t0.elapsed());
+}
