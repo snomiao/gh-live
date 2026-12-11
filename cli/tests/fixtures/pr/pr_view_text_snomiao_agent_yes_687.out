@@ -1,0 +1,83 @@
+title:	feat: room members say their agent-yes version, and a room can require a minimum
+state:	MERGED
+author:	snomiao (sno)
+labels:	released
+assignees:	
+reviewers:	
+projects:	
+milestone:	
+number:	687
+url:	https://github.com/snomiao/agent-yes/pull/687
+additions:	972
+deletions:	50
+auto-merge:	disabled
+--
+Every member of a room now says which agent-yes it runs, the console and `ay ls --hosts` show those versions, and the signaling Worker can refuse members below a minimum version. This is P1, P2 and P3 by version from the peer levels in snomiao/rustify's `docs/updates.md`. agent-yes already had P3 for the protocol (`v: 2`, "protocol mismatch").
+
+## On the wire (P1)
+
+Every hello carries `ver`, the agent-yes version of the program saying it, and a web page's hello also says `web: true`. Both fields are optional, and nothing else in any hello changes.
+
+| Sender | What it adds |
+|---|---|
+| Rust host (`rs/src/serve/share.rs`) | `ver` (`CARGO_PKG_VERSION`) |
+| TypeScript host (`ts/share.ts`), dev host (`lab/ui/share-host.ts`) | `ver` (the installed package) |
+| `ay` room viewer (`ts/webrtcRemote.ts`) | `ver` |
+| `ay ch` mesh peer (`ts/channels/peer.ts`) | `ver` from Node; `web: true` from the browser widget |
+| console and `/r/` (`lab/ui/rtc.js`) | `web: true`, and `ver` when the page knows its build. `build-assets.sh` now stamps the package version next to the build SHA (`AY_VERSION`); a copy served raw by `ay serve` doesn't know it and sends none. |
+| `ay expose` tunnel (`rs/src/serve/expose.rs`, `ts/expose.ts`) | `ver`; `lab/ui/cf/exposure.ts` accepts it and does nothing else with it yet |
+
+In `ts/share.ts` and `rs/src/serve/share.rs` I only changed the hello line and what it needs, so this doesn't collide with #639.
+
+## Where versions show (P2)
+
+- The Worker passes each member's `ver` on in the host roster (`hostRoster`) and in `host-join`. A member that sent none gets exactly the entry it gets today, `{peer, name}`.
+- Console: each host's header in the list shows `v1.2.3`, and each room row in the rooms panel shows the room's version, or its range when the hosts differ. Both turn amber, with a tooltip saying how to update, when a host is older than the newest host in its room or than the console's own build. A host's version is what its own `/api/version` says once connected, else what it gave the room.
+- `ay ls --hosts` (and `ay share members`): a room member that doesn't answer now shows the version it gave the room, and a version older than this machine's is marked `(older)` (`"older": true` in `--json`). README updated.
+
+## The minimum (P3)
+
+`MIN_AY_VERSION`, a Worker variable or secret, is the oldest agent-yes a room admits. `onHello` checks it before anything else, so a refused hello can neither open a room nor replace a member that is in it.
+
+- **Unset, which is how this merges: every hello is admitted exactly as today.** `wrangler.jsonc` only gets a commented example, with both ways to set it: in `vars` with a deploy, or `wrangler secret put MIN_AY_VERSION` without one.
+- Set: a host, `ay` viewer or `ay ch` peer that is older, or that sends no `ver` (every release before this one), is refused. The close reason names both versions and how to update, within the 123 bytes a close reason holds:
+  `agent-yes 1.330.0+ required, got 1.320.0. Restart to update, or: bun add -g agent-yes@latest / npm i -g agent-yes@latest`
+- A value that isn't a version turns the minimum off and is logged once, rather than refusing everyone.
+- Web pages (`web: true`) are not held to it. The console is deployed with the Worker, so a minimum raised past the deployed console's build would lock everyone out of it. A local console comes from an `ay serve`, which the minimum covers when it hosts.
+- **Close codes.** A refused host gets 4426, not 1008. Today's TS and Rust hosts read 1008 as a room pinned to another protocol generation and rotate to a fresh room; that room would be refused as well, and the host's share link would be lost. On any other code they reconnect (about once a second) and get in once they've updated themselves. A refused viewer gets 1008, because that's the close whose reason the console ("link rejected", reason in the tooltip) and `ay` already show, old versions included. The new `ay` says to update agent-yes instead of "re-add the remote".
+
+Like the protocol pin, this keeps honest, outdated members out; it isn't authentication. It applies at hello: WebRTC channels that are already open stay open, but hosts say hello again every 4 minutes, so a refused host drops out of the room within minutes.
+
+## Deploys
+
+A merge deploys this:
+- `deploy-beta.yml` puts the console assets on beta.agent-yes.pages.dev right away (Pages, assets only; that console talks to the prod Worker, which ignores the new fields until it is deployed).
+- `promote-release.yml` moves `release` to main as it was an hour earlier, every hour, and dispatches `deploy-agent-yes.yml` because `lab/ui/**` changed. That deploys the Worker and the console to agent-yes.com and s.agent-yes.com (held while `HOLD_PROD=1`).
+- `release.yml` publishes a minor release to npm, which hosts install by updating themselves.
+
+All of this is safe with the new setting unset, in a mixed fleet: old members send no `ver` and are admitted as before, the old Worker ignores `ver` and `web`, and old consoles and viewers ignore `ver` in the roster.
+
+## How I tested
+
+- `tests/ui-logic/room-routing.spec.ts`: all existing tests unchanged, plus 13 new ones: `ver` in the roster and `host-join`, an older member's entry unchanged, unsafe or long `ver` values dropped, minimum unset or not a version, a host refused with 4426 without opening the room, a hello without `ver` counted as older, a viewer refused with 1008, admission at or above the minimum and for `web: true`, a refused re-hello not replacing the member already in the room, old and new members mixed, the console's own hello (`rtc.js` `clientHello`) admitted under a minimum, the reason's wording and 123-byte limit, and version ordering.
+- `tests/ui-logic/console-logic.spec.ts` (4), `ts/webrtcSignal.spec.ts` (3, including that the CLI recognizes the Worker's exact wording), `ts/lsHosts.spec.ts` (4).
+- New `tests/ui-dom/console-room-versions.test.ts`: the real console with a stubbed two-member room (1.330.0 and 1.320.0) shows both versions and marks the older one on its header and in the rooms panel, and with a stamped page (1.331.0) marks both. It fails on main.
+- Full vitest suite on Node 22 with coverage: 95.2% statements, 92.8% branches. `bun run test:ui-dom` (44), `bun run test:auth`, `bun run test:theme`, `bun test` for the `.bun.spec` ports I touched, `cargo test --bin ayrs serve::` (210), `cargo fmt --check`, `cargo check -D warnings`. Typecheck, oxlint and oxfmt report nothing beyond what main already reports.
+- End to end, against a local stand-in for the Room Durable Object that runs this `roomRouting.ts` on 127.0.0.1 (port 0, temporary HOMEs), with main's code as "old" and this branch as "new":
+
+  | MIN_AY_VERSION | old TS host | new TS host | old Rust host | new Rust host | old `ay` viewer | new `ay` viewer |
+  |---|---|---|---|---|---|---|
+  | unset | admitted | admitted, sends `ver` | admitted | admitted, sends `ver` | admitted | admitted, sees each member's `ver` |
+  | 1.325.0 (this release) | 4426, reconnects, same room | admitted | 4426, reconnects, room file unchanged | admitted | 1008 with the reason | admitted |
+  | 9.0.0 | 4426 | 4426, reconnects, same room | 4426 | 4426, reconnects, room file unchanged | 1008 with the reason | 1008 with the reason |
+
+  No host rotated its room in any case. I also captured the `ay expose` hello from both runtimes against a throwaway local relay: main sends `{t, port, v}`, this branch adds `ver`.
+
+## Not in this PR
+
+- A refused host only reconnects; it doesn't print why. That needs its close handling in `ts/share.ts` and `rs/src/serve/share.rs`, which #639 is changing.
+- The Worker doesn't remember refusals, so the console can't yet say why a host is missing from a room.
+- The `ay expose` relay has no minimum.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+

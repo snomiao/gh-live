@@ -1,0 +1,105 @@
+15313	OPEN	Vuku B.ilim - Busrassahinn	needs-triage, suspected-spam	2026-12-11T09:31:50Z
+15311	OPEN	List issues within a given numerical range	needs-triage, gh-issue	2026-12-10T17:48:39Z
+15289	OPEN	gh pr merge --match-head-commit rejects abbreviated SHAs with a raw GraphQL error	bug, priority-3, gh-pr	2026-12-08T04:32:48Z
+15284	OPEN	Allow PR authors without write access to request Copilot reviews	enhancement, gh-pr	2026-12-07T22:09:45Z
+15280	OPEN	Add --pager flag to override pager behavior per-invocation	enhancement	2026-12-07T11:44:55Z
+15245	OPEN	Overview: client-side feature flags and multi-account PR stacks	enhancement, gh-auth	2026-12-09T16:55:29Z
+15229	OPEN	`gh ssh-key list` throws HTTP 404 errors	bug, priority-3, gh-ssh-key	2026-12-06T21:32:24Z
+15227	OPEN	git credential helper fails in Windows sandbox with NtCreateDirectoryObject access denied	more-info-needed, needs-triage, gh-auth	2026-12-03T21:43:02Z
+15211	OPEN	Add a gh command to apply PR review suggestions locally	enhancement, gh-pr	2026-12-02T04:09:23Z
+15188	OPEN	`gh search prs --locked=false` silently ignores the requested search filter	bug, priority-3, gh-search	2026-11-30T10:19:59Z
+15187	OPEN	`gh issue list --search` incorrectly rejects quoted search terms and negated PR qualifiers	bug, priority-3, gh-issue	2026-11-30T10:04:31Z
+15186	OPEN	`gh run watch` drops annotations for jobs that are queued on the first poll	bug, priority-3, gh-run	2026-11-29T20:36:49Z
+15185	OPEN	auth login for a second account deletes un-migrated legacy account from hosts.yml	bug, priority-2, gh-auth	2026-11-29T22:06:44Z
+15179	OPEN	gh actions unknown subcommand output doesn't end with a newline	bug, priority-3, gh-help	2026-12-06T19:39:05Z
+15176	OPEN	Add native sensitive-content protection before gh sends or creates content	enhancement, gh-api	2026-11-26T19:31:31Z
+15147	OPEN	gh skill writes namespaced lock keys for flat installations, breaking skills update	bug, priority-3, gh-skill, auto-bugfix-ineligible	2026-11-26T08:03:30Z
+15129	OPEN	gh api suggests auth refresh for missing scopes on an environment token	bug, priority-3, gh-api, auto-bugfix-ineligible	2026-11-24T22:40:16Z
+15121	OPEN	`gh repo sync` can update a branch checked out in another worktree	bug, priority-2, gh-repo, auto-bugfix-ineligible	2026-12-02T20:06:41Z
+15113	OPEN	Agent hint for `gh event listen`: add an opt-out, and show it only when the caller polls	enhancement, gh-api, gh-event	2026-12-07T03:57:08Z
+15099	OPEN	`pr checkout <full PR url>` should exit if the PR is in a completely different repo	enhancement, gh-pr	2026-11-19T05:47:11Z
+15093	OPEN	Allow disabling Pull Requests	enhancement, gh-repo	2026-11-20T02:22:46Z
+15092	OPEN	gh skill update reports success when a repository cannot be resolved	bug, priority-3, gh-skill	2026-11-23T16:22:54Z
+15088	OPEN	Release asset uploads with specific and accurate mime types	enhancement, gh-release	2026-11-18T15:30:05Z
+15066	OPEN	`gh label list --json` prints nothing instead of `[]` when the repository has no labels	bug, blocked, priority-3, needs-investigation, gh-label	2026-11-24T22:45:00Z
+15060	OPEN	`gh search code '"term"'` sends the typed quotes escaped (`q="\"term\""`) and finds nothing	bug, priority-3, gh-search, auto-bugfix-fixing	2026-11-24T22:46:29Z
+15054	OPEN	gh run rerun --failed stops on workflow metadata 404 for organization-required runs	bug, priority-3, gh-run	2026-11-13T20:25:56Z
+15053	OPEN	`gh run cancel` reports "Cannot cancel a workflow run that is completed" for any HTTP 409, hiding the real API error	bug, priority-3, gh-run	2026-11-20T05:18:21Z
+15042	OPEN	Enable hooks to be called on commands or subcommands that affirm/reject or modify inputs (e.g., body text)	enhancement, core	2026-11-16T13:06:45Z
+15029	OPEN	gh silently targets the `upstream` remote over `origin`. Add global default remote?	enhancement, core	2026-11-16T13:40:22Z
+15025	OPEN	`--attach` should accept every file type GitHub supports for attachments (audio, documents, archives)	blocked, enhancement, core, platform, attachments	2026-12-11T00:54:44Z
+15022	OPEN	Add commands to manage Copilot code review settings and policies	enhancement, core	2026-11-16T14:16:43Z
+14996	OPEN	Add granular issue status support to GitHub CLI	enhancement, gh-issue	2026-11-10T14:09:42Z
+14994	OPEN	gh-skill agent skill: publish pushes and releases without asking the user	bug, priority-3, gh-skill, repository-skills	2026-11-09T20:25:34Z
+14989	OPEN	`gh pr view` panics when a pull request with more than 100 status checks stops resolving mid-request	bug, priority-3, gh-pr	2026-11-09T19:43:41Z
+14988	OPEN	`gh agent-task list --limit` can request an arbitrary amount of memory and abort the process with "out of memory"	bug, priority-3, gh-agent-task	2026-11-09T19:43:39Z
+14986	OPEN	`gh` crashes with a stack overflow when an alias expands to itself	bug, priority-3, gh-alias	2026-12-06T18:20:37Z
+14985	OPEN	`gh skill search` panics with a slice bounds error for very large `--page` or `--limit` values	bug, priority-3, gh-skill	2026-11-10T05:02:26Z
+14984	OPEN	Panic when the configured pager command names no executable	bug, priority-3	2026-11-19T04:34:22Z
+14983	OPEN	`gh api` panics with a nil pointer dereference when a magic field value of `null` is used in a nested array	bug, priority-3, gh-api	2026-11-09T19:43:46Z
+14970	OPEN	gh loads user32.dll on every start on Windows because of atotto/clipboard	enhancement	2026-11-07T16:03:24Z
+14969	OPEN	Support optional Touch ID or user-presence protection for refreshable credentials on macOS	enhancement, gh-auth	2026-11-06T22:59:54Z
+14968	OPEN	Allow requesting a shorter Access Token lifetime	enhancement, gh-auth	2026-11-09T19:43:33Z
+14967	OPEN	Allow a shorter Refresh Token inactiviy lifetime and document Incident Response revocation	enhancement, gh-auth	2026-11-06T22:59:37Z
+14962	OPEN	CLI reports `delete_repo` scope needed on 403 for /dependabot/alerts endpoint	bug, priority-3, needs-investigation, gh-api	2026-11-17T18:43:43Z
+14950	OPEN	1password support as option to keep tokens securely	enhancement, gh-auth	2026-11-27T08:59:41Z
+14949	OPEN	extension install: ad-hoc re-signing of darwin-arm64 binaries breaks Developer ID signed extensions	bug, priority-3, gh-extension	2026-11-09T20:06:31Z
+14948	OPEN	gh run watch fails intermittently when called immediately after gh workflow run	bug, priority-3, gh-run	2026-11-09T19:43:44Z
+14947	OPEN	gh skill: add a minimum release age option to install/update (supply chain safety)	enhancement, gh-skill	2026-11-09T19:43:36Z
+14946	OPEN	`gh issue develop --name <existing-branch>` fails with "API returned empty branch name" instead of saying the branch already exists	bug, priority-3, gh-issue	2026-11-11T05:23:47Z
+14941	OPEN	gh run rerun --job hides repository authorization failure	bug, priority-3, gh-run	2026-12-03T22:19:07Z
+14938	OPEN	gh extension upgrade shows no progress for a long time, indistinguishable from a hang	enhancement, gh-extension	2026-11-09T19:43:18Z
+14937	OPEN	gh pr edit --add-reviewer can remove reviewers assigned automatically by GitHub	bug, priority-3, gh-pr	2026-11-09T20:06:30Z
+14930	OPEN	`gh pr merge` without `--admin` silently bypasses rulesets when `mergeStateStatus` is `UNKNOWN`	bug, priority-2, gh-pr	2026-11-10T05:54:18Z
+14929	OPEN	Preserve literal Unicode escape text in JSON string values	bug, priority-3, gh-api	2026-12-05T18:11:49Z
+14895	OPEN	gh skill: lock file ignores XDG_STATE_HOME, so it splits from the Vercel skills CLI lock it is meant to share	enhancement	2026-11-02T16:58:54Z
+14882	OPEN	`gh pr checks` exits 1 for "no checks reported", the same code as failed checks	enhancement, gh-pr	2026-11-02T17:00:31Z
+14881	OPEN	Support --attach on gh discussion comment	enhancement, gh-discussion	2026-10-31T23:41:20Z
+14874	OPEN	`gh pr create` reports a generic permissions error when the repository’s open-PR limit is reached	blocked, enhancement, platform, gh-pr	2026-11-13T11:58:03Z
+14868	OPEN	Windows: `gh extension upgrade`/`remove` delete the installed extension folder and leave it broken when a file in it is in use	bug, priority-3, gh-extension	2026-11-09T20:06:29Z
+14856	OPEN	`gh issue develop --base` outside a git repository creates the branch, then exits 1 without printing its URL	bug, priority-3, gh-issue	2026-11-12T15:29:01Z
+14855	OPEN	`gh repo fork --remote` does not set a default repository, so `gh pr create` fails right after forking	bug, priority-3, gh-repo	2026-11-02T16:55:45Z
+14841	OPEN	`auth refresh` makes it easy to authorise the wrong account in the browser	enhancement, gh-auth	2026-11-09T19:44:00Z
+14827	OPEN	gh skill install --all: identical skills under skills/ and plugins/<name>/skills/ are rejected as conflicting names	enhancement, gh-skill	2026-11-02T17:11:16Z
+14822	OPEN	gh run view --job --log-failed fails on required shared-workflow metadata 404	bug, priority-3, gh-run	2026-11-13T13:44:15Z
+14812	OPEN	auth login/status hang silently when the Secret Service (gnome-keyring) is broken; no timeout or hint	bug, priority-3, gh-auth	2026-11-09T18:47:41Z
+14811	OPEN	Support updating an extension’s associated agent skills alongside the extension	enhancement, gh-extension	2026-11-02T17:08:57Z
+14794	OPEN	Cannot delete head branch in worktree	enhancement, gh-pr	2026-11-19T15:47:29Z
+14789	OPEN	Add provenance verification via `--verify` to `gh download`	enhancement, gh-release	2026-11-02T17:10:13Z
+14755	OPEN	Support persistent command defaults without requiring custom aliases	enhancement, gh-pr, stale	2026-11-24T03:07:08Z
+14754	OPEN	gh auth login --with-token accepts a token without the advertised workflow scope	bug, priority-3, gh-auth	2026-11-23T11:41:34Z
+14733	OPEN	gh skill search: opt-in discovery of supported hidden skill directories	enhancement, stale, gh-skill	2026-11-24T03:07:09Z
+14704	OPEN	`gh run list` show cancelled jobs icon	enhancement, gh-run, stale	2026-11-24T03:07:10Z
+14703	OPEN	`gh issue create --type` creates the issue, then exits 1 with `type "X" not found` without printing its URL (causes duplicates on retry)	bug, priority-2, gh-issue, stale	2026-11-24T03:07:11Z
+14701	OPEN	docs: cover gh api mutation pitfalls in the gh skill	enhancement	2026-10-25T13:57:12Z
+14647	OPEN	`gh skill update` help incorrectly promises to preserve locally added files	bug, priority-3, stale, gh-skill	2026-11-24T03:07:13Z
+14618	OPEN	Add `gh pr share` command	enhancement, gh-pr, stale	2026-11-13T03:06:54Z
+14615	OPEN	Package the official `gh` skill as a Claude Code plugin and emit install hints	enhancement, core	2026-11-06T02:39:45Z
+14593	OPEN	Feature: `gh pr merge` remove from merge queue	enhancement, core, gh-pr, stale	2026-11-13T03:06:56Z
+14558	OPEN	`gh cs create` doesn't offer location during interactive flow	enhancement, gh-codespace, stale	2026-11-13T03:06:57Z
+14550	OPEN	gh pr close <URL> --delete-branch can force-delete a same-named branch in an unrelated repository	bug, priority-3, gh-pr, stale	2026-11-24T03:07:16Z
+14537	OPEN	`gh pr merge <url> --delete-branch` removes a worktree and deletes a same-named branch in the cwd's unrelated repository	bug, priority-3, gh-pr, stale	2026-11-13T03:06:58Z
+14512	OPEN	Choose a specific organization-owned fork as the pull request head	enhancement, gh-pr, stale	2026-11-13T03:07:00Z
+14511	OPEN	Use the tracked organization-owned fork as the pull request head	enhancement, gh-pr, stale	2026-11-13T03:07:01Z
+14510	OPEN	Create pull requests from a uniquely identifiable organization-owned fork	enhancement, gh-pr	2026-12-03T03:09:41Z
+14467	OPEN	Add `--related-to` flags to `gh issue create` / `gh issue edit` for the "Relates to" relationship	blocked, enhancement, gh-issue, stale	2026-11-13T03:07:05Z
+14413	OPEN	Feature request: allow selecting fields for human-readable list output	enhancement, stale	2026-10-22T03:11:06Z
+14410	OPEN	Prefer webhook / push completion for `gh run watch` (reduce poll)	enhancement, platform, gh-run, stale	2026-10-22T03:11:07Z
+14407	OPEN	Support Markdown (.md) file attachments with --attach	blocked, enhancement, platform, stale, attachments	2026-11-13T03:07:08Z
+14403	OPEN	Add `--fail-fast` to `gh run watch`	enhancement, gh-run, stale	2026-10-22T03:11:09Z
+14389	OPEN	`gh release create` does not recognise GitHub Enterprise Cloud (ghe.com) remotes when using `GH_TOKEN`	bug, priority-2	2026-11-14T03:06:40Z
+14387	OPEN	Support deleting edit-history revisions for issue and PR descriptions	blocked, enhancement, platform, stale	2026-10-22T03:11:11Z
+14386	OPEN	`gh issue create` issue type supports old behavior	bug, priority-2, gh-issue, stale	2026-11-14T03:06:41Z
+14374	OPEN	gh pr close --comment silently discards the comment when PR is already closed or merged	bug, priority-2, gh-pr	2026-11-14T03:06:42Z
+14371	OPEN	gh pr checks reports a re-queued check run with the previous run's conclusion and exits 0	bug, priority-2, gh-pr	2026-11-14T03:06:43Z
+14370	OPEN	`gh auth token --secure-storage` ignores the config's active account and returns the globally-active keyring token	bug, priority-3, gh-auth, stale	2026-11-14T03:06:44Z
+14367	OPEN	Bug: gh issue create with --assignee fails but issue is created	bug, priority-3, gh-issue, stale	2026-10-22T03:11:15Z
+14364	OPEN	Allow `gh issue close --reason` to change the reason on an already-closed issue	enhancement, gh-issue, stale	2026-10-22T03:11:17Z
+14361	OPEN	Binary extension update checks do not use semantic version ordering	bug, priority-3, gh-extension, stale	2026-10-22T03:11:18Z
+14353	OPEN	Acceptance tests need to run in CI	tech-debt, core, stale	2026-10-23T03:11:11Z
+14335	OPEN	`gh --attach` support for Enterprise Server	blocked, enhancement, platform, attachments	2026-11-21T03:07:16Z
+14322	OPEN	auth token --user can return stale keyring token after --insecure-storage refresh	bug, priority-3, gh-auth, stale	2026-10-23T03:11:13Z
+14317	OPEN	`gh pr edit --title` fails when a team reviewer is inaccessible to the token	bug, priority-3, auth, gh-pr, stale	2026-10-23T03:11:14Z
+14312	OPEN	Add --generate-notes to gh release edit	enhancement, gh-release, stale	2026-10-23T03:11:15Z
+14309	OPEN	`--attach` cannot work for GitHub App installation tokens — the upload endpoint 404s them even with write access	blocked, enhancement, platform, attachments	2026-12-01T06:50:23Z
+14308	OPEN	Support for Archiving Labels	enhancement, gh-label, stale	2026-10-23T03:11:16Z

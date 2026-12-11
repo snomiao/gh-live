@@ -1,0 +1,31 @@
+title:	gh skill: add support for WordPress Studio agent
+state:	CLOSED
+author:	senadir (Seghir Nadir)
+labels:	enhancement, gh-skill
+comments:	2
+assignees:	BagToad (Kynan Ware), Copilot (AI)
+projects:	
+milestone:	
+issue-type:	
+parent:	
+sub-issues:	
+sub-issues-completed:	
+blocked-by:	
+blocking:	
+number:	15174
+--
+### Describe the feature or problem you’d like to solve
+
+[WordPress Studio](https://developer.wordpress.com/studio/), a desktop app and CLI for local WordPress sites, now has its own coding agent with skills. `gh skill install` can't install skills for it yet.
+
+### Proposed solution
+
+Add `--agent wp-studio`:
+
+- `ProjectDir`: `.agents/skills` (the shared project dir)
+- `UserDir`: `.studio/skills` (Studio's global skills, `~/.studio/skills/<name>/SKILL.md`)
+
+### Additional context
+
+Happy to open the PR if you label this `help wanted`.
+
