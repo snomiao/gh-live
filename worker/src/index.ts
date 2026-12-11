@@ -13,12 +13,15 @@
 //                            events after `since` were dropped before this client read them.
 //   POST /mcp              MCP (Streamable HTTP, JSON responses), Bearer STREAM_KEY (or none, for
 //                          public events when PUBLIC_EVENTS is on). Tools: list_events, wait_events.
+//   /admin/*, /app/*       GitHub Apps the hub creates and holds the keys of (see app.ts). A cron retries
+//                          their failed deliveries.
 //
 // Secrets (wrangler secret put): GITHUB_WEBHOOK_SECRET, STREAM_KEY. Var: PUBLIC_EVENTS ("true" to serve
 // public-repo events without a key).
 import { DurableObject } from "cloudflare:workers";
 import { isClassic, isPublic, matches, summarize, verifyGithubSignature, type Filter, type HookEvent } from "./events.ts";
 import { handleMcp } from "./mcp.ts";
+import { handleApp, redeliverAll, type AppRow, type OwnerType } from "./app.ts";
 
 import { publicEnabled, VERSION, type Access, type Env, type Row } from "./common.ts";
 
@@ -40,6 +43,7 @@ export default {
       return hub.fetch(req);
     }
     if (path === "/mcp") return handleMcp(req, env, hub);
+    if (path.startsWith("/admin/") || path.startsWith("/app/")) return handleApp(req, env, hub, path);
     if (path === "/github" && req.method === "POST") {
       if (!env.GITHUB_WEBHOOK_SECRET) return new Response("GITHUB_WEBHOOK_SECRET is not set", { status: 500 });
       const body = await req.arrayBuffer();
@@ -55,9 +59,14 @@ export default {
     if (path === "/" || path === "/github") {
       // Health check for `gh-live setup`: says whether both secrets are in place, never their values.
       // "ghwh" repeats the version under the old name, for setup and clients from before the rename.
-      return Response.json({ "gh-live": VERSION, ghwh: VERSION, secrets: { GITHUB_WEBHOOK_SECRET: !!env.GITHUB_WEBHOOK_SECRET, STREAM_KEY: !!env.STREAM_KEY }, publicEvents: publicEnabled(env) });
+      return Response.json({ "gh-live": VERSION, ghwh: VERSION, secrets: { GITHUB_WEBHOOK_SECRET: !!env.GITHUB_WEBHOOK_SECRET, STREAM_KEY: !!env.STREAM_KEY }, publicEvents: publicEnabled(env), features: ["apps"] });
     }
     return new Response("not found", { status: 404 });
+  },
+
+  /** Cron: retry the GitHub Apps' failed deliveries, so events lost while the hub was down still arrive. */
+  async scheduled(_c: ScheduledController, env: Env, ctx: ExecutionContext): Promise<void> {
+    ctx.waitUntil(redeliverAll(env.HUB.get(env.HUB.idFromName("github"))));
   },
 };
 
@@ -69,6 +78,43 @@ export class Hub extends DurableObject<Env> {
     super(ctx, env);
     this.ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair("ping", "pong"));
     this.ctx.storage.sql.exec("CREATE TABLE IF NOT EXISTS events (seq INTEGER PRIMARY KEY AUTOINCREMENT, delivery TEXT UNIQUE, at INTEGER, body TEXT)");
+    this.ctx.storage.sql.exec("CREATE TABLE IF NOT EXISTS apps (id INTEGER PRIMARY KEY, slug TEXT, owner TEXT, owner_type TEXT, html_url TEXT, key TEXT, created_at INTEGER)");
+    this.ctx.storage.sql.exec("CREATE TABLE IF NOT EXISTS app_states (state TEXT PRIMARY KEY, owner TEXT, owner_type TEXT, at INTEGER)");
+    this.ctx.storage.sql.exec("CREATE TABLE IF NOT EXISTS redeliveries (guid TEXT PRIMARY KEY, tries INTEGER, at INTEGER)");
+  }
+
+  // ---- GitHub Apps (app.ts): keys stay in this object's storage ----
+
+  /** Begin an app flow; the state is good for an hour. */
+  startApp(owner: string, type: OwnerType): string {
+    const state = [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, "0")).join("");
+    this.ctx.storage.sql.exec("DELETE FROM app_states WHERE at < ?", Date.now() - 3_600_000);
+    this.ctx.storage.sql.exec("INSERT INTO app_states (state, owner, owner_type, at) VALUES (?, ?, ?, ?)", state, owner, type, Date.now());
+    return state;
+  }
+  peekAppState(state: string): { state: string; owner: string; type: OwnerType } | null {
+    const r = this.ctx.storage.sql.exec<{ owner: string; owner_type: OwnerType }>("SELECT owner, owner_type FROM app_states WHERE state = ? AND at >= ?", state, Date.now() - 3_600_000).toArray()[0];
+    return r ? { state, owner: r.owner, type: r.owner_type } : null;
+  }
+  /** Like peekAppState, but the state can't be used again. */
+  takeAppState(state: string): { state: string; owner: string; type: OwnerType } | null {
+    const r = this.peekAppState(state);
+    this.ctx.storage.sql.exec("DELETE FROM app_states WHERE state = ?", state);
+    return r;
+  }
+  saveApp(a: AppRow): void {
+    this.ctx.storage.sql.exec("INSERT OR REPLACE INTO apps (id, slug, owner, owner_type, html_url, key, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
+      a.id, a.slug, a.owner, a.owner_type, a.html_url, a.key, a.created_at);
+  }
+  apps(): AppRow[] {
+    return this.ctx.storage.sql.exec<AppRow>("SELECT id, slug, owner, owner_type, html_url, key, created_at FROM apps ORDER BY created_at").toArray();
+  }
+  redeliveryTries(): Record<string, number> {
+    this.ctx.storage.sql.exec("DELETE FROM redeliveries WHERE at < ?", Date.now() - 4 * 86_400_000);
+    return Object.fromEntries(this.ctx.storage.sql.exec<{ guid: string; tries: number }>("SELECT guid, tries FROM redeliveries").toArray().map(r => [r.guid, r.tries]));
+  }
+  noteRedelivery(guid: string): void {
+    this.ctx.storage.sql.exec("INSERT INTO redeliveries (guid, tries, at) VALUES (?, 1, ?) ON CONFLICT(guid) DO UPDATE SET tries = tries + 1, at = excluded.at", guid, Date.now());
   }
 
   async fetch(_req: Request): Promise<Response> {

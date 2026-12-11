@@ -81,3 +81,24 @@ test("filter", () => {
   expect(matches({ repos: ["acm/*"] }, ev)).toBe(false);
   expect(matches({ actions: ["closed"] }, ev)).toBe(false);
 });
+
+test("installation: the account as owner/*, the repos it's about, never public", () => {
+  const installation = { id: 55, app_slug: "gh-live-acme", account: { login: "acme" }, repository_selection: "all" };
+  const created = summarize("installation", { action: "created", installation, sender, repositories: [{ full_name: "acme/a" }, { full_name: "acme/b" }] });
+  expect(created).toEqual({
+    kind: "install", action: "created", repo: "acme/*", private: true, sender: "bob", app: "gh-live-acme", installation: 55,
+    selection: "all", repos: ["acme/a", "acme/b"], count: 2,
+  });
+  expect(isClassic(created!)).toBe(false);
+  expect(matches({ repos: ["acme/*"], kinds: ["install"] }, created!)).toBe(true);
+  const removed = summarize("installation_repositories", {
+    action: "removed", installation: { ...installation, repository_selection: undefined }, repository_selection: "selected",
+    repositories_added: [], repositories_removed: [{ full_name: "acme/old" }],
+  });
+  expect(removed).toMatchObject({ action: "removed", selection: "selected", repos: ["acme/old"], count: 1 });
+  const many = Array.from({ length: 150 }, (_, i) => ({ full_name: `acme/r${i}` }));
+  expect(summarize("installation", { action: "created", installation, repositories: many })).toMatchObject({ count: 150 });
+  expect((summarize("installation", { action: "created", installation, repositories: many }) as any).repos).toHaveLength(100);
+  expect(summarize("installation", { action: "created", installation: {} })).toBeNull();
+  expect(summarize("installation", { action: "bogus", installation })).toBeNull();
+});

@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { baseUrl, configPath, deliveryHint, envVar, deployHint, isHostname, isWorkerName, parseAccounts, parseDeployUrl, parseTarget, sameHookUrl, wranglerToml } from "./lib.ts";
+import { baseUrl, configPath, deliveryHint, envVar, deployHint, isHostname, isWorkerName, parseAccounts, parseDeployUrl, parseResource, parseTarget, sameHookUrl, wranglerToml } from "./lib.ts";
 
 test("baseUrl normalizes what people paste", () => {
   expect(baseUrl("hooks.example.com")).toBe("https://hooks.example.com");
@@ -87,4 +87,30 @@ test("sameHookUrl ignores trailing slashes and host case", () => {
   expect(sameHookUrl("http://hooks.example.com/github", url)).toBe(false);
   expect(sameHookUrl("https://hooks.example.com/GitHub", url)).toBe(false); // paths stay case-sensitive
   expect(sameHookUrl(undefined, url)).toBe(false);
+});
+
+test("parseResource: what each pasted URL stands for", () => {
+  const acct = "0123456789abcdef0123456789abcdef";
+  expect(parseResource("https://github.com/snomiao")).toEqual({ type: "owner", owner: "snomiao" });
+  expect(parseResource("github.com/snomiao/")).toEqual({ type: "owner", owner: "snomiao" });
+  expect(parseResource("https://github.com/orgs/acme/repositories")).toEqual({ type: "owner", owner: "acme" });
+  expect(parseResource("snomiao")).toEqual({ type: "owner", owner: "snomiao" });
+  expect(parseResource("https://github.com/snomiao/gh-live/pulls?q=is%3Aopen")).toEqual({ type: "repo", target: "snomiao/gh-live" });
+  expect(parseResource("https://github.com/snomiao/gh-live.git")).toEqual({ type: "repo", target: "snomiao/gh-live" });
+  expect(parseResource("snomiao/gh-live")).toEqual({ type: "repo", target: "snomiao/gh-live" });
+  expect(parseResource("https://github.com/apps/gh-live-acme")).toEqual({ type: "app", slug: "gh-live-acme" });
+  expect(parseResource("https://github.com/settings/apps/gh-live-me")).toEqual({ type: "app", slug: "gh-live-me" });
+  expect(parseResource("https://github.com/organizations/acme/settings/apps/gh-live-acme/permissions")).toEqual({ type: "app", slug: "gh-live-acme" });
+  expect(parseResource(`https://dash.cloudflare.com/${acct}`)).toEqual({ type: "cloudflare", accountId: acct });
+  expect(parseResource(`https://dash.cloudflare.com/${acct}/workers/services/view/gh-live/production`)).toEqual({ type: "cloudflare", accountId: acct, worker: "gh-live" });
+  expect(parseResource("https://dash.cloudflare.com/login")).toBeNull();
+  expect(parseResource("hooks.example.com")).toEqual({ type: "host", url: "https://hooks.example.com" });
+  expect(parseResource("hooks.example.com/mcp")).toEqual({ type: "host", url: "https://hooks.example.com" });
+  expect(parseResource("https://hooks.example.com/github")).toEqual({ type: "host", url: "https://hooks.example.com" });
+  expect(parseResource("https://github.com/settings/profile")).toBeNull();
+  expect(parseResource("not a url")).toBeNull();
+});
+
+test("wrangler.toml retries app deliveries on a cron", () => {
+  expect(wranglerToml({ name: "hub", publicEvents: false })).toContain('crons = ["*/5 * * * *"]');
 });

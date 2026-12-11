@@ -6,6 +6,10 @@ compatibility_date = "2026-09-01"
 workers_dev = true
 preview_urls = false
 
+# Retries the GitHub Apps' failed deliveries (app.ts).
+[triggers]
+crons = ["*/5 * * * *"]
+
 [vars]
 PUBLIC_EVENTS = "false"
 

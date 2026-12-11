@@ -69,15 +69,21 @@ jq -n --arg url "https://<your hub>/github" --arg s "$WEBHOOK_SECRET" '{name:"we
 **A whole org:** the same, under the org's Settings → Webhooks, or `gh api orgs/ORG/hooks`. It needs an org
 owner and `gh auth refresh -s admin:org_hook`. New repos in the org are covered automatically.
 
-**A GitHub App:** use this instead of per-repo hooks when the repos span several accounts, or when others
-should install it on their repos.
-1. Create the app: Settings → Developer settings → GitHub Apps → New.
-2. Set its webhook URL to `https://<your hub>/github` and its secret to your `GITHUB_WEBHOOK_SECRET`.
-3. Give it read access to Pull requests, Issues, Checks, Actions and Contents.
-4. Subscribe to the same events as above.
-5. Install it on the accounts or repos you want.
+**A GitHub App:** the way to cover a whole account (personal accounts have no account-wide webhook) or to
+pick repos in GitHub's UI. `bunx gh-live setup https://github.com/OWNER` does all of this; by hand it's:
+1. With the webhook secret as the bearer token, `POST https://<your hub>/admin/apps` with `{"owner":"OWNER","type":"user"}`
+   (or `"org"`). It answers `{"url": …}`.
+2. Open that URL. It posts a prefilled app to GitHub: webhook `https://<your hub>/github`, read access to Pull
+   requests, Issues, Checks, Actions and Contents, and the events above. Click **Create GitHub App**.
+3. GitHub sends you back to the hub, which takes the app's private key, sets the app's webhook secret to the hub's own,
+   and forwards you to the install page. Pick the repos and click **Install**.
 
-The hub checks the signature the same way, so nothing else changes.
+The key stays in the hub's Durable Object storage. The hub uses it to retry failed deliveries every 5 minutes
+(`POST /admin/redeliver` runs it at once) and to show the app's installations and deliveries (`GET /admin/apps`).
+After rotating `GITHUB_WEBHOOK_SECRET`, `POST /admin/apps/sync` re-points every app (`gh-live setup --deploy` does it for you).
+
+An app you made yourself also works: give it the hub's webhook URL and secret. The hub checks the signature
+the same way, but it won't retry that app's failed deliveries, because it doesn't have the app's key.
 
 GitHub sends a `ping` when a hook is created. You can watch for it with:
 
@@ -106,7 +112,8 @@ gh-live status
 
 - **Stream key:** `wrangler secret put STREAM_KEY` with a new value, then update every client's config.
 - **Webhook secret:** `wrangler secret put GITHUB_WEBHOOK_SECRET`, then update each hook's secret
-  (`bunx gh-live setup --repo OWNER/NAME` does that, after you put the new value in the config file's `webhookSecret`).
+  (`bunx gh-live setup --repo OWNER/NAME` does that, after you put the new value in the config file's `webhookSecret`),
+  and the hub's apps (`POST /admin/apps/sync`, or `bunx gh-live setup --deploy`).
 
 ## Removing it
 
