@@ -23,14 +23,27 @@ pub fn find_real_gh() -> Option<PathBuf> {
 pub fn find_in(env: &dyn Fn(&str) -> Option<OsString>, me: Option<&Path>) -> Option<PathBuf> {
     for var in ["GH_PATH", "GH_LIVE_REAL_GH"] {
         if let Some(p) = env(var).filter(|v| !v.is_empty()).map(PathBuf::from) {
-            if p.is_file() && is_other(&p, me) { return Some(p); }
+            if usable(&p) && is_other(&p, me) { return Some(p); }
         }
     }
     let path = env("PATH")?;
     std::env::split_paths(&path)
         .filter(|dir| !dir.as_os_str().is_empty())
         .flat_map(|dir| candidates(&dir))
-        .find(|p| p.is_file() && is_other(p, me))
+        .find(|p| usable(p) && is_other(p, me))
+}
+
+/// A regular file the shell could run: on unix at least one execute bit, because a non-executable `gh` earlier on
+/// PATH is skipped by the shell, which then runs the next one.
+fn usable(p: &Path) -> bool {
+    if !p.is_file() { return false; }
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        return std::fs::metadata(p).is_ok_and(|m| m.permissions().mode() & 0o111 != 0);
+    }
+    #[cfg(not(unix))]
+    true
 }
 
 /// `gh` (and `gh.exe` on Windows) inside a directory.
@@ -173,6 +186,24 @@ mod tests {
         assert_eq!(find_in(&env, Some(&me)).as_deref(), Some(real.as_path()));
         let env = env_of(vec![("GH_PATH", me.clone().into()), ("PATH", OsString::new())]);
         assert_eq!(find_in(&env, Some(&me)), None);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_non_executable_gh_is_skipped_like_the_shell_does() {
+        use std::os::unix::fs::PermissionsExt;
+        let tmp = TempDir::new("realgh-noexec");
+        let me = tmp.path().join("me/gh-live");
+        executable(&me, "#!/bin/sh\n");
+        let plain = tmp.path().join("plain/gh");
+        executable(&plain, "#!/bin/sh\n");
+        std::fs::set_permissions(&plain, std::fs::Permissions::from_mode(0o644)).unwrap();
+        let real = tmp.path().join("real/gh");
+        executable(&real, "#!/bin/sh\n");
+        let env = env_of(vec![("PATH", path_of(&[plain.parent().unwrap(), real.parent().unwrap()]))]);
+        assert_eq!(find_in(&env, Some(&me)).as_deref(), Some(real.as_path()));
+        let env = env_of(vec![("GH_PATH", plain.clone().into()), ("PATH", path_of(&[real.parent().unwrap()]))]);
+        assert_eq!(find_in(&env, Some(&me)).as_deref(), Some(real.as_path()));
     }
 
     #[test]

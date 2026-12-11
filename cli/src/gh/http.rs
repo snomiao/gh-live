@@ -96,14 +96,28 @@ pub fn install_default() {
     });
 }
 
-/// The API base: `GH_LIVE_API_BASE` only when it is plain `http://127.0.0.1` (optionally with a port and path), else
-/// GitHub. `http://127.0.0.1.evil.example` is not loopback and is refused.
-pub fn pick_base(over: Option<&str>) -> String {
+/// Whether `base` is `http://127.0.0.1`, an optional `:port` of digits, then the end or a `/path`. Anything else
+/// after the host (`@`, `.evil.example`, a second `:`) means the real host is not loopback: `http://127.0.0.1:1@evil`
+/// has the host `evil`.
+fn is_loopback_base(base: &str) -> bool {
     const LOOPBACK: &str = "http://127.0.0.1";
-    match over.map(str::trim) {
-        Some(b) if b.starts_with(LOOPBACK) && matches!(b.as_bytes().get(LOOPBACK.len()), None | Some(b':') | Some(b'/')) => {
-            b.trim_end_matches('/').to_string()
+    let Some(rest) = base.strip_prefix(LOOPBACK) else { return false };
+    let after_port = match rest.strip_prefix(':') {
+        Some(r) => {
+            let digits = r.bytes().take_while(u8::is_ascii_digit).count();
+            if digits == 0 { return false; }
+            &r[digits..]
         }
+        None => rest,
+    };
+    after_port.is_empty() || after_port.starts_with('/')
+}
+
+/// The API base: `GH_LIVE_API_BASE` only when it is plain `http://127.0.0.1` (optionally with a port and path), else
+/// GitHub. `http://127.0.0.1.evil.example` and `http://127.0.0.1:1@evil.example` are not loopback and are refused.
+pub fn pick_base(over: Option<&str>) -> String {
+    match over.map(str::trim) {
+        Some(b) if is_loopback_base(b) => b.trim_end_matches('/').to_string(),
         _ => API_BASE.to_string(),
     }
 }
@@ -186,7 +200,7 @@ impl UreqTransport {
             .http_status_as_error(false)
             .max_redirects(0)
             .max_redirects_will_error(false);
-        if base.starts_with("http://127.0.0.1") {
+        if is_loopback_base(base) {
             cfg = cfg.proxy(None); // a fake server on loopback must not go through a proxy from the environment
         }
         UreqTransport {
@@ -340,7 +354,7 @@ impl Transport for UreqTransport {
             }
             items.extend(page_items(parse_json(&raw.body)?)?);
             match raw.link_next {
-                Some(next) if next.starts_with(&self.base) => url = next,
+                Some(next) if next.starts_with(&format!("{}/", self.base)) => url = next,
                 Some(_) => return Err(Fallback(Reason::Parse)),
                 None => break,
             }
@@ -654,6 +668,16 @@ mod tests {
     }
 
     #[test]
+    fn rest_paged_refuses_a_next_link_that_only_starts_like_the_base() {
+        // The base is a prefix of these, but the host differs: a longer port, a longer host, userinfo.
+        for suffix in ["5/x", ".evil.example/x", "@evil.example/x", "evil/x"] {
+            let (base, log) = serve(move |_, base| resp(200, "[1]").with("Link", &format!("<{base}{suffix}>; rel=\"next\"")));
+            assert_eq!(transport(&base).rest_paged("/items", 100).unwrap_err().0, Reason::Parse, "{suffix}");
+            assert_eq!(log.lock().unwrap().len(), 1, "{suffix}");
+        }
+    }
+
+    #[test]
     fn rest_paged_rejects_bodies_that_are_not_item_lists() {
         let (base, _) = serve(|_, _| resp(200, r#"{"a":[1],"b":[2]}"#));
         assert_eq!(transport(&base).rest_paged("/x", 10).unwrap_err().0, Reason::Parse);
@@ -713,6 +737,14 @@ mod tests {
         assert_eq!(pick_base(Some("https://evil.example")), "https://api.github.com");
         assert_eq!(pick_base(Some("http://localhost:1")), "https://api.github.com");
         assert_eq!(pick_base(Some("http://127.0.0.1.evil.example")), "https://api.github.com");
+        // The authority decides the host: userinfo makes everything before the '@' a username.
+        for evil in [
+            "http://127.0.0.1:1@localhost:18931", "http://127.0.0.1:80@evil.example/", "http://127.0.0.1@evil.example",
+            "http://127.0.0.1:@evil.example", "http://127.0.0.1:x", "http://127.0.0.1:1:2", "http://127.0.0.1?@evil.example",
+        ] {
+            assert_eq!(pick_base(Some(evil)), "https://api.github.com", "{evil}");
+        }
+        assert_eq!(pick_base(Some("http://127.0.0.1:8080/api/")), "http://127.0.0.1:8080/api");
     }
 
     #[test]

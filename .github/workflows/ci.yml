@@ -20,8 +20,13 @@ jobs:
       - name: No aws-lc in the dependency tree
         run: |
           for crate in aws-lc-rs aws-lc-sys; do
-            out=$(cargo tree --manifest-path cli/Cargo.toml --locked -i "$crate" 2>/dev/null || true)
-            if [ -n "$out" ]; then echo "$crate is in the dependency tree:"; echo "$out"; exit 1; fi
+            # `cargo tree -i` exits 0 and prints the tree when the crate is present, and fails with
+            # "did not match any packages" when it is absent. Any other failure must fail the job.
+            if out=$(cargo tree --manifest-path cli/Cargo.toml --locked -i "$crate" 2>&1); then
+              echo "$crate is in the dependency tree:"; echo "$out"; exit 1
+            elif ! echo "$out" | grep -q "did not match any packages"; then
+              echo "cargo tree failed:"; echo "$out"; exit 1
+            fi
           done
       - name: Release binary size gate (2.2 MB)
         run: |
