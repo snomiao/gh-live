@@ -75,7 +75,7 @@ def prune_run(r):
     out = prune(r, ["id", "name", "display_title", "head_branch", "head_sha", "run_number", "run_attempt", "event", "status",
                     "conclusion", "workflow_id", "html_url", "created_at", "updated_at", "run_started_at"])
     hc = r.get("head_commit")
-    out["head_commit"] = {"message": hc.get("message", "")} if isinstance(hc, dict) else None
+    out["head_commit"] = {"message": hc.get("message", "").split("\n")[0]} if isinstance(hc, dict) else None
     hr = r.get("head_repository")
     out["head_repository"] = {"name": hr["name"], "owner": {"login": hr["owner"]["login"]}} if isinstance(hr, dict) else None
     return out
