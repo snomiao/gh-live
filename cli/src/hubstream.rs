@@ -121,11 +121,25 @@ pub(crate) fn write_state(p: &Path, seq: u64) -> std::io::Result<()> {
 }
 
 /// What a connection reports back to the caller.
-#[allow(dead_code)] // `epoch` is read by live::join once lane G lands
 pub(crate) enum Frame {
     Event(u64, Value),
     /// `epoch` is None on a hub that does not send one yet.
     Hello { last: u64, first: u64, more: bool, epoch: Option<String> },
+}
+
+/// A hub frame as a `Frame`: `event` needs `seq` and `event`; `hello` fields default to 0/false and `epoch` to None
+/// (an older hub sends none). Anything else (pong, unknown types) is None.
+fn decode(v: &Value) -> Option<Frame> {
+    match v.get("type").and_then(Value::as_str)? {
+        "event" => Some(Frame::Event(v.get("seq").and_then(Value::as_u64)?, v.get("event")?.clone())),
+        "hello" => Some(Frame::Hello {
+            last: v.get("last").and_then(Value::as_u64).unwrap_or(0),
+            first: v.get("first").and_then(Value::as_u64).unwrap_or(0),
+            more: v.get("more").and_then(Value::as_bool).unwrap_or(false),
+            epoch: v.get("epoch").and_then(Value::as_str).map(str::to_string),
+        }),
+        _ => None,
+    }
 }
 
 /// One connection: authenticate, then hand every frame to `on` until it returns false, the socket
@@ -166,19 +180,7 @@ pub(crate) async fn session_with(hub: &Hub, since: u64, touch: bool, deadline: O
         match msg {
             Message::Text(t) => {
                 let Ok(v) = serde_json::from_str::<Value>(t.as_str()) else { continue }; // "pong"
-                let frame = match v.get("type").and_then(Value::as_str) {
-                    Some("event") => match (v.get("seq").and_then(Value::as_u64), v.get("event")) {
-                        (Some(s), Some(e)) => Frame::Event(s, e.clone()),
-                        _ => continue,
-                    },
-                    Some("hello") => Frame::Hello {
-                        last: v.get("last").and_then(Value::as_u64).unwrap_or(0),
-                        first: v.get("first").and_then(Value::as_u64).unwrap_or(0),
-                        more: v.get("more").and_then(Value::as_bool).unwrap_or(false),
-                        epoch: v.get("epoch").and_then(Value::as_str).map(str::to_string),
-                    },
-                    _ => continue,
-                };
+                let Some(frame) = decode(&v) else { continue };
                 if !on(frame) { let _ = ws.close(None).await; return Ok(true); }
             }
             Message::Close(c) => {
@@ -278,6 +280,22 @@ mod tests {
         assert_eq!(first_frame(5, false, None), r#"{"since":5,"all":true}"#);
         assert_eq!(first_frame(5, false, Some("k")), r#"{"since":5,"all":true,"auth":"k"}"#);
         assert_eq!(first_frame(NOW, true, Some("k")), format!(r#"{{"since":{NOW},"all":true,"auth":"k","touch":true}}"#));
+    }
+
+    #[test]
+    fn frames_decode_with_and_without_an_epoch() {
+        let hello = |v: Value| match decode(&v) {
+            Some(Frame::Hello { first, last, more, epoch }) => (first, last, more, epoch),
+            _ => panic!("not a hello: {v}"),
+        };
+        assert_eq!(hello(json!({"type":"hello","first":3,"last":9,"more":true,"epoch":"e1"})), (3, 9, true, Some("e1".into())));
+        assert_eq!(hello(json!({"type":"hello","first":3,"last":9,"more":false})), (3, 9, false, None)); // an older hub
+        assert_eq!(hello(json!({"type":"hello"})), (0, 0, false, None));
+        assert!(matches!(decode(&json!({"type":"event","seq":4,"event":{"kind":"touch"}})), Some(Frame::Event(4, e)) if e["kind"] == "touch"));
+        assert!(decode(&json!({"type":"event","seq":4})).is_none());
+        assert!(decode(&json!({"type":"event","event":{}})).is_none());
+        assert!(decode(&json!({"type":"other"})).is_none());
+        assert!(decode(&json!("pong")).is_none());
     }
 
     #[test]
