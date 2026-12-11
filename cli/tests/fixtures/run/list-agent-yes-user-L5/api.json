@@ -1,0 +1,229 @@
+{
+ "repo": "snomiao/agent-yes",
+ "rest": {
+  "repos/snomiao/agent-yes/actions/runs?per_page=5&exclude_pull_requests=true&actor=snomiao": {
+   "total_count": 2500,
+   "workflow_runs": [
+    {
+     "conclusion": "success",
+     "created_at": "2026-12-11T09:08:12Z",
+     "display_title": "Deploy agent-yes.com (prod)",
+     "event": "workflow_dispatch",
+     "head_branch": "release",
+     "head_commit": {
+      "message": "chore(release): 1.326.0 [skip ci]"
+     },
+     "head_repository": {
+      "name": "agent-yes",
+      "owner": {
+       "login": "snomiao"
+      }
+     },
+     "head_sha": "3db45cc631af0104b4c794e2adb3e5a89ddf3929",
+     "html_url": "https://github.com/snomiao/agent-yes/actions/runs/48751213944",
+     "id": 48751213944,
+     "name": "Deploy agent-yes.com (prod)",
+     "run_attempt": 1,
+     "run_number": 215,
+     "run_started_at": "2026-12-11T09:08:12Z",
+     "status": "completed",
+     "updated_at": "2026-12-11T09:09:26Z",
+     "workflow_id": 296845901
+    },
+    {
+     "conclusion": "success",
+     "created_at": "2026-12-11T09:08:03Z",
+     "display_title": "Promote main \u2192 release (1h soak)",
+     "event": "schedule",
+     "head_branch": "main",
+     "head_commit": {
+      "message": "chore(release): 1.326.0 [skip ci]"
+     },
+     "head_repository": {
+      "name": "agent-yes",
+      "owner": {
+       "login": "snomiao"
+      }
+     },
+     "head_sha": "3db45cc631af0104b4c794e2adb3e5a89ddf3929",
+     "html_url": "https://github.com/snomiao/agent-yes/actions/runs/48751190340",
+     "id": 48751190340,
+     "name": "Promote main \u2192 release (1h soak)",
+     "run_attempt": 1,
+     "run_number": 1818,
+     "run_started_at": "2026-12-11T09:08:03Z",
+     "status": "completed",
+     "updated_at": "2026-12-11T09:08:15Z",
+     "workflow_id": 315697594
+    },
+    {
+     "conclusion": "success",
+     "created_at": "2026-12-11T05:39:46Z",
+     "display_title": "fix: reject malformed room minimum versions",
+     "event": "pull_request",
+     "head_branch": "fix/strict-room-minimum",
+     "head_commit": {
+      "message": "fix: reject malformed room minimum versions"
+     },
+     "head_repository": {
+      "name": "agent-yes",
+      "owner": {
+       "login": "snomiao"
+      }
+     },
+     "head_sha": "a285e68a768e21dc4be6b09edae89b6b95cf29c1",
+     "html_url": "https://github.com/snomiao/agent-yes/actions/runs/48722341562",
+     "id": 48722341562,
+     "name": "Docker Build and Push",
+     "run_attempt": 1,
+     "run_number": 1940,
+     "run_started_at": "2026-12-11T05:39:46Z",
+     "status": "completed",
+     "updated_at": "2026-12-11T05:46:16Z",
+     "workflow_id": 224548463
+    },
+    {
+     "conclusion": "success",
+     "created_at": "2026-12-11T05:39:46Z",
+     "display_title": "fix: reject malformed room minimum versions",
+     "event": "pull_request",
+     "head_branch": "fix/strict-room-minimum",
+     "head_commit": {
+      "message": "fix: reject malformed room minimum versions"
+     },
+     "head_repository": {
+      "name": "agent-yes",
+      "owner": {
+       "login": "snomiao"
+      }
+     },
+     "head_sha": "a285e68a768e21dc4be6b09edae89b6b95cf29c1",
+     "html_url": "https://github.com/snomiao/agent-yes/actions/runs/48722341558",
+     "id": 48722341558,
+     "name": "Matrix Test",
+     "run_attempt": 1,
+     "run_number": 2004,
+     "run_started_at": "2026-12-11T05:39:46Z",
+     "status": "completed",
+     "updated_at": "2026-12-11T05:47:51Z",
+     "workflow_id": 203332581
+    },
+    {
+     "conclusion": "success",
+     "created_at": "2026-12-11T05:39:46Z",
+     "display_title": "Build Rust Binaries 688/merge",
+     "event": "pull_request",
+     "head_branch": "fix/strict-room-minimum",
+     "head_commit": {
+      "message": "fix: reject malformed room minimum versions"
+     },
+     "head_repository": {
+      "name": "agent-yes",
+      "owner": {
+       "login": "snomiao"
+      }
+     },
+     "head_sha": "a285e68a768e21dc4be6b09edae89b6b95cf29c1",
+     "html_url": "https://github.com/snomiao/agent-yes/actions/runs/48722342190",
+     "id": 48722342190,
+     "name": "Build Rust Binaries 688/merge",
+     "run_attempt": 1,
+     "run_number": 1365,
+     "run_started_at": "2026-12-11T05:39:46Z",
+     "status": "completed",
+     "updated_at": "2026-12-11T05:40:04Z",
+     "workflow_id": 239698611
+    }
+   ]
+  },
+  "repos/snomiao/agent-yes/actions/workflows?per_page=100": {
+   "total_count": 21,
+   "workflows": [
+    {
+     "id": 296845901,
+     "name": "Deploy agent-yes.com (prod)"
+    },
+    {
+     "id": 315697591,
+     "name": "Deploy beta.agent-yes.pages.dev"
+    },
+    {
+     "id": 441383844,
+     "name": "Deploy account webhooks staging"
+    },
+    {
+     "id": 398389215,
+     "name": "Docker Release Image"
+    },
+    {
+     "id": 224548463,
+     "name": "Docker Build and Push"
+    },
+    {
+     "id": 224548464,
+     "name": "Deploy to GitHub Pages"
+    },
+    {
+     "id": 442811973,
+     "name": "hand-checks"
+    },
+    {
+     "id": 400684101,
+     "name": "liagent"
+    },
+    {
+     "id": 203332581,
+     "name": "Matrix Test"
+    },
+    {
+     "id": 442856733,
+     "name": "measure-banner-darwin"
+    },
+    {
+     "id": 315697594,
+     "name": "Promote main \u2192 release (1h soak)"
+    },
+    {
+     "id": 195207623,
+     "name": "Release"
+    },
+    {
+     "id": 239698611,
+     "name": "Build Rust Binaries"
+    },
+    {
+     "id": 325034390,
+     "name": "Build Tray"
+    },
+    {
+     "id": 442856942,
+     "name": "tmp-diag-arm64"
+    },
+    {
+     "id": 442859882,
+     "name": "tmp-npm-win-leftover"
+    },
+    {
+     "id": 442860266,
+     "name": "tmp-proof-arm64"
+    },
+    {
+     "id": 295390091,
+     "name": "UI Test"
+    },
+    {
+     "id": 288613918,
+     "name": "Copilot"
+    },
+    {
+     "id": 220531158,
+     "name": "Copilot code review"
+    },
+    {
+     "id": 260497371,
+     "name": "Dependabot Updates"
+    }
+   ]
+  }
+ }
+}

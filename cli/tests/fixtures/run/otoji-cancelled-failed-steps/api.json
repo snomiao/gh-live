@@ -1,0 +1,1318 @@
+{
+ "graphql": {
+  "PullRequestForRun": {
+   "repository": {
+    "pullRequests": {
+     "nodes": [
+      {
+       "headRepository": {
+        "name": "otoji",
+        "owner": {
+         "login": "snomiao"
+        }
+       },
+       "number": 176
+      }
+     ]
+    }
+   }
+  }
+ },
+ "id": "48750584739",
+ "repo": "snomiao/otoji",
+ "rest": {
+  "repos/snomiao/otoji/actions/runs/48750584739/artifacts?per_page=100": {
+   "artifacts": [],
+   "total_count": 0
+  },
+  "repos/snomiao/otoji/actions/runs/48750584739/jobs?per_page=100": {
+   "jobs": [
+    {
+     "completed_at": "2026-12-11T09:04:20Z",
+     "conclusion": "success",
+     "html_url": "https://github.com/snomiao/otoji/actions/runs/48750584739/job/149865041479",
+     "id": 149865041479,
+     "name": "version",
+     "run_id": 48750584739,
+     "started_at": "2026-12-11T09:04:17Z",
+     "status": "completed",
+     "steps": [
+      {
+       "completed_at": "2026-12-11T09:04:18Z",
+       "conclusion": "success",
+       "name": "Set up job",
+       "number": 1,
+       "started_at": "2026-12-11T09:04:17Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T09:04:19Z",
+       "conclusion": "success",
+       "name": "Run actions/checkout@v4",
+       "number": 2,
+       "started_at": "2026-12-11T09:04:18Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T09:04:19Z",
+       "conclusion": "success",
+       "name": "Run version=\"$VERSION\"",
+       "number": 3,
+       "started_at": "2026-12-11T09:04:19Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T09:04:19Z",
+       "conclusion": "success",
+       "name": "Post Run actions/checkout@v4",
+       "number": 6,
+       "started_at": "2026-12-11T09:04:19Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T09:04:19Z",
+       "conclusion": "success",
+       "name": "Complete job",
+       "number": 7,
+       "started_at": "2026-12-11T09:04:19Z",
+       "status": "completed"
+      }
+     ]
+    },
+    {
+     "completed_at": "2026-12-11T09:05:31Z",
+     "conclusion": "cancelled",
+     "html_url": "https://github.com/snomiao/otoji/actions/runs/48750584739/job/149865081959",
+     "id": 149865081959,
+     "name": "native win32-x64",
+     "run_id": 48750584739,
+     "started_at": "2026-12-11T09:04:22Z",
+     "status": "completed",
+     "steps": [
+      {
+       "completed_at": "2026-12-11T09:04:23Z",
+       "conclusion": "success",
+       "name": "Set up job",
+       "number": 1,
+       "started_at": "2026-12-11T09:04:22Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T09:04:28Z",
+       "conclusion": "success",
+       "name": "Run actions/checkout@v4",
+       "number": 2,
+       "started_at": "2026-12-11T09:04:23Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T09:04:28Z",
+       "conclusion": "success",
+       "name": "Stamp version",
+       "number": 3,
+       "started_at": "2026-12-11T09:04:28Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T09:04:33Z",
+       "conclusion": "success",
+       "name": "Run dtolnay/rust-toolchain@stable",
+       "number": 4,
+       "started_at": "2026-12-11T09:04:28Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T09:04:33Z",
+       "conclusion": "skipped",
+       "name": "Install Linux build deps",
+       "number": 5,
+       "started_at": "2026-12-11T09:04:33Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T09:04:49Z",
+       "conclusion": "success",
+       "name": "Install Windows build deps",
+       "number": 6,
+       "started_at": "2026-12-11T09:04:33Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T09:05:06Z",
+       "conclusion": "success",
+       "name": "Run Swatinem/rust-cache@v2",
+       "number": 7,
+       "started_at": "2026-12-11T09:04:49Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T09:05:28Z",
+       "conclusion": "cancelled",
+       "name": "Build",
+       "number": 8,
+       "started_at": "2026-12-11T09:05:06Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T09:05:28Z",
+       "conclusion": "skipped",
+       "name": "Test the command-line routing",
+       "number": 9,
+       "started_at": "2026-12-11T09:05:28Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T09:05:28Z",
+       "conclusion": "skipped",
+       "name": "Build (cargo-zigbuild)",
+       "number": 10,
+       "started_at": "2026-12-11T09:05:28Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T09:05:28Z",
+       "conclusion": "skipped",
+       "name": "Build and test the front",
+       "number": 11,
+       "started_at": "2026-12-11T09:05:28Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T09:05:28Z",
+       "conclusion": "skipped",
+       "name": "Collect the binaries",
+       "number": 12,
+       "started_at": "2026-12-11T09:05:28Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T09:05:28Z",
+       "conclusion": "skipped",
+       "name": "Check the binary format",
+       "number": 13,
+       "started_at": "2026-12-11T09:05:28Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T09:05:28Z",
+       "conclusion": "skipped",
+       "name": "The front is static",
+       "number": 14,
+       "started_at": "2026-12-11T09:05:28Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T09:05:28Z",
+       "conclusion": "skipped",
+       "name": "The front needs no Visual C++ runtime",
+       "number": 15,
+       "started_at": "2026-12-11T09:05:28Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T09:05:28Z",
+       "conclusion": "skipped",
+       "name": "Shared libraries and glibc the full binary asks for",
+       "number": 16,
+       "started_at": "2026-12-11T09:05:28Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T09:05:28Z",
+       "conclusion": "skipped",
+       "name": "The binaries start and print their version",
+       "number": 17,
+       "started_at": "2026-12-11T09:05:28Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T09:05:28Z",
+       "conclusion": "skipped",
+       "name": "Run actions/upload-artifact@v4",
+       "number": 18,
+       "started_at": "2026-12-11T09:05:28Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T09:05:28Z",
+       "conclusion": "skipped",
+       "name": "Post Run Swatinem/rust-cache@v2",
+       "number": 35,
+       "started_at": "2026-12-11T09:05:28Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T09:05:30Z",
+       "conclusion": "success",
+       "name": "Post Run actions/checkout@v4",
+       "number": 36,
+       "started_at": "2026-12-11T09:05:28Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T09:05:30Z",
+       "conclusion": "success",
+       "name": "Complete job",
+       "number": 37,
+       "started_at": "2026-12-11T09:05:30Z",
+       "status": "completed"
+      }
+     ]
+    },
+    {
+     "completed_at": "2026-12-11T09:05:35Z",
+     "conclusion": "cancelled",
+     "html_url": "https://github.com/snomiao/otoji/actions/runs/48750584739/job/149865081970",
+     "id": 149865081970,
+     "name": "native darwin-arm64",
+     "run_id": 48750584739,
+     "started_at": "2026-12-11T09:04:22Z",
+     "status": "completed",
+     "steps": [
+      {
+       "completed_at": "2026-12-11T09:04:24Z",
+       "conclusion": "success",
+       "name": "Set up job",
+       "number": 1,
+       "started_at": "2026-12-11T09:04:22Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T09:04:25Z",
+       "conclusion": "success",
+       "name": "Run actions/checkout@v4",
+       "number": 2,
+       "started_at": "2026-12-11T09:04:24Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T09:04:25Z",
+       "conclusion": "success",
+       "name": "Stamp version",
+       "number": 3,
+       "started_at": "2026-12-11T09:04:25Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T09:04:25Z",
+       "conclusion": "skipped",
+       "name": "Run dtolnay/rust-toolchain@stable",
+       "number": 4,
+       "started_at": "2026-12-11T09:04:25Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T09:04:25Z",
+       "conclusion": "skipped",
+       "name": "Install Linux build deps",
+       "number": 5,
+       "started_at": "2026-12-11T09:04:25Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T09:04:25Z",
+       "conclusion": "skipped",
+       "name": "Install Windows build deps",
+       "number": 6,
+       "started_at": "2026-12-11T09:04:25Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T09:04:25Z",
+       "conclusion": "skipped",
+       "name": "Run Swatinem/rust-cache@v2",
+       "number": 7,
+       "started_at": "2026-12-11T09:04:25Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T09:04:25Z",
+       "conclusion": "skipped",
+       "name": "Build",
+       "number": 8,
+       "started_at": "2026-12-11T09:04:25Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T09:04:25Z",
+       "conclusion": "skipped",
+       "name": "Test the command-line routing",
+       "number": 9,
+       "started_at": "2026-12-11T09:04:25Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T09:05:33Z",
+       "conclusion": "cancelled",
+       "name": "Build (cargo-zigbuild)",
+       "number": 10,
+       "started_at": "2026-12-11T09:04:25Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T09:05:33Z",
+       "conclusion": "skipped",
+       "name": "Build and test the front",
+       "number": 11,
+       "started_at": "2026-12-11T09:05:33Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T09:05:33Z",
+       "conclusion": "skipped",
+       "name": "Collect the binaries",
+       "number": 12,
+       "started_at": "2026-12-11T09:05:33Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T09:05:33Z",
+       "conclusion": "skipped",
+       "name": "Check the binary format",
+       "number": 13,
+       "started_at": "2026-12-11T09:05:33Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T09:05:33Z",
+       "conclusion": "skipped",
+       "name": "The front is static",
+       "number": 14,
+       "started_at": "2026-12-11T09:05:33Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T09:05:33Z",
+       "conclusion": "skipped",
+       "name": "The front needs no Visual C++ runtime",
+       "number": 15,
+       "started_at": "2026-12-11T09:05:33Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T09:05:33Z",
+       "conclusion": "skipped",
+       "name": "Shared libraries and glibc the full binary asks for",
+       "number": 16,
+       "started_at": "2026-12-11T09:05:33Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T09:05:33Z",
+       "conclusion": "skipped",
+       "name": "The binaries start and print their version",
+       "number": 17,
+       "started_at": "2026-12-11T09:05:33Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T09:05:33Z",
+       "conclusion": "skipped",
+       "name": "Run actions/upload-artifact@v4",
+       "number": 18,
+       "started_at": "2026-12-11T09:05:33Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T09:05:34Z",
+       "conclusion": "success",
+       "name": "Post Run actions/checkout@v4",
+       "number": 36,
+       "started_at": "2026-12-11T09:05:33Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T09:05:34Z",
+       "conclusion": "success",
+       "name": "Complete job",
+       "number": 37,
+       "started_at": "2026-12-11T09:05:34Z",
+       "status": "completed"
+      }
+     ]
+    },
+    {
+     "completed_at": "2026-12-11T09:05:20Z",
+     "conclusion": "failure",
+     "html_url": "https://github.com/snomiao/otoji/actions/runs/48750584739/job/149865081974",
+     "id": 149865081974,
+     "name": "native linux-arm64",
+     "run_id": 48750584739,
+     "started_at": "2026-12-11T09:04:24Z",
+     "status": "completed",
+     "steps": [
+      {
+       "completed_at": "2026-12-11T09:04:26Z",
+       "conclusion": "success",
+       "name": "Set up job",
+       "number": 1,
+       "started_at": "2026-12-11T09:04:25Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T09:04:27Z",
+       "conclusion": "success",
+       "name": "Run actions/checkout@v4",
+       "number": 2,
+       "started_at": "2026-12-11T09:04:26Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T09:04:27Z",
+       "conclusion": "success",
+       "name": "Stamp version",
+       "number": 3,
+       "started_at": "2026-12-11T09:04:27Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T09:04:30Z",
+       "conclusion": "success",
+       "name": "Run dtolnay/rust-toolchain@stable",
+       "number": 4,
+       "started_at": "2026-12-11T09:04:27Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T09:04:55Z",
+       "conclusion": "success",
+       "name": "Install Linux build deps",
+       "number": 5,
+       "started_at": "2026-12-11T09:04:30Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T09:04:55Z",
+       "conclusion": "skipped",
+       "name": "Install Windows build deps",
+       "number": 6,
+       "started_at": "2026-12-11T09:04:55Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T09:04:59Z",
+       "conclusion": "success",
+       "name": "Run Swatinem/rust-cache@v2",
+       "number": 7,
+       "started_at": "2026-12-11T09:04:55Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T09:05:18Z",
+       "conclusion": "failure",
+       "name": "Build",
+       "number": 8,
+       "started_at": "2026-12-11T09:04:59Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T09:05:18Z",
+       "conclusion": "skipped",
+       "name": "Test the command-line routing",
+       "number": 9,
+       "started_at": "2026-12-11T09:05:18Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T09:05:18Z",
+       "conclusion": "skipped",
+       "name": "Build (cargo-zigbuild)",
+       "number": 10,
+       "started_at": "2026-12-11T09:05:18Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T09:05:18Z",
+       "conclusion": "skipped",
+       "name": "Build and test the front",
+       "number": 11,
+       "started_at": "2026-12-11T09:05:18Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T09:05:18Z",
+       "conclusion": "skipped",
+       "name": "Collect the binaries",
+       "number": 12,
+       "started_at": "2026-12-11T09:05:18Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T09:05:18Z",
+       "conclusion": "skipped",
+       "name": "Check the binary format",
+       "number": 13,
+       "started_at": "2026-12-11T09:05:18Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T09:05:18Z",
+       "conclusion": "skipped",
+       "name": "The front is static",
+       "number": 14,
+       "started_at": "2026-12-11T09:05:18Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T09:05:18Z",
+       "conclusion": "skipped",
+       "name": "The front needs no Visual C++ runtime",
+       "number": 15,
+       "started_at": "2026-12-11T09:05:18Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T09:05:18Z",
+       "conclusion": "skipped",
+       "name": "Shared libraries and glibc the full binary asks for",
+       "number": 16,
+       "started_at": "2026-12-11T09:05:18Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T09:05:18Z",
+       "conclusion": "skipped",
+       "name": "The binaries start and print their version",
+       "number": 17,
+       "started_at": "2026-12-11T09:05:18Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T09:05:18Z",
+       "conclusion": "skipped",
+       "name": "Run actions/upload-artifact@v4",
+       "number": 18,
+       "started_at": "2026-12-11T09:05:18Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T09:05:18Z",
+       "conclusion": "skipped",
+       "name": "Post Run Swatinem/rust-cache@v2",
+       "number": 35,
+       "started_at": "2026-12-11T09:05:18Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T09:05:18Z",
+       "conclusion": "success",
+       "name": "Post Run actions/checkout@v4",
+       "number": 36,
+       "started_at": "2026-12-11T09:05:18Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T09:05:18Z",
+       "conclusion": "success",
+       "name": "Complete job",
+       "number": 37,
+       "started_at": "2026-12-11T09:05:18Z",
+       "status": "completed"
+      }
+     ]
+    },
+    {
+     "completed_at": "2026-12-11T09:05:33Z",
+     "conclusion": "cancelled",
+     "html_url": "https://github.com/snomiao/otoji/actions/runs/48750584739/job/149865082033",
+     "id": 149865082033,
+     "name": "native win32-arm64",
+     "run_id": 48750584739,
+     "started_at": "2026-12-11T09:04:22Z",
+     "status": "completed",
+     "steps": [
+      {
+       "completed_at": "2026-12-11T09:04:24Z",
+       "conclusion": "success",
+       "name": "Set up job",
+       "number": 1,
+       "started_at": "2026-12-11T09:04:23Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T09:04:33Z",
+       "conclusion": "success",
+       "name": "Run actions/checkout@v4",
+       "number": 2,
+       "started_at": "2026-12-11T09:04:24Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T09:04:33Z",
+       "conclusion": "success",
+       "name": "Stamp version",
+       "number": 3,
+       "started_at": "2026-12-11T09:04:33Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T09:04:41Z",
+       "conclusion": "success",
+       "name": "Run dtolnay/rust-toolchain@stable",
+       "number": 4,
+       "started_at": "2026-12-11T09:04:33Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T09:04:41Z",
+       "conclusion": "skipped",
+       "name": "Install Linux build deps",
+       "number": 5,
+       "started_at": "2026-12-11T09:04:41Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T09:05:26Z",
+       "conclusion": "cancelled",
+       "name": "Install Windows build deps",
+       "number": 6,
+       "started_at": "2026-12-11T09:04:41Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T09:05:26Z",
+       "conclusion": "skipped",
+       "name": "Run Swatinem/rust-cache@v2",
+       "number": 7,
+       "started_at": "2026-12-11T09:05:26Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T09:05:26Z",
+       "conclusion": "skipped",
+       "name": "Build",
+       "number": 8,
+       "started_at": "2026-12-11T09:05:26Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T09:05:26Z",
+       "conclusion": "skipped",
+       "name": "Test the command-line routing",
+       "number": 9,
+       "started_at": "2026-12-11T09:05:26Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T09:05:26Z",
+       "conclusion": "skipped",
+       "name": "Build (cargo-zigbuild)",
+       "number": 10,
+       "started_at": "2026-12-11T09:05:26Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T09:05:26Z",
+       "conclusion": "skipped",
+       "name": "Build and test the front",
+       "number": 11,
+       "started_at": "2026-12-11T09:05:26Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T09:05:26Z",
+       "conclusion": "skipped",
+       "name": "Collect the binaries",
+       "number": 12,
+       "started_at": "2026-12-11T09:05:26Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T09:05:26Z",
+       "conclusion": "skipped",
+       "name": "Check the binary format",
+       "number": 13,
+       "started_at": "2026-12-11T09:05:26Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T09:05:26Z",
+       "conclusion": "skipped",
+       "name": "The front is static",
+       "number": 14,
+       "started_at": "2026-12-11T09:05:26Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T09:05:26Z",
+       "conclusion": "skipped",
+       "name": "The front needs no Visual C++ runtime",
+       "number": 15,
+       "started_at": "2026-12-11T09:05:26Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T09:05:26Z",
+       "conclusion": "skipped",
+       "name": "Shared libraries and glibc the full binary asks for",
+       "number": 16,
+       "started_at": "2026-12-11T09:05:26Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T09:05:26Z",
+       "conclusion": "skipped",
+       "name": "The binaries start and print their version",
+       "number": 17,
+       "started_at": "2026-12-11T09:05:26Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T09:05:26Z",
+       "conclusion": "skipped",
+       "name": "Run actions/upload-artifact@v4",
+       "number": 18,
+       "started_at": "2026-12-11T09:05:26Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T09:05:32Z",
+       "conclusion": "success",
+       "name": "Post Run actions/checkout@v4",
+       "number": 36,
+       "started_at": "2026-12-11T09:05:26Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T09:05:32Z",
+       "conclusion": "success",
+       "name": "Complete job",
+       "number": 37,
+       "started_at": "2026-12-11T09:05:32Z",
+       "status": "completed"
+      }
+     ]
+    },
+    {
+     "completed_at": "2026-12-11T09:05:32Z",
+     "conclusion": "cancelled",
+     "html_url": "https://github.com/snomiao/otoji/actions/runs/48750584739/job/149865082041",
+     "id": 149865082041,
+     "name": "native linux-x64",
+     "run_id": 48750584739,
+     "started_at": "2026-12-11T09:04:22Z",
+     "status": "completed",
+     "steps": [
+      {
+       "completed_at": "2026-12-11T09:04:24Z",
+       "conclusion": "success",
+       "name": "Set up job",
+       "number": 1,
+       "started_at": "2026-12-11T09:04:23Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T09:04:27Z",
+       "conclusion": "success",
+       "name": "Run actions/checkout@v4",
+       "number": 2,
+       "started_at": "2026-12-11T09:04:24Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T09:04:27Z",
+       "conclusion": "success",
+       "name": "Stamp version",
+       "number": 3,
+       "started_at": "2026-12-11T09:04:27Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T09:04:32Z",
+       "conclusion": "success",
+       "name": "Run dtolnay/rust-toolchain@stable",
+       "number": 4,
+       "started_at": "2026-12-11T09:04:27Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T09:04:55Z",
+       "conclusion": "success",
+       "name": "Install Linux build deps",
+       "number": 5,
+       "started_at": "2026-12-11T09:04:32Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T09:04:55Z",
+       "conclusion": "skipped",
+       "name": "Install Windows build deps",
+       "number": 6,
+       "started_at": "2026-12-11T09:04:55Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T09:05:01Z",
+       "conclusion": "success",
+       "name": "Run Swatinem/rust-cache@v2",
+       "number": 7,
+       "started_at": "2026-12-11T09:04:55Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T09:05:30Z",
+       "conclusion": "cancelled",
+       "name": "Build",
+       "number": 8,
+       "started_at": "2026-12-11T09:05:01Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T09:05:30Z",
+       "conclusion": "skipped",
+       "name": "Test the command-line routing",
+       "number": 9,
+       "started_at": "2026-12-11T09:05:30Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T09:05:30Z",
+       "conclusion": "skipped",
+       "name": "Build (cargo-zigbuild)",
+       "number": 10,
+       "started_at": "2026-12-11T09:05:30Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T09:05:30Z",
+       "conclusion": "skipped",
+       "name": "Build and test the front",
+       "number": 11,
+       "started_at": "2026-12-11T09:05:30Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T09:05:30Z",
+       "conclusion": "skipped",
+       "name": "Collect the binaries",
+       "number": 12,
+       "started_at": "2026-12-11T09:05:30Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T09:05:30Z",
+       "conclusion": "skipped",
+       "name": "Check the binary format",
+       "number": 13,
+       "started_at": "2026-12-11T09:05:30Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T09:05:30Z",
+       "conclusion": "skipped",
+       "name": "The front is static",
+       "number": 14,
+       "started_at": "2026-12-11T09:05:30Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T09:05:30Z",
+       "conclusion": "skipped",
+       "name": "The front needs no Visual C++ runtime",
+       "number": 15,
+       "started_at": "2026-12-11T09:05:30Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T09:05:30Z",
+       "conclusion": "skipped",
+       "name": "Shared libraries and glibc the full binary asks for",
+       "number": 16,
+       "started_at": "2026-12-11T09:05:30Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T09:05:30Z",
+       "conclusion": "skipped",
+       "name": "The binaries start and print their version",
+       "number": 17,
+       "started_at": "2026-12-11T09:05:30Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T09:05:30Z",
+       "conclusion": "skipped",
+       "name": "Run actions/upload-artifact@v4",
+       "number": 18,
+       "started_at": "2026-12-11T09:05:30Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T09:05:30Z",
+       "conclusion": "skipped",
+       "name": "Post Run Swatinem/rust-cache@v2",
+       "number": 35,
+       "started_at": "2026-12-11T09:05:30Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T09:05:30Z",
+       "conclusion": "success",
+       "name": "Post Run actions/checkout@v4",
+       "number": 36,
+       "started_at": "2026-12-11T09:05:30Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T09:05:30Z",
+       "conclusion": "success",
+       "name": "Complete job",
+       "number": 37,
+       "started_at": "2026-12-11T09:05:30Z",
+       "status": "completed"
+      }
+     ]
+    },
+    {
+     "completed_at": "2026-12-11T09:05:35Z",
+     "conclusion": "cancelled",
+     "html_url": "https://github.com/snomiao/otoji/actions/runs/48750584739/job/149865082108",
+     "id": 149865082108,
+     "name": "native darwin-x64",
+     "run_id": 48750584739,
+     "started_at": "2026-12-11T09:04:22Z",
+     "status": "completed",
+     "steps": [
+      {
+       "completed_at": "2026-12-11T09:04:23Z",
+       "conclusion": "success",
+       "name": "Set up job",
+       "number": 1,
+       "started_at": "2026-12-11T09:04:22Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T09:04:24Z",
+       "conclusion": "success",
+       "name": "Run actions/checkout@v4",
+       "number": 2,
+       "started_at": "2026-12-11T09:04:23Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T09:04:24Z",
+       "conclusion": "success",
+       "name": "Stamp version",
+       "number": 3,
+       "started_at": "2026-12-11T09:04:24Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T09:04:24Z",
+       "conclusion": "skipped",
+       "name": "Run dtolnay/rust-toolchain@stable",
+       "number": 4,
+       "started_at": "2026-12-11T09:04:24Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T09:04:24Z",
+       "conclusion": "skipped",
+       "name": "Install Linux build deps",
+       "number": 5,
+       "started_at": "2026-12-11T09:04:24Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T09:04:24Z",
+       "conclusion": "skipped",
+       "name": "Install Windows build deps",
+       "number": 6,
+       "started_at": "2026-12-11T09:04:24Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T09:04:24Z",
+       "conclusion": "skipped",
+       "name": "Run Swatinem/rust-cache@v2",
+       "number": 7,
+       "started_at": "2026-12-11T09:04:24Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T09:04:24Z",
+       "conclusion": "skipped",
+       "name": "Build",
+       "number": 8,
+       "started_at": "2026-12-11T09:04:24Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T09:04:24Z",
+       "conclusion": "skipped",
+       "name": "Test the command-line routing",
+       "number": 9,
+       "started_at": "2026-12-11T09:04:24Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T09:05:33Z",
+       "conclusion": "cancelled",
+       "name": "Build (cargo-zigbuild)",
+       "number": 10,
+       "started_at": "2026-12-11T09:04:24Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T09:05:33Z",
+       "conclusion": "skipped",
+       "name": "Build and test the front",
+       "number": 11,
+       "started_at": "2026-12-11T09:05:33Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T09:05:33Z",
+       "conclusion": "skipped",
+       "name": "Collect the binaries",
+       "number": 12,
+       "started_at": "2026-12-11T09:05:33Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T09:05:33Z",
+       "conclusion": "skipped",
+       "name": "Check the binary format",
+       "number": 13,
+       "started_at": "2026-12-11T09:05:33Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T09:05:33Z",
+       "conclusion": "skipped",
+       "name": "The front is static",
+       "number": 14,
+       "started_at": "2026-12-11T09:05:33Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T09:05:33Z",
+       "conclusion": "skipped",
+       "name": "The front needs no Visual C++ runtime",
+       "number": 15,
+       "started_at": "2026-12-11T09:05:33Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T09:05:33Z",
+       "conclusion": "skipped",
+       "name": "Shared libraries and glibc the full binary asks for",
+       "number": 16,
+       "started_at": "2026-12-11T09:05:33Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T09:05:33Z",
+       "conclusion": "skipped",
+       "name": "The binaries start and print their version",
+       "number": 17,
+       "started_at": "2026-12-11T09:05:33Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T09:05:33Z",
+       "conclusion": "skipped",
+       "name": "Run actions/upload-artifact@v4",
+       "number": 18,
+       "started_at": "2026-12-11T09:05:33Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T09:05:34Z",
+       "conclusion": "success",
+       "name": "Post Run actions/checkout@v4",
+       "number": 36,
+       "started_at": "2026-12-11T09:05:33Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T09:05:34Z",
+       "conclusion": "success",
+       "name": "Complete job",
+       "number": 37,
+       "started_at": "2026-12-11T09:05:34Z",
+       "status": "completed"
+      }
+     ]
+    },
+    {
+     "completed_at": "2026-12-11T09:05:36Z",
+     "conclusion": "skipped",
+     "html_url": "https://github.com/snomiao/otoji/actions/runs/48750584739/job/149865757141",
+     "id": 149865757141,
+     "name": "build",
+     "run_id": 48750584739,
+     "started_at": "2026-12-11T09:05:36Z",
+     "status": "completed",
+     "steps": []
+    },
+    {
+     "completed_at": "2026-12-11T09:05:36Z",
+     "conclusion": "cancelled",
+     "html_url": "https://github.com/snomiao/otoji/actions/runs/48750584739/job/149865758363",
+     "id": 149865758363,
+     "name": "node only, in containers (${{ matrix.key }})",
+     "run_id": 48750584739,
+     "started_at": "2026-12-11T09:05:36Z",
+     "status": "completed",
+     "steps": []
+    }
+   ],
+   "total_count": 9
+  },
+  "repos/snomiao/otoji/actions/runs/48750584739?exclude_pull_requests=true": {
+   "conclusion": "cancelled",
+   "created_at": "2026-12-11T09:04:15Z",
+   "display_title": "feat(cli): otoji is native on Windows arm64 (win32-arm64 build and platform package)",
+   "event": "pull_request",
+   "head_branch": "feat/win32-arm64-native",
+   "head_commit": {
+    "message": "feat(cli): otoji is native on Windows arm64 (win32-arm64 build and platform package)"
+   },
+   "head_repository": {
+    "name": "otoji",
+    "owner": {
+     "login": "snomiao"
+    }
+   },
+   "head_sha": "37f19c6986a5b818e23319aba48af33543ebef74",
+   "html_url": "https://github.com/snomiao/otoji/actions/runs/48750584739",
+   "id": 48750584739,
+   "name": "rust-npm-release",
+   "run_attempt": 1,
+   "run_number": 9,
+   "run_started_at": "2026-12-11T09:04:15Z",
+   "status": "completed",
+   "updated_at": "2026-12-11T09:05:36Z",
+   "workflow_id": 447505040
+  },
+  "repos/snomiao/otoji/actions/workflows/447505040": {
+   "id": 447505040,
+   "name": "rust-npm-release"
+  },
+  "repos/snomiao/otoji/check-runs/149865041479/annotations": [
+   {
+    "annotation_level": "warning",
+    "message": "Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/",
+    "path": ".github",
+    "start_line": 4
+   }
+  ],
+  "repos/snomiao/otoji/check-runs/149865081959/annotations": [
+   {
+    "annotation_level": "failure",
+    "message": "The run was canceled by @snomiao.",
+    "path": ".github",
+    "start_line": 1
+   },
+   {
+    "annotation_level": "warning",
+    "message": "Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/",
+    "path": ".github",
+    "start_line": 2
+   },
+   {
+    "annotation_level": "failure",
+    "message": "The operation was canceled.",
+    "path": ".github",
+    "start_line": 51
+   }
+  ],
+  "repos/snomiao/otoji/check-runs/149865081970/annotations": [
+   {
+    "annotation_level": "failure",
+    "message": "The run was canceled by @snomiao.",
+    "path": ".github",
+    "start_line": 1
+   },
+   {
+    "annotation_level": "warning",
+    "message": "Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/",
+    "path": ".github",
+    "start_line": 3
+   },
+   {
+    "annotation_level": "failure",
+    "message": "The operation was canceled.",
+    "path": ".github",
+    "start_line": 477
+   }
+  ],
+  "repos/snomiao/otoji/check-runs/149865081974/annotations": [
+   {
+    "annotation_level": "warning",
+    "message": "Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/",
+    "path": ".github",
+    "start_line": 2
+   },
+   {
+    "annotation_level": "failure",
+    "message": "Process completed with exit code 101.",
+    "path": ".github",
+    "start_line": 75
+   }
+  ],
+  "repos/snomiao/otoji/check-runs/149865082033/annotations": [
+   {
+    "annotation_level": "failure",
+    "message": "The run was canceled by @snomiao.",
+    "path": ".github",
+    "start_line": 1
+   },
+   {
+    "annotation_level": "warning",
+    "message": "Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/",
+    "path": ".github",
+    "start_line": 3
+   },
+   {
+    "annotation_level": "failure",
+    "message": "The operation was canceled.",
+    "path": ".github",
+    "start_line": 9172
+   }
+  ],
+  "repos/snomiao/otoji/check-runs/149865082041/annotations": [
+   {
+    "annotation_level": "failure",
+    "message": "The run was canceled by @snomiao.",
+    "path": ".github",
+    "start_line": 1
+   },
+   {
+    "annotation_level": "warning",
+    "message": "Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/",
+    "path": ".github",
+    "start_line": 2
+   },
+   {
+    "annotation_level": "failure",
+    "message": "The operation was canceled.",
+    "path": ".github",
+    "start_line": 77
+   }
+  ],
+  "repos/snomiao/otoji/check-runs/149865082108/annotations": [
+   {
+    "annotation_level": "failure",
+    "message": "The run was canceled by @snomiao.",
+    "path": ".github",
+    "start_line": 1
+   },
+   {
+    "annotation_level": "warning",
+    "message": "Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/",
+    "path": ".github",
+    "start_line": 3
+   },
+   {
+    "annotation_level": "failure",
+    "message": "The operation was canceled.",
+    "path": ".github",
+    "start_line": 496
+   }
+  ],
+  "repos/snomiao/otoji/check-runs/149865757141/annotations": [],
+  "repos/snomiao/otoji/check-runs/149865758363/annotations": []
+ }
+}

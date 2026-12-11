@@ -1,0 +1,307 @@
+{
+ "repo": "snomiao/agent-yes",
+ "rest": {
+  "repos/snomiao/agent-yes/actions/runs?per_page=8&exclude_pull_requests=true&event=push": {
+   "total_count": 2500,
+   "workflow_runs": [
+    {
+     "conclusion": "failure",
+     "created_at": "2026-12-11T03:17:35Z",
+     "display_title": "feat(restart): in-place `ay restart --foreground`; fix self-restart p\u2026",
+     "event": "push",
+     "head_branch": "main",
+     "head_commit": {
+      "message": "feat(restart): in-place `ay restart --foreground`; fix self-restart parent link and deadlock (#685)"
+     },
+     "head_repository": {
+      "name": "agent-yes",
+      "owner": {
+       "login": "snomiao"
+      }
+     },
+     "head_sha": "3d219c31ddef06c38ba4cc665d5546f39b3e78f3",
+     "html_url": "https://github.com/snomiao/agent-yes/actions/runs/48704679548",
+     "id": 48704679548,
+     "name": "Deploy to GitHub Pages",
+     "run_attempt": 1,
+     "run_number": 888,
+     "run_started_at": "2026-12-11T03:17:35Z",
+     "status": "completed",
+     "updated_at": "2026-12-11T03:24:43Z",
+     "workflow_id": 224548464
+    },
+    {
+     "conclusion": "success",
+     "created_at": "2026-12-11T03:17:35Z",
+     "display_title": "feat(restart): in-place `ay restart --foreground`; fix self-restart p\u2026",
+     "event": "push",
+     "head_branch": "main",
+     "head_commit": {
+      "message": "feat(restart): in-place `ay restart --foreground`; fix self-restart parent link and deadlock (#685)"
+     },
+     "head_repository": {
+      "name": "agent-yes",
+      "owner": {
+       "login": "snomiao"
+      }
+     },
+     "head_sha": "3d219c31ddef06c38ba4cc665d5546f39b3e78f3",
+     "html_url": "https://github.com/snomiao/agent-yes/actions/runs/48704679554",
+     "id": 48704679554,
+     "name": "Docker Build and Push",
+     "run_attempt": 1,
+     "run_number": 1939,
+     "run_started_at": "2026-12-11T03:17:35Z",
+     "status": "completed",
+     "updated_at": "2026-12-11T03:34:28Z",
+     "workflow_id": 224548463
+    },
+    {
+     "conclusion": "success",
+     "created_at": "2026-12-11T03:17:35Z",
+     "display_title": "feat(restart): in-place `ay restart --foreground`; fix self-restart p\u2026",
+     "event": "push",
+     "head_branch": "main",
+     "head_commit": {
+      "message": "feat(restart): in-place `ay restart --foreground`; fix self-restart parent link and deadlock (#685)"
+     },
+     "head_repository": {
+      "name": "agent-yes",
+      "owner": {
+       "login": "snomiao"
+      }
+     },
+     "head_sha": "3d219c31ddef06c38ba4cc665d5546f39b3e78f3",
+     "html_url": "https://github.com/snomiao/agent-yes/actions/runs/48704679658",
+     "id": 48704679658,
+     "name": "Matrix Test",
+     "run_attempt": 1,
+     "run_number": 2003,
+     "run_started_at": "2026-12-11T03:17:35Z",
+     "status": "completed",
+     "updated_at": "2026-12-11T03:35:49Z",
+     "workflow_id": 203332581
+    },
+    {
+     "conclusion": "success",
+     "created_at": "2026-12-11T03:17:35Z",
+     "display_title": "feat(restart): in-place `ay restart --foreground`; fix self-restart p\u2026",
+     "event": "push",
+     "head_branch": "main",
+     "head_commit": {
+      "message": "feat(restart): in-place `ay restart --foreground`; fix self-restart parent link and deadlock (#685)"
+     },
+     "head_repository": {
+      "name": "agent-yes",
+      "owner": {
+       "login": "snomiao"
+      }
+     },
+     "head_sha": "3d219c31ddef06c38ba4cc665d5546f39b3e78f3",
+     "html_url": "https://github.com/snomiao/agent-yes/actions/runs/48704679633",
+     "id": 48704679633,
+     "name": "Release",
+     "run_attempt": 1,
+     "run_number": 920,
+     "run_started_at": "2026-12-11T03:17:35Z",
+     "status": "completed",
+     "updated_at": "2026-12-11T04:26:30Z",
+     "workflow_id": 195207623
+    },
+    {
+     "conclusion": "success",
+     "created_at": "2026-12-11T03:14:26Z",
+     "display_title": "Merge pull request #687 from snomiao/feat/peer-versions",
+     "event": "push",
+     "head_branch": "main",
+     "head_commit": {
+      "message": "Merge pull request #687 from snomiao/feat/peer-versions"
+     },
+     "head_repository": {
+      "name": "agent-yes",
+      "owner": {
+       "login": "snomiao"
+      }
+     },
+     "head_sha": "2a5b5e859bd4d45a90aaf5aba288048056f57830",
+     "html_url": "https://github.com/snomiao/agent-yes/actions/runs/48704280578",
+     "id": 48704280578,
+     "name": "UI Test",
+     "run_attempt": 1,
+     "run_number": 1079,
+     "run_started_at": "2026-12-11T03:14:26Z",
+     "status": "completed",
+     "updated_at": "2026-12-11T03:26:12Z",
+     "workflow_id": 295390091
+    },
+    {
+     "conclusion": "success",
+     "created_at": "2026-12-11T03:14:26Z",
+     "display_title": "Merge pull request #687 from snomiao/feat/peer-versions",
+     "event": "push",
+     "head_branch": "main",
+     "head_commit": {
+      "message": "Merge pull request #687 from snomiao/feat/peer-versions"
+     },
+     "head_repository": {
+      "name": "agent-yes",
+      "owner": {
+       "login": "snomiao"
+      }
+     },
+     "head_sha": "2a5b5e859bd4d45a90aaf5aba288048056f57830",
+     "html_url": "https://github.com/snomiao/agent-yes/actions/runs/48704280472",
+     "id": 48704280472,
+     "name": "Matrix Test",
+     "run_attempt": 1,
+     "run_number": 2002,
+     "run_started_at": "2026-12-11T03:14:26Z",
+     "status": "completed",
+     "updated_at": "2026-12-11T03:26:37Z",
+     "workflow_id": 203332581
+    },
+    {
+     "conclusion": "success",
+     "created_at": "2026-12-11T03:14:26Z",
+     "display_title": "Merge pull request #687 from snomiao/feat/peer-versions",
+     "event": "push",
+     "head_branch": "main",
+     "head_commit": {
+      "message": "Merge pull request #687 from snomiao/feat/peer-versions"
+     },
+     "head_repository": {
+      "name": "agent-yes",
+      "owner": {
+       "login": "snomiao"
+      }
+     },
+     "head_sha": "2a5b5e859bd4d45a90aaf5aba288048056f57830",
+     "html_url": "https://github.com/snomiao/agent-yes/actions/runs/48704280428",
+     "id": 48704280428,
+     "name": "Docker Build and Push",
+     "run_attempt": 1,
+     "run_number": 1938,
+     "run_started_at": "2026-12-11T03:14:26Z",
+     "status": "completed",
+     "updated_at": "2026-12-11T03:33:17Z",
+     "workflow_id": 224548463
+    },
+    {
+     "conclusion": "success",
+     "created_at": "2026-12-11T03:14:26Z",
+     "display_title": "Merge pull request #687 from snomiao/feat/peer-versions",
+     "event": "push",
+     "head_branch": "main",
+     "head_commit": {
+      "message": "Merge pull request #687 from snomiao/feat/peer-versions"
+     },
+     "head_repository": {
+      "name": "agent-yes",
+      "owner": {
+       "login": "snomiao"
+      }
+     },
+     "head_sha": "2a5b5e859bd4d45a90aaf5aba288048056f57830",
+     "html_url": "https://github.com/snomiao/agent-yes/actions/runs/48704280596",
+     "id": 48704280596,
+     "name": "Deploy beta.agent-yes.pages.dev",
+     "run_attempt": 1,
+     "run_number": 105,
+     "run_started_at": "2026-12-11T03:14:26Z",
+     "status": "completed",
+     "updated_at": "2026-12-11T03:19:15Z",
+     "workflow_id": 315697591
+    }
+   ]
+  },
+  "repos/snomiao/agent-yes/actions/workflows?per_page=100": {
+   "total_count": 21,
+   "workflows": [
+    {
+     "id": 296845901,
+     "name": "Deploy agent-yes.com (prod)"
+    },
+    {
+     "id": 315697591,
+     "name": "Deploy beta.agent-yes.pages.dev"
+    },
+    {
+     "id": 441383844,
+     "name": "Deploy account webhooks staging"
+    },
+    {
+     "id": 398389215,
+     "name": "Docker Release Image"
+    },
+    {
+     "id": 224548463,
+     "name": "Docker Build and Push"
+    },
+    {
+     "id": 224548464,
+     "name": "Deploy to GitHub Pages"
+    },
+    {
+     "id": 442811973,
+     "name": "hand-checks"
+    },
+    {
+     "id": 400684101,
+     "name": "liagent"
+    },
+    {
+     "id": 203332581,
+     "name": "Matrix Test"
+    },
+    {
+     "id": 442856733,
+     "name": "measure-banner-darwin"
+    },
+    {
+     "id": 315697594,
+     "name": "Promote main \u2192 release (1h soak)"
+    },
+    {
+     "id": 195207623,
+     "name": "Release"
+    },
+    {
+     "id": 239698611,
+     "name": "Build Rust Binaries"
+    },
+    {
+     "id": 325034390,
+     "name": "Build Tray"
+    },
+    {
+     "id": 442856942,
+     "name": "tmp-diag-arm64"
+    },
+    {
+     "id": 442859882,
+     "name": "tmp-npm-win-leftover"
+    },
+    {
+     "id": 442860266,
+     "name": "tmp-proof-arm64"
+    },
+    {
+     "id": 295390091,
+     "name": "UI Test"
+    },
+    {
+     "id": 288613918,
+     "name": "Copilot"
+    },
+    {
+     "id": 220531158,
+     "name": "Copilot code review"
+    },
+    {
+     "id": 260497371,
+     "name": "Dependabot Updates"
+    }
+   ]
+  }
+ }
+}
