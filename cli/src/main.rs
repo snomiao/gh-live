@@ -13,7 +13,7 @@
 //! the 101 response (`x-gh-live-version`, `x-gh-live-protocol`) and in hello. Older hubs send neither.
 
 mod js_fallback;
-// Update notices and `gh-live upgrade` (README "Updates"): the rustify updates template v4, copied unchanged.
+// Update notices and `gh-live upgrade` (README "Updates"): the rustify updates template v5, copied unchanged.
 // Unused here: `TEMPLATE`, which names the template version the file was copied from.
 #[allow(dead_code)]
 #[rustfmt::skip]

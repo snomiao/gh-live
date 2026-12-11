@@ -1,11 +1,11 @@
-//! rustify updates template v4 — copy into the crate as `src/update_check.rs`,
+//! rustify updates template v5 — copy into the crate as `src/update_check.rs`,
 //! and templates/updates/updates.mjs into the package as `updates.mjs`, next
 //! to package.json (listed in its "files"). The standard it implements is
 //! rustify's docs/updates.md: levels U1 (tell the user), U3 (`upgrade`) and
 //! U4 (install in the background).
 //!
 //! The native binary never talks to the network. It reads the state that
-//! updates.mjs writes (`<cache>/<tool>/update-check.txt`, key=value lines),
+//! updates.mjs writes (`<cache>/<tool>/update-check-<copyId>.txt`, key=value lines),
 //! prints the notice, and when a check is due starts `node updates.mjs check
 //! …` (or bun, whichever is on PATH) in the background, without waiting:
 //!
@@ -31,8 +31,10 @@
 //! install must not meet one a background check would start.
 //!
 //! A command handed back to the JavaScript never reaches `finish`; the
-//! JavaScript's `onStart` prints the notice there instead. Long-running
-//! processes (level U2) call `poll` now and then and log what it returns.
+//! JavaScript's `onStart` prints the notice there instead. A server that ends
+//! by a signal calls `finish` right after its startup line, as its JavaScript
+//! calls the `finish` that `onStart` returns (v5). Long-running processes
+//! (level U2) call `poll` now and then and log what it returns.
 
 use std::collections::BTreeMap;
 use std::io::{IsTerminal, Write};
@@ -40,7 +42,7 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
-pub const TEMPLATE: &str = "rustify updates template v4";
+pub const TEMPLATE: &str = "rustify updates template v5";
 pub const DAY: Duration = Duration::from_secs(24 * 60 * 60);
 
 /// docs/updates.md: `Notify` is U1 (with U3's `upgrade`), `Auto` is U4.

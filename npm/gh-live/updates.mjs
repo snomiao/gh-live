@@ -1,4 +1,4 @@
-// rustify updates template v4. Copy this file into the package as
+// rustify updates template v5. Copy this file into the package as
 // `updates.mjs`, next to package.json, and list it in package.json "files".
 // Its Rust half is templates/updates/update_check.rs. The standard it
 // implements is rustify's docs/updates.md: levels U1 (tell the user), U3 (an
@@ -19,6 +19,12 @@
 //   that installed this copy; `--check` only reports; `--to <version>` picks one.
 // - At level "auto", the background check also installs the update. The new
 //   version runs from the next start.
+//
+// v5 (from v4): `onStart` returns `{ finish }`, the JavaScript twin of the
+// Rust half's `Updates::finish()`. A long-running process, such as a server
+// that ends by a signal (which skips exit hooks), calls `finish()` right after
+// its startup output to show the notice then; it is shown once, and not again
+// at exit. Code that ignores the return value behaves as in v4.
 //
 // v2 (from v1): `upgrade --help` prints usage instead of upgrading, and
 // `upgrade` rejects options it does not know; a notice is worked out when it
@@ -75,7 +81,7 @@ import { homedir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-export const TEMPLATE = "rustify updates template v4";
+export const TEMPLATE = "rustify updates template v5";
 export const DAY = 24 * 60 * 60 * 1000;
 
 const set = (v) => typeof v === "string" && v !== "";
@@ -603,28 +609,39 @@ export function spawnCheck({ runtime, script, pkg, tool, current, root, auto, en
 
 /**
  * For the package's JavaScript: call once at start.
- *   onStart({ pkg: "slack-hub", tool: "slack-hub", from: import.meta.url, level: "notify" })
+ *   const updates = onStart({ pkg: "slack-hub", tool: "slack-hub", from: import.meta.url, level: "notify" })
  * Starts a background check when one is due, and prints the notice (if any)
  * when the process exits. Does nothing for a checkout or a project's copy.
+ *
+ * Returns `{ finish }`. A process that may never exit normally (a server that
+ * ends by a signal, which skips exit hooks) calls `updates.finish()` right
+ * after its startup output: the notice is shown then, once, and not again at
+ * exit, as the Rust half's `Updates::finish()` does. Calling it is optional,
+ * and a second call does nothing.
  */
 export function onStart({ pkg, tool, from, level: fallback = "notify", interval = DAY, env = process.env }) {
+  const none = { finish() {} };
   try {
     const lvl = level(tool, fallback, env);
-    if (lvl === "off") return;
+    if (lvl === "off") return none;
     const root = packageRoot(from, pkg);
-    if (!installedCopy(root)) return;
+    if (!installedCopy(root)) return none;
     const current = versionAt(root);
-    if (!current) return;
+    if (!current) return none;
     const file = stateFile(tool, env, process.platform, root);
     const state = readState(file);
     if (due(state, Date.now(), interval)) {
       writeState(file, { ...state, attempted: String(Date.now()) });
       spawnCheck({ runtime: process.execPath, script: path.join(root, "updates.mjs"), pkg, tool, current, root, auto: lvl === "auto", env });
     }
-    if (!process.stderr.isTTY) return;
+    if (!process.stderr.isTTY) return none;
     // Worked out when printed, from the state as it is then: the run may have
     // upgraded, or a background install may have finished meanwhile.
-    process.once("exit", () => {
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      process.removeListener("exit", finish);
       try {
         const now = readState(file);
         if (now.notified === now.checked) return;
@@ -633,8 +650,12 @@ export function onStart({ pkg, tool, from, level: fallback = "notify", interval 
         process.stderr.write(`${text}\n`);
         writeState(file, { ...now, notified: now.checked });
       } catch {}
-    });
-  } catch {}
+    };
+    process.once("exit", finish);
+    return { finish };
+  } catch {
+    return none;
+  }
 }
 
 /**
