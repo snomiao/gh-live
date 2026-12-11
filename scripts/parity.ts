@@ -108,6 +108,17 @@ add("RunListJson", "run", "list", "-R", CLX, "--json", RUN_FIELDS.join(","), "-L
 add("RunListJson", "run", "list", "-R", LIANKI, "--json", RUN_FIELDS.join(","), "-L", "100");
 add("RunListJson", "run", "list", "-R", AY, "--json", RUN_FIELDS.join(","), "-L", "5", "-s", "success", "-e", "schedule");
 add("RunListJson", "run", "list", "-R", CAYE, "--json", "databaseId");
+// Inputs gh rejects or reads differently: gh-live must hand every one of them to gh (same stdout, same exit code).
+add("RunListJson", "run", "list", "-R", OTOJI, "-L", "2", "--json", "databaseId", "--json", "status");
+add("RunListJson", "run", "list", "-R", OTOJI, "-L", "2", "--json", "databaseId, status");
+add("RunListText", "run", "list", "-R", OTOJI, "-L", "3", "-s", "");
+add("RunViewJson", "run", "view", "48755068437", "-R", OTOJI, "--json", "databaseId", "--json", "status");
+add("PrChecksJson", "pr", "checks", "176", "-R", OTOJI, "--json", "name", "--json", "bucket");
+add("PrListJson", "pr", "list", "-R", AY, "-L", "1", "--json", "number, title");
+add("PrListText", "pr", "list", "-R", AY + ".git", "-L", "1");
+add("PrListText", "pr", "list", "-R", " " + AY, "-L", "1");
+add("PrListText", "pr", "list", "-R", "HTTPS://github.com/" + AY, "-L", "1");
+add("PrListText", "pr", "list", "-R", OTOJI, "-L", "9223372036854775808");
 for (const [r, f, ...a] of [
   [LIAGENT, "databaseId,status,conclusion"], [LIAGENT, "status,conclusion,databaseId,name"], [CLX, "databaseId,workflowName,headBranch,event", "-L", "30"],
   [LIANKI, "databaseId,displayTitle,workflowName", "-L", "100"], [LIANKI, "databaseId,createdAt,startedAt,updatedAt", "-e", "merge_group", "-L", "6"],
