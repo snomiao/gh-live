@@ -13,6 +13,18 @@ gh-live tail --repo acme/app --kind pr --kind check --state ~/.gh-live/acme-app
 
 With `--state`, a restarted `tail` resumes where it left off instead of starting from now.
 
+## Agents that take messages on stdin
+
+`watch` is `tail` with repos as arguments and readable lines by default, which suits piping into an agent:
+
+```sh
+gh-live watch https://github.com/acme/app | ay send . --stdin --lines
+```
+
+Each line is one event, `[seq] repo#number kind action … url`, flushed as it arrives. Use `--json` for JSON
+lines and `--state FILE` to resume after a restart. If the reader exits, `watch` exits with code 141 and
+`--state` stays at the last event that was written.
+
 ## Agents that run one command at a time (pi, simple tool loops)
 
 `wait` blocks until the next matching event, prints it and exits:
