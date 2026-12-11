@@ -47,19 +47,23 @@ bunx gh-live setup https://hooks.example.com              # connect to that hub 
 Then:
 
 ```sh
-gh-live tail --text                                  # watch events live
-gh-live wait --state ~/.gh-live/my-agent -t 600       # block until the next event; exit 124 on timeout
-gh-live list --kind check --limit 5                   # recent CI results
+gh-live watch owner/name                         # watch a repo's events live, one line each
+gh-live tail --text                              # watch every repo's events
+gh-live wait --state ~/.gh-live/my-agent -t 600  # block until the next event; exit 124 on timeout
+gh-live list --kind check --limit 5              # recent CI results
 ```
 
 Install the CLI with `npm i -g gh-live` or `bun add -g gh-live`, which pull in a prebuilt binary, with `cargo install gh-live`,
 or as a GitHub CLI extension: `gh extension install snomiao/gh-live`, then `gh live tail`.
+
+The npm launcher uses Bun when installed. On a Node-only machine its install script selects Node and starts the same Rust binary. On a Node-only machine, `npm i -g --ignore-scripts gh-live` leaves the launcher pointing to Bun, so even native commands fail to start. Reinstall with scripts enabled. For pnpm installations that block scripts, approve the install script for `gh-live`. Both `gh-live` and `ghwh` run the native commands. The `setup` wizard and the `gh-live/events` library ship with the main npm package.
 Other machines only need `bunx gh-live setup --connect https://hooks.example.com` and the stream key.
 
 ## Use it from agents
 
 | Agent can… | Use |
 |---|---|
+| take messages on stdin (e.g. `ay send . --stdin --lines`) | `gh-live watch <repo> \| …` |
 | run a command and react to each output line (Claude Code's Monitor tool, `tail -f`-style tools) | `gh-live tail --repo owner/name` |
 | only run a command and read its result (pi, simple tool loops, cron) | `gh-live wait --state FILE -t 600` in a loop |
 | speak MCP | `https://<hub>/mcp`, tools `wait_events` and `list_events` |
@@ -70,6 +74,20 @@ Other machines only need `bunx gh-live setup --connect https://hooks.example.com
 claude mcp add --transport http gh-live https://hooks.example.com/mcp \
   --header "Authorization: Bearer $(node -p 'require(process.env.HOME+"/.config/gh-live/config.json").key')"
 ```
+
+Pipe a repo's events straight into an agent, one message per event:
+
+```sh
+gh-live watch https://github.com/owner/name | ay send . --stdin --lines
+gh-live watch owner/name owner/other --kind pr --kind check --state ~/.gh-live/my-agent | …   # fewer kinds, resumable
+```
+
+`watch` takes repos as `owner/name`, `owner/*`, `owner` (all its repos), a GitHub URL (`.git`, `/pull/3` and
+the like are ignored) or `git@github.com:owner/name.git`, and every `tail` flag. Without `--kind` it sends all
+kinds (PRs, issues, comments, reviews, checks, pushes). Each event is one readable line that keeps the seq, kind,
+repo, number and link, e.g. `[42] owner/name#3 pr opened "Fix login" by alice https://github.com/owner/name/pull/3`;
+add `--json` for JSON lines. Lines are flushed as they arrive. When the reader exits, `watch` exits with 141, and
+`--state` only records events that were written.
 
 More, including prompts that work: [docs/agents.md](docs/agents.md).
 

@@ -1,16 +1,25 @@
 # Push a tag vX.Y.Z (matching cli/Cargo.toml) to release:
 #   - build the binaries for every target in scripts/targets.ts
 #   - publish to npm: the binaries as gh-live@X.Y.Z-<os>-<cpu> (dist-tag <os>-<cpu>), then gh-live@X.Y.Z, via npm trusted publishing (OIDC, no token):
-#     the package needs a trusted publisher on npmjs.com: repo snomiao/gh-live, workflow release.yml.
-#     Versions already on npm are skipped (the first release was published by hand with `npm login`).
+#     configure the new npm package gh-live for repo snomiao/gh-live, workflow release.yml before a release.
+#     The first publication under the gh-live name is a separate release step. Existing versions are skipped.
 #   - publish the crate via crates.io trusted publishing (OIDC, no token; set up on crates.io/crates/gh-live/settings
 #     for snomiao/gh-live, workflow release.yml). Versions already on crates.io are skipped.
 #   - attach the binaries to a GitHub release, as archives and as gh-live-<os>-<arch>[.exe] so `gh extension install snomiao/gh-live` works
-# Run it by hand (workflow_dispatch) to only build the binaries, e.g. for a manual publish:
+# Pull requests and manual dispatch build and install-test the artifacts. Downloads retain their existing names:
 #   gh workflow run release.yml && gh run download <run id> --pattern 'bins-*' --dir artifacts
 name: Release
 on:
   push: { tags: ["v*"] }
+  pull_request:
+    paths:
+      - 'cli/**'
+      - 'npm/gh-live/**'
+      - 'scripts/**'
+      - 'setup/**'
+      - 'worker/src/**'
+      - 'bun.lock'
+      - '.github/workflows/release.yml'
   workflow_dispatch:
 permissions: { contents: read }
 jobs:
@@ -19,11 +28,12 @@ jobs:
       fail-fast: true
       matrix:
         include:
-          - { target: aarch64-apple-darwin, runner: macos-latest }
-          - { target: x86_64-apple-darwin, runner: macos-latest }
-          - { target: aarch64-unknown-linux-musl, runner: ubuntu-24.04-arm }
-          - { target: x86_64-unknown-linux-musl, runner: ubuntu-latest }
-          - { target: x86_64-pc-windows-msvc, runner: windows-latest }
+          - { key: darwin-arm64, target: aarch64-apple-darwin, runner: macos-latest }
+          - { key: darwin-x64, target: x86_64-apple-darwin, runner: macos-latest }
+          - { key: linux-arm64, target: aarch64-unknown-linux-musl, runner: ubuntu-24.04-arm }
+          - { key: linux-x64, target: x86_64-unknown-linux-musl, runner: ubuntu-latest }
+          - { key: win32-arm64, target: aarch64-pc-windows-msvc, runner: windows-11-arm }
+          - { key: win32-x64, target: x86_64-pc-windows-msvc, runner: windows-latest }
     runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@v4
@@ -40,16 +50,42 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: { name: "bins-${{ matrix.target }}", path: bins, if-no-files-found: error }
 
-  publish:
+      - uses: actions/upload-artifact@v4
+        with: { name: "native-${{ matrix.key }}", path: "bins/${{ matrix.target }}", if-no-files-found: error }
+
+  npm-build:
     needs: build
-    if: startsWith(github.ref, 'refs/tags/v')
+    uses: snomiao/rustify/.github/workflows/rust-npm-build.yml@releases/v1
+    with:
+      manifest: cli/Cargo.toml
+      bins: gh-live
+      package: npm/gh-live/package.json
+      prebuilt: true
+      js-build: |
+        bun install --frozen-lockfile
+        bun scripts/build-npm.ts
+        cp -R npm/dist/gh-live/{dist,worker,README.md,LICENSE} npm/gh-live/
+      smoke: gh-live --version
+      smoke-extra: |
+        [native] ghwh --help => GitHub webhook events
+        [handback] gh-live setup --help => gh-live setup
+      smoke-node-only: |
+        gh-live --version
+        [handback] ghwh setup --help => gh-live setup
+      smoke-bun-only: |
+        gh-live --version
+        [handback] ghwh setup --help => gh-live setup
+      smoke-no-binary: |
+        gh-live setup --help => gh-live setup
+        ghwh setup --help => gh-live setup
+
+  publish:
+    needs: npm-build
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     permissions: { contents: write, id-token: write }
     steps:
       - uses: actions/checkout@v4
-      - uses: oven-sh/setup-bun@v2
-      - uses: actions/setup-node@v4
-        with: { node-version: 22, registry-url: "https://registry.npmjs.org" }
       - uses: dtolnay/rust-toolchain@stable
       - name: Tag matches the crate version
         run: |
@@ -57,17 +93,7 @@ jobs:
           [ "v$v" = "$GITHUB_REF_NAME" ] || { echo "tag $GITHUB_REF_NAME != cli/Cargo.toml $v"; exit 1; }
       - uses: actions/download-artifact@v4
         with: { pattern: "bins-*", path: artifacts, merge-multiple: true }
-      - run: bun install --frozen-lockfile
-      - run: bun scripts/build-npm.ts --bins artifacts
-      - name: Publish to npm
-        run: |
-          npm install -g npm@latest   # trusted publishing needs npm >= 11.5.1
-          for d in npm/dist/gh-live-* npm/dist/gh-live; do
-            id=$(node -p "const p=require('./$d/package.json'); p.name+'@'+p.version")
-            if npm view "$id" version >/dev/null 2>&1; then echo "skip $id: already on npm"; continue; fi
-            tag=latest; [ "$d" != npm/dist/gh-live ] && tag=${d#npm/dist/gh-live-}
-            npm publish "$d" --access public --provenance --tag "$tag"
-          done
+      - uses: snomiao/rustify/actions/publish@releases/v1
       - name: Is this crate version new?
         id: crate
         run: |
@@ -87,10 +113,29 @@ jobs:
           mkdir -p release
           # gh extension names: gh-live-<os>-<arch> with Go's os/arch words.
           declare -A gh=( [aarch64-apple-darwin]=darwin-arm64 [x86_64-apple-darwin]=darwin-amd64
-            [aarch64-unknown-linux-musl]=linux-arm64 [x86_64-unknown-linux-musl]=linux-amd64 [x86_64-pc-windows-msvc]=windows-amd64 )
+            [aarch64-unknown-linux-musl]=linux-arm64 [x86_64-unknown-linux-musl]=linux-amd64 [aarch64-pc-windows-msvc]=windows-arm64 [x86_64-pc-windows-msvc]=windows-amd64 )
           for d in artifacts/*/; do
             t=$(basename "$d")
             if [ -f "$d/gh-live.exe" ]; then (cd "$d" && zip -q "../../release/gh-live-$t.zip" gh-live.exe); cp "$d/gh-live.exe" "release/gh-live-${gh[$t]}.exe"
             else chmod +x "$d/gh-live"; tar -C "$d" -czf "release/gh-live-$t.tar.gz" gh-live; cp "$d/gh-live" "release/gh-live-${gh[$t]}"; fi
           done
           gh release create "$GITHUB_REF_NAME" release/* --generate-notes --verify-tag
+
+
+  verify-npm:
+    needs: publish
+    uses: snomiao/rustify/.github/workflows/rust-npm-verify.yml@releases/v1
+    with:
+      smoke: gh-live --version
+      smoke-extra: |
+        [native] ghwh --help => GitHub webhook events
+        [handback] gh-live setup --help => gh-live setup
+      smoke-node-only: |
+        gh-live --version
+        [handback] ghwh setup --help => gh-live setup
+      smoke-bun-only: |
+        gh-live --version
+        [handback] ghwh setup --help => gh-live setup
+      smoke-no-binary: |
+        gh-live setup --help => gh-live setup
+        ghwh setup --help => gh-live setup

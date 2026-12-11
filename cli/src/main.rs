@@ -9,6 +9,8 @@
 //! `--state FILE` keeps the last seq handled, so an agent calling `gh-live wait --state …` in a loop gets
 //! every event exactly once.
 
+mod js_fallback;
+
 use clap::{Args, Parser, Subcommand};
 use futures_util::{SinkExt, StreamExt};
 use serde_json::{json, Value};
@@ -27,8 +29,9 @@ const KINDS: [&str; 8] = ["pr", "issue", "comment", "review", "check", "push", "
   after_help = "Hub and key: $GH_LIVE_URL / $GH_LIVE_KEY, else ~/.config/gh-live/config.json (written by `gh-live setup`).\n\
 The old names still work: the ghwh command, $GHWH_URL / $GHWH_KEY and ~/.config/ghwh/config.json.\n\
 Without a key you only see public repos' events, if the hub serves them.\n\
-Exit codes: 0 ok, 1 error, 2 unauthorized, 124 `wait` timed out.\n\n\
-Agent loop:  gh-live wait --state ~/.gh-live/my-agent --repo owner/name -t 600")]
+Exit codes: 0 ok, 1 error, 2 unauthorized, 124 `wait` timed out, 141 stdout closed (the reader exited).\n\n\
+Agent loop:  gh-live wait --state ~/.gh-live/my-agent --repo owner/name -t 600\n\
+Agent pipe:  gh-live watch https://github.com/owner/name | ay send . --stdin --lines")]
 struct Cli {
     /// Hub URL, e.g. https://hooks.example.com (overrides $GH_LIVE_URL and the config file).
     #[arg(long, global = true)]
@@ -41,6 +44,20 @@ struct Cli {
 enum Cmd {
     /// Print matching events as they arrive, forever (reconnects on its own).
     Tail(Run),
+    /// `tail` for the given repos, one readable line per event (default all kinds but ping).
+    ///
+    /// REPO is owner/name, owner/*, owner, https://github.com/owner/name[/…] or git@github.com:owner/name.git.
+    /// Each line is `[seq] repo#number kind action … url`; pass --json for JSON lines instead.
+    Watch {
+        /// Repos to watch (at least one).
+        #[arg(required = true, value_name = "REPO", value_parser = repo_ref)]
+        repos: Vec<String>,
+        #[command(flatten)]
+        run: Run,
+        /// JSON lines (like `tail`) instead of readable lines.
+        #[arg(long, conflicts_with = "text")]
+        json: bool,
+    },
     /// Block until COUNT matching events arrive, print them, exit. For agents without a streaming tool.
     Wait {
         #[command(flatten)]
@@ -86,8 +103,8 @@ struct Run {
 
 #[derive(Args, Clone, Default)]
 struct Filter {
-    /// owner/name, or owner/* (repeatable).
-    #[arg(long, short = 'r')]
+    /// owner/name, owner/*, owner, or a GitHub URL (repeatable).
+    #[arg(long, short = 'r', value_parser = repo_ref)]
     repo: Vec<String>,
     /// pr, issue, comment, review, check, push, ping, install (repeatable; default all but ping).
     #[arg(long, short = 'k', value_parser = clap::builder::PossibleValuesParser::new(KINDS))]
@@ -156,6 +173,44 @@ impl Filter {
         };
         if url.is_empty() { format!("[{seq}] {what}") } else { format!("[{seq}] {what} {url}") }
     }
+}
+
+/// A repo reference as typed or pasted → lowercase `owner/name` or `owner/*`.
+/// Accepts owner/name, owner/*, owner, [https://][www.]github.com/owner/name[.git][/extra/path],
+/// git@github.com:owner/name.git and ssh://git@github.com/owner/name.git.
+fn repo_ref(input: &str) -> Result<String, String> {
+    let bad = |why: &str| format!("{input:?}: {why} (expected owner/name, owner/*, owner, or a github.com URL)");
+    let s = input.trim();
+    let is_github = |host: &str| {
+        let host = host.rsplit('@').next().unwrap_or("").to_ascii_lowercase(); // drop `git@`
+        host == "github.com" || host == "www.github.com"
+    };
+    // (path after the host, whether it came from a URL)
+    let (path, is_url) = if let Some((host, path)) = s.strip_prefix("git@").and_then(|_| s.split_once(':')) {
+        if !is_github(host) { return Err(bad("not a github.com remote")); }
+        (path, true)
+    } else if let Some((scheme, rest)) = s.split_once("://") {
+        if !["http", "https", "ssh", "git"].contains(&scheme.to_ascii_lowercase().as_str()) { return Err(bad("unsupported URL scheme")); }
+        let (host, path) = rest.split_once('/').unwrap_or((rest, ""));
+        if !is_github(host) { return Err(bad("not a github.com URL")); }
+        (path, true)
+    } else {
+        match s.split_once('/') {
+            Some((host, path)) if is_github(host) => (path, true), // github.com/owner/name
+            _ => (s, false),
+        }
+    };
+    let mut parts = path.split(['/', '?', '#']).filter(|p| !p.is_empty());
+    let owner = parts.next().ok_or_else(|| bad("no owner"))?;
+    let name = parts.next().unwrap_or("*");
+    let name = name.strip_suffix(".git").unwrap_or(name);
+    let owner_ok = owner.chars().all(|c| c.is_ascii_alphanumeric() || c == '-');
+    let name_ok = name == "*" || (!name.is_empty() && name.chars().all(|c| c.is_ascii_alphanumeric() || "-_.".contains(c)));
+    if !owner_ok { return Err(bad("bad owner")); }
+    if !name_ok { return Err(bad("bad repo name")); }
+    // Bare `owner/name/extra` is a typo rather than a URL path; only URLs may carry extra path.
+    if !is_url && parts.next().is_some() { return Err(bad("too many path segments")); }
+    Ok(format!("{owner}/{name}").to_ascii_lowercase())
 }
 
 #[derive(Debug)]
@@ -320,13 +375,50 @@ async fn follow(hub: &Hub, run: &Run, deadline: Option<Instant>, mut on: impl Fn
     }
 }
 
-fn emit(line: &str) -> bool {
+/// Exit code when stdout's reader went away (128 + SIGPIPE, what a shell reports for a killed writer).
+const CLOSED: i32 = 141;
+
+/// Write one line and flush it now. Rust's stdout is line-buffered even when it's a pipe, and the explicit
+/// flush makes sure of it, so `gh-live watch … | agent` delivers each event the moment it arrives.
+/// Rust ignores SIGPIPE, so a gone reader shows up here as an EPIPE error instead of killing us.
+fn emit(line: &str) -> std::io::Result<()> {
     let mut out = std::io::stdout().lock();
-    writeln!(out, "{line}").and_then(|_| out.flush()).is_ok() // false once the reader is gone
+    writeln!(out, "{line}")?;
+    out.flush()
+}
+
+/// Exit code for a failed write to stdout: quiet 141 when the reader exited, else report it.
+fn write_failed(e: &std::io::Error) -> i32 {
+    if e.kind() == std::io::ErrorKind::BrokenPipe { return CLOSED; }
+    eprintln!("gh-live: stdout: {e}");
+    1
+}
+
+/// `tail` / `watch`: print matching events forever; the state only advances past lines that were written.
+async fn stream(hub: &Hub, run: &Run, save: impl Fn(&Option<PathBuf>, u64)) -> Result<i32, Fail> {
+    let mut failed: Option<std::io::Error> = None;
+    let r = follow(hub, run, None, |seq, ev| match emit(&run.filter.render(seq, ev)) {
+        Ok(()) => { save(&run.state, seq); true }
+        Err(e) => { failed = Some(e); false }
+    });
+    let code = tokio::select! {
+        r = r => r.map(|_| 0)?,
+        _ = tokio::signal::ctrl_c() => 130,
+    };
+    Ok(failed.as_ref().map_or(code, write_failed))
 }
 
 #[tokio::main(flavor = "current_thread")]
 async fn main() {
+    // The npm entry owns setup and the two binary-override variables. A Cargo
+    // or GH extension install keeps its existing standalone setup path.
+    let routed = std::env::var_os("GH_LIVE_DISPATCHED_BINARY").is_some();
+    let setup = std::env::args_os().nth(1).is_some_and(|arg| arg == "setup");
+    let override_binary = ["GH_LIVE_BINARY", "GHWH_BINARY"].iter()
+        .any(|name| std::env::var_os(name).is_some_and(|value| !value.is_empty()));
+    if (setup || (override_binary && !routed)) && js_fallback::package_root().is_some() {
+        js_fallback::run("bin/gh-live.mjs");
+    }
     let cli = Cli::parse();
     let code = match real_main(cli).await {
         Ok(c) => c,
@@ -358,27 +450,24 @@ async fn real_main(cli: Cli) -> Result<i32, Fail> {
     };
     match cli.cmd {
         Cmd::Setup { .. } => unreachable!(),
-        Cmd::Tail(run) => {
-            let r = follow(&hub, &run, None, |seq, ev| {
-                let ok = emit(&run.filter.render(seq, ev));
-                if ok { save(&run.state, seq); }
-                ok
-            });
-            tokio::select! {
-                r = r => r.map(|_| 0),
-                _ = tokio::signal::ctrl_c() => Ok(130),
-            }
+        Cmd::Tail(run) => stream(&hub, &run, save).await,
+        Cmd::Watch { repos, mut run, json } => {
+            run.filter.repo.extend(repos);
+            run.filter.text = !json;
+            stream(&hub, &run, save).await
         }
         Cmd::Wait { run, count, timeout } => {
             let deadline = Instant::now() + Duration::from_secs(timeout);
             let mut n = 0;
+            let mut failed = None;
             follow(&hub, &run, Some(deadline), |seq, ev| {
-                if !emit(&run.filter.render(seq, ev)) { return false; }
+                if let Err(e) = emit(&run.filter.render(seq, ev)) { failed = Some(e); return false; }
                 save(&run.state, seq);
                 n += 1;
                 n < count.max(1)
             })
             .await?;
+            if let Some(e) = &failed { return Ok(write_failed(e)); }
             Ok(if n > 0 { 0 } else { 124 })
         }
         Cmd::List { filter, since, limit } => {
@@ -397,7 +486,7 @@ async fn real_main(cli: Cli) -> Result<i32, Fail> {
                 if done { break; }
             }
             let skip = rows.len().saturating_sub(limit);
-            for (seq, ev) in &rows[skip..] { if !emit(&filter.render(*seq, ev)) { break; } }
+            for (seq, ev) in &rows[skip..] { if let Err(e) = emit(&filter.render(*seq, ev)) { return Ok(write_failed(&e)); } }
             Ok(0)
         }
         Cmd::Status => {
@@ -439,6 +528,53 @@ mod tests {
         assert!(!f(&["acm/*"], &[]).matches(&ev));
         assert!(!f(&[], &["issue"]).matches(&ev));
         assert!(!f(&[], &[]).matches(&json!({"kind": "ping", "repo": "acme/app"})));
+    }
+
+    #[test]
+    fn repo_refs() {
+        let ok = |s: &str| repo_ref(s).unwrap_or_else(|e| panic!("{e}"));
+        for s in [
+            "acme/app", "Acme/App", " acme/app ", "acme/app/", "acme/app.git",
+            "https://github.com/acme/app", "https://github.com/Acme/App.git", "https://github.com/acme/app/",
+            "https://github.com/acme/app/pull/3", "https://github.com/acme/app/issues/7#issuecomment-1",
+            "https://github.com/acme/app?tab=readme", "http://www.github.com/acme/app", "github.com/acme/app",
+            "HTTPS://GitHub.com/acme/app", "git@github.com:acme/app.git", "git@github.com:Acme/App",
+            "ssh://git@github.com/acme/app.git", "git://github.com/acme/app.git",
+        ] {
+            assert_eq!(ok(s), "acme/app", "{s}");
+        }
+        assert_eq!(ok("acme/*"), "acme/*");
+        assert_eq!(ok("Acme"), "acme/*");
+        assert_eq!(ok("https://github.com/acme"), "acme/*");
+        assert_eq!(ok("https://github.com/acme/"), "acme/*");
+        assert_eq!(ok("acme/my.app_2-x"), "acme/my.app_2-x");
+        for s in [
+            "", "/", "https://github.com/", "https://gitlab.com/acme/app", "git@gitlab.com:acme/app.git",
+            "ftp://github.com/acme/app", "acme/app/pull/3", "ac me/app", "acme/a b", "acme.com/app",
+        ] {
+            assert!(repo_ref(s).is_err(), "{s:?} should be rejected, got {:?}", repo_ref(s));
+        }
+    }
+
+    #[test]
+    fn watch_parses_repos_and_defaults_to_text() {
+        let cli = Cli::try_parse_from(["gh-live", "watch", "https://github.com/Acme/App/pull/3", "acme", "--kind", "pr", "--state", "s"]).unwrap();
+        let Cmd::Watch { repos, run, json } = cli.cmd else { panic!("not watch") };
+        assert_eq!(repos, ["acme/app", "acme/*"]);
+        assert!(!json);
+        assert_eq!(run.filter.kind, ["pr"]);
+        assert!(Cli::try_parse_from(["gh-live", "watch"]).is_err(), "a repo is required");
+        assert!(Cli::try_parse_from(["gh-live", "watch", "a/b", "--json", "--text"]).is_err());
+        assert!(Cli::try_parse_from(["gh-live", "watch", "https://gitlab.com/a/b"]).is_err());
+        let Cmd::Tail(run) = Cli::try_parse_from(["gh-live", "tail", "--repo", "git@github.com:A/B.git"]).unwrap().cmd else { panic!() };
+        assert_eq!(run.filter.repo, ["a/b"]);
+    }
+
+    #[test]
+    fn text_lines_carry_seq_repo_number_and_url() {
+        let f = Filter { text: true, ..Default::default() };
+        let line = f.render(42, &json!({"kind": "pr", "action": "opened", "repo": "acme/app", "number": 3, "title": "Fix", "author": "alice", "url": "https://github.com/acme/app/pull/3"}));
+        assert_eq!(line, r#"[42] acme/app#3 pr opened "Fix" by alice https://github.com/acme/app/pull/3"#);
     }
 
     #[test]
