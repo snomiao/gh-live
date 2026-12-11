@@ -393,19 +393,18 @@ fn run_list_requests_follow_gh() {
     let runs_key = api["rest"].as_object().unwrap().keys().find(|k| k.contains("/actions/runs?")).unwrap().clone();
     // the path gh-live asks for is the one that was recorded for gh's arguments
     let calls = list_calls(&list_argv(&dir).iter().map(String::as_str).collect::<Vec<_>>(), &api);
-    assert!(calls.iter().any(|c| c.starts_with(&format!("PAGED {runs_key} "))), "{calls:?} vs {runs_key}");
-    assert!(calls.iter().any(|c| c.starts_with(&format!("PAGED repos/{repo}/actions/workflows?per_page=100 "))), "{calls:?}");
+    assert!(calls.iter().any(|c| c == &format!("GET {runs_key}")), "{calls:?} vs {runs_key}");
+    assert!(calls.iter().any(|c| c == &format!("GET repos/{repo}/actions/workflows?per_page=100")), "{calls:?}");
     // filters
     let calls = list_calls(&["-R", &repo, "-b", "fix/a b", "-e", "push", "-s", "failure", "-u", "octo", "-c", "abc123", "-L", "150"], &api);
     let paged = calls.iter().find(|c| c.contains("/actions/runs?")).unwrap();
-    assert!(paged.starts_with(&format!("PAGED repos/{repo}/actions/runs?per_page=100&exclude_pull_requests=true")), "{paged}");
+    assert!(paged.starts_with(&format!("GET repos/{repo}/actions/runs?per_page=100&exclude_pull_requests=true")), "{paged}");
     for part in ["&branch=fix%2Fa%20b", "&actor=octo", "&status=failure", "&event=push", "&head_sha=abc123"] {
         assert!(paged.contains(part), "{paged}");
     }
-    assert!(paged.ends_with(" 150"), "{paged}: -L 150 pages until 150 items");
     // a small limit asks for a small page
     let calls = list_calls(&["-R", &repo, "-L", "5"], &api);
-    assert!(calls.iter().any(|c| c.contains("per_page=5&") && c.ends_with(" 5")), "{calls:?}");
+    assert!(calls.iter().any(|c| c.contains("per_page=5&")), "{calls:?}");
 }
 
 #[test]
@@ -956,4 +955,54 @@ fn requests_run_in_parallel_but_never_more_than_eight_at_once() {
     let peak = peak.load(Ordering::SeqCst);
     assert!((2..=MAX_IN_FLIGHT).contains(&peak), "peak {peak}");
     assert!(par(Vec::new()).is_empty());
+}
+
+/// A transport that serves one URL with an ETag, answers 304 to a matching `If-None-Match`, and counts the bytes.
+struct EtagTransport {
+    sent: Mutex<Vec<Option<String>>>,
+    next: bool,
+    paged: Mutex<usize>,
+}
+
+impl Transport for EtagTransport {
+    fn graphql(&self, _: &str, _: &Value) -> Res<Value> { Err(Fallback(Reason::Parse)) }
+
+    fn rest(&self, _path: &str, etag: Option<&str>) -> Res<RestResp> {
+        self.sent.lock().unwrap().push(etag.map(str::to_string));
+        let next = self.next.then(|| "https://api.github.com/x?page=2".to_string());
+        if etag == Some("\"v1\"") {
+            return Ok(RestResp { status: 304, etag: Some("\"v1\"".into()), body: Value::Null, link_next: None, rl_remaining: None, retry_after: None });
+        }
+        let body = json!({ "total_count": 1, "workflow_runs": [{ "id": 1 }] });
+        Ok(RestResp { status: 200, etag: Some("\"v1\"".into()), body, link_next: next, rl_remaining: None, retry_after: None })
+    }
+
+    fn rest_paged(&self, _: &str, _: usize) -> Res<Vec<Value>> {
+        *self.paged.lock().unwrap() += 1;
+        Ok(vec![json!({ "id": 1 }), json!({ "id": 2 })])
+    }
+}
+
+#[test]
+fn polls_send_if_none_match_and_a_304_gives_the_remembered_body() {
+    let t = EtagTransport { sent: Mutex::new(Vec::new()), next: false, paged: Mutex::new(0) };
+    let path = "repos/etag/test/actions/runs?per_page=20";
+    let first = get_all(&t, path.to_string(), 20)().unwrap();
+    let second = get_all(&t, path.to_string(), 20)().unwrap();
+    assert_eq!(first, json!([{ "id": 1 }]));
+    assert_eq!(second, first, "a 304 is the same list");
+    assert_eq!(*t.sent.lock().unwrap(), vec![None, Some("\"v1\"".to_string())]);
+    assert_eq!(*t.paged.lock().unwrap(), 0, "one short page without a next link needs no paging");
+    // the same path on another transport does not borrow this one's ETag
+    let other = EtagTransport { sent: Mutex::new(Vec::new()), next: false, paged: Mutex::new(0) };
+    get_all(&other, path.to_string(), 20)().unwrap();
+    assert_eq!(*other.sent.lock().unwrap(), vec![None]);
+}
+
+#[test]
+fn a_short_first_page_with_a_next_link_is_paged() {
+    let t = EtagTransport { sent: Mutex::new(Vec::new()), next: true, paged: Mutex::new(0) };
+    let got = get_all(&t, "repos/etag/paged/actions/runs?per_page=20".to_string(), 20)().unwrap();
+    assert_eq!(got, json!([{ "id": 1 }, { "id": 2 }]));
+    assert_eq!(*t.paged.lock().unwrap(), 1);
 }

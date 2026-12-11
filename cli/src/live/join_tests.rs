@@ -170,6 +170,21 @@ async fn go<Fut>(world: &Arc<World>, o: &Opts, tweak: impl FnOnce(&mut Config), 
 where
     Fut: Future<Output = ()> + Send + 'static,
 {
+    go_full(world, o, tweak, 0, no_rate, script).await
+}
+
+/// `go`, with every fetch taking `fetch_ms` of (paused) time and a source for the rate-limit headers.
+async fn go_full<Fut>(
+    world: &Arc<World>,
+    o: &Opts,
+    tweak: impl FnOnce(&mut Config),
+    fetch_ms: u64,
+    rate: fn() -> RateInfo,
+    script: impl FnOnce(mpsc::Sender<WakeMsg>, Arc<World>) -> Fut,
+) -> Done
+where
+    Fut: Future<Output = ()> + Send + 'static,
+{
     let (tx, rx) = mpsc::channel(256);
     tokio::spawn(script(tx, world.clone()));
     let (parsed, repo) = (o.parsed(), repo());
@@ -179,14 +194,17 @@ where
     let (p2, r2) = (parsed.clone(), repo.clone());
     let fetch = move || -> FetchFut {
         let r = FakeCmd.fetch(&t, &clock, &p2, &r2);
-        Box::pin(async move { r })
+        Box::pin(async move {
+            if fetch_ms > 0 { ms(fetch_ms).await; }
+            r
+        })
     };
     let interrupt: Pin<Box<dyn Future<Output = ()>>> = match o.interrupt_after {
         Some(s) => Box::pin(sleep(Duration::from_secs(s))),
         None => Box::pin(std::future::pending()),
     };
     let mut buf = Vec::new();
-    let result = drive(fetch, rx, &FixedClock(0), &mut buf, cfg, interrupt).await;
+    let result = drive_with(fetch, rx, &FixedClock(0), &mut buf, cfg, interrupt, rate).await;
     Done { result, out: String::from_utf8(buf).unwrap() }
 }
 
@@ -253,6 +271,25 @@ async fn case3_same_seq_twice_is_one_refetch() {
         w.set(vec![item("1", "a"), item("2", "b")]);
         for _ in 0..3 {
             tx.send(ev(11)).await.unwrap();
+        }
+        ms(60_000).await;
+    })
+    .await;
+    assert_eq!(d.out, "1\ta\n+\t2\tb\n");
+    assert_eq!(d.outcome().fetches, 2);
+}
+
+#[tokio::test(start_paused = true)]
+async fn case3c_a_duplicate_seq_beyond_the_debounce_window_is_not_a_refetch() {
+    // Spaced a second apart, the 150 ms debounce cannot coalesce them: only the seq <= cursor dedupe can.
+    let world = World::new(vec![item("1", "a")]);
+    let d = go(&world, &Opts::follow(600, 20), |_| {}, |tx, w| async move {
+        tx.send(hello(1, 10)).await.unwrap();
+        ms(500).await;
+        w.set(vec![item("1", "a"), item("2", "b")]);
+        for _ in 0..3 {
+            tx.send(ev(11)).await.unwrap();
+            ms(1000).await;
         }
         ms(60_000).await;
     })
@@ -553,6 +590,147 @@ async fn case13_rate_limit_waits_and_warns_then_continues() {
     assert!(d.outcome().rate_limited);
     assert_eq!(d.out, "1\ta\n+\t2\tb\n");
     assert_eq!(d.outcome().fetches, 3); // snapshot, the 429, the retry after the wait
+}
+
+fn rate_wait_7() -> RateInfo { RateInfo { remaining: 0, retry_after: 7 } }
+
+fn rate_quota_left() -> RateInfo { RateInfo { remaining: 100, retry_after: 0 } }
+
+#[tokio::test(start_paused = true)]
+async fn case13d_events_do_not_cut_a_rate_limit_pause_short() {
+    // 429 on every call from t=0.5 s, and an event every second for 28 s: the single pause (60 s) must hold, so
+    // there are two fetches (snapshot, the 429), not one per event.
+    let world = World::new(vec![item("1", "a")]);
+    let d = go(&world, &Opts::follow(600, 40), |_| {}, |tx, w| async move {
+        tx.send(hello(1, 10)).await.unwrap();
+        ms(500).await;
+        w.fail_next(&[429; 200]);
+        for seq in 11..40 {
+            tx.send(ev(seq)).await.unwrap();
+            ms(1000).await;
+        }
+        ms(60_000).await;
+    })
+    .await;
+    assert!(d.outcome().rate_limited);
+    assert_eq!(d.code(), 124);
+    assert_eq!(d.outcome().fetches, 2, "snapshot and one 429; the events must not retry during the pause");
+}
+
+#[tokio::test(start_paused = true)]
+async fn case13e_a_busy_hub_does_not_burn_through_the_failure_budget() {
+    // Four 502s in a row, with an event every 300 ms: the backoff (1, 2, 4, 8 s) holds, so the watch survives
+    // (five failures in a row would end it) and prints the change after the fifth try.
+    let world = World::new(vec![item("1", "a")]);
+    let d = go(&world, &Opts::follow(600, 30), |_| {}, |tx, w| async move {
+        tx.send(hello(1, 10)).await.unwrap();
+        ms(500).await;
+        w.fail_next(&[502; 4]);
+        w.set(vec![item("1", "a"), item("2", "b")]);
+        for seq in 11..20 {
+            tx.send(ev(seq)).await.unwrap();
+            ms(300).await;
+        }
+        ms(60_000).await;
+    })
+    .await;
+    assert_eq!(d.code(), 124);
+    assert_eq!(d.out, "1\ta\n+\t2\tb\n");
+    assert_eq!(d.outcome().fetches, 6, "snapshot, four failures, one success");
+}
+
+#[tokio::test(start_paused = true)]
+async fn case13f_retry_after_sets_the_pause() {
+    let run = |timeout: u64| async move {
+        let world = World::new(vec![item("1", "a")]);
+        go_full(&world, &Opts::follow(600, timeout), |_| {}, 0, rate_wait_7, |tx, w| async move {
+            tx.send(hello(1, 10)).await.unwrap();
+            ms(500).await;
+            w.fail_next(&[429]);
+            w.set(vec![item("1", "a"), item("2", "b")]);
+            tx.send(ev(11)).await.unwrap();
+            ms(60_000).await;
+        })
+        .await
+    };
+    // The 429 comes at about 0.65 s; `retry-after: 7` means the retry at about 7.65 s, not at 60 s.
+    assert_eq!(run(5).await.outcome().fetches, 2);
+    let d = run(10).await;
+    assert_eq!(d.outcome().fetches, 3);
+    assert_eq!(d.out, "1\ta\n+\t2\tb\n");
+}
+
+#[tokio::test(start_paused = true)]
+async fn case13g_a_403_with_quota_left_is_given_up_sooner_than_a_rate_limit() {
+    let forever = |reason: u16, rate: fn() -> RateInfo| async move {
+        let world = World::new(vec![item("1", "a")]);
+        go_full(&world, &Opts::follow(600, 3000), |_| {}, 0, rate, move |tx, w| async move {
+            tx.send(hello(1, 10)).await.unwrap();
+            ms(500).await;
+            w.fail_next(&vec![reason; 200]);
+            tx.send(ev(11)).await.unwrap();
+            ms(3_000_000).await;
+        })
+        .await
+    };
+    // quota left and no retry-after: not likely a rate limit, so ten minutes of waiting and then exit 1
+    let d = forever(403, rate_quota_left).await;
+    assert_eq!(d.code(), 1);
+    assert_eq!(d.outcome().fetches, 1 + 11);
+    // a 429 is always a rate limit
+    let d = forever(429, rate_quota_left).await;
+    assert_eq!(d.code(), 124);
+}
+
+#[tokio::test(start_paused = true)]
+async fn case16_a_hello_that_is_already_queued_is_read_after_a_slow_early_fetch() {
+    // The early (pre-subscribe) fetch of a watch takes 1.8 s, longer than the 1.5 s hello wait. The hello is
+    // waiting in the channel: it must be read, with no "hub unavailable" warning, every time.
+    for _ in 0..20 {
+        let world = World::new(vec![pending("1", "run")]);
+        let mut o = Opts::watch(3);
+        o.interrupt_after = Some(10);
+        let d = go_full(&world, &o, |_| {}, 1800, no_rate, |tx, _| async move {
+            tx.send(hello(1, 10)).await.unwrap();
+            ms(60_000).await; // keep the channel open
+        })
+        .await;
+        assert_eq!(d.code(), 2);
+        assert!(!d.outcome().degraded, "the hello was there: the hub is fine");
+    }
+}
+
+#[tokio::test(start_paused = true)]
+async fn case17_an_epoch_that_first_shows_up_late_is_adopted() {
+    // The hub was not upgraded when we started (no epoch), then it was (epoch A), then its log was reset (epoch B)
+    // and regrown past our cursor: the change of epoch must still be seen.
+    let world = World::new(vec![item("1", "a")]);
+    let d = go(&world, &Opts::follow(600, 20), |_| {}, |tx, w| async move {
+        tx.send(hello(1, 10)).await.unwrap();
+        ms(1000).await;
+        tx.send(WakeMsg::Closed).await.unwrap();
+        tx.send(hello_e(1, 12, false, "A")).await.unwrap();
+        ms(1000).await;
+        tx.send(WakeMsg::Closed).await.unwrap();
+        w.set(vec![item("1", "a"), item("2", "b")]);
+        tx.send(hello_e(5, 100, false, "B")).await.unwrap();
+        ms(60_000).await;
+    })
+    .await;
+    assert_eq!(d.out, "1\ta\n+\t2\tb\n");
+    assert_eq!(d.outcome().fetches, 2);
+}
+
+#[tokio::test(start_paused = true)]
+async fn case18_an_absurd_timeout_is_no_timeout_and_no_panic() {
+    let world = World::new(vec![item("1", "a")]);
+    let mut o = Opts::follow(60, i64::MAX as u64);
+    o.interrupt_after = Some(3);
+    let d = go(&world, &o, |_| {}, |tx, _| async move {
+        tx.send(hello(1, 10)).await.unwrap();
+    })
+    .await;
+    assert_eq!(d.code(), 2);
 }
 
 #[tokio::test(start_paused = true)]

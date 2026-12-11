@@ -298,7 +298,7 @@ fn parse_json(body: &str) -> Res<Value> {
 
 impl Transport for UreqTransport {
     /// POST `/graphql`. Returns the `data` object. A response with `errors` (even with partial data), or without
-    /// `data`, is `Parse`, so gh prints its own message.
+    /// `data`, is `Parse`, so gh prints its own message; a `RATE_LIMITED` error is `Http(429)`.
     fn graphql(&self, query: &str, vars: &Value) -> Res<Value> {
         let payload = serde_json::json!({ "query": query, "variables": vars }).to_string();
         let raw = self.exec(&self.url("/graphql"), None, Some(&payload), true)?;
@@ -306,8 +306,11 @@ impl Transport for UreqTransport {
             return Err(Fallback(Reason::Http(raw.status)));
         }
         let mut v = parse_json(&raw.body)?;
-        if v.get("errors").is_some() {
-            return Err(Fallback(Reason::Parse));
+        if let Some(errors) = v.get("errors") {
+            // A primary rate limit is HTTP 200 with `errors[].type == "RATE_LIMITED"`: say so (429), so a watch
+            // waits instead of counting a parse failure.
+            let limited = errors.as_array().is_some_and(|a| a.iter().any(|e| e.get("type").and_then(Value::as_str) == Some("RATE_LIMITED")));
+            return Err(Fallback(if limited { Reason::Http(429) } else { Reason::Parse }));
         }
         match v.get_mut("data").map(Value::take) {
             Some(d) if !d.is_null() => Ok(d),
@@ -581,6 +584,14 @@ mod tests {
         let t = transport(&base);
         t.rest("/x", None).unwrap();
         assert_eq!(t.rate(), RateInfo { remaining: 10, retry_after: 0 });
+    }
+
+    #[test]
+    fn a_graphql_rate_limit_is_429_and_other_errors_are_parse() {
+        let (base, _) = serve(|_, _| resp(200, r#"{"data":null,"errors":[{"type":"RATE_LIMITED","message":"API rate limit exceeded"}]}"#));
+        assert_eq!(transport(&base).graphql("q", &Value::Null).unwrap_err().0, Reason::Http(429));
+        let (base, _) = serve(|_, _| resp(200, r#"{"data":{"x":1},"errors":[{"type":"NOT_FOUND","message":"nope"}]}"#));
+        assert_eq!(transport(&base).graphql("q", &Value::Null).unwrap_err().0, Reason::Parse);
     }
 
     #[test]

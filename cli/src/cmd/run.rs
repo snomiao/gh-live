@@ -111,15 +111,64 @@ fn par<'a>(tasks: Vec<Task<'a>>) -> Vec<Res<Value>> {
     results.into_inner().unwrap_or_else(|e| e.into_inner()).into_iter().map(|r| r.unwrap_or_else(|| Err(parse_err()))).collect()
 }
 
-fn get<'a>(t: &'a dyn Transport, path: String) -> Task<'a> {
-    Box::new(move || {
-        let r = t.rest(&path, None)?;
-        if r.status == 304 { Err(parse_err()) } else { Ok(r.body) }
-    })
+/// What a poll remembers per URL: the ETag, the body it came with and whether a `Link: rel=next` followed it.
+type Cached = (String, Value, bool);
+
+/// ETags of the REST reads of this process, keyed by transport and path. A watch polls the same URLs for as long
+/// as it lives; a 304 costs no rate-limit quota (spec 2.3 step 7), so each poll sends `If-None-Match`. A one-shot
+/// command reads every URL once and never hits it. Bounded: a long watch has a handful of URLs.
+static ETAGS: Mutex<BTreeMap<(usize, String), Cached>> = Mutex::new(BTreeMap::new());
+const ETAG_ENTRIES: usize = 256;
+
+/// `GET path`, with `If-None-Match` when this process has read the URL before. A 304 gives the remembered body.
+/// The bool says whether the response had a next page.
+fn get_cached(t: &dyn Transport, path: &str) -> Res<(Value, bool)> {
+    let key = (t as *const dyn Transport as *const () as usize, path.to_string());
+    let known = ETAGS.lock().unwrap_or_else(|e| e.into_inner()).get(&key).cloned();
+    let r = t.rest(path, known.as_ref().map(|(etag, _, _)| etag.as_str()))?;
+    if r.status == 304 {
+        return known.map(|(_, body, next)| (body, next)).ok_or_else(parse_err);
+    }
+    let next = r.link_next.is_some();
+    if let Some(etag) = r.etag.clone() {
+        let mut cache = ETAGS.lock().unwrap_or_else(|e| e.into_inner());
+        if cache.len() >= ETAG_ENTRIES { cache.clear(); }
+        cache.insert(key, (etag, r.body.clone(), next));
+    }
+    Ok((r.body, next))
 }
 
+fn get<'a>(t: &'a dyn Transport, path: String) -> Task<'a> {
+    Box::new(move || Ok(get_cached(t, &path)?.0))
+}
+
+/// The items of a REST list page: an array, or an object with one array field (`workflow_runs`, `workflows`).
+fn page_items(body: Value) -> Res<Vec<Value>> {
+    match body {
+        Value::Array(a) => Ok(a),
+        Value::Object(o) => {
+            let mut arrays = o.into_iter().filter_map(|(_, v)| if let Value::Array(a) = v { Some(a) } else { None });
+            match (arrays.next(), arrays.next()) {
+                (Some(a), None) => Ok(a),
+                _ => Err(parse_err()),
+            }
+        }
+        _ => Err(parse_err()),
+    }
+}
+
+/// A list of up to `max` items. The first page is read with an ETag; only when it is short and has a next page
+/// does the transport walk the pages (uncached).
 fn get_all<'a>(t: &'a dyn Transport, path: String, max: usize) -> Task<'a> {
-    Box::new(move || Ok(Value::Array(t.rest_paged(&path, max)?)))
+    Box::new(move || {
+        let (body, next) = get_cached(t, &path)?;
+        let mut items = page_items(body)?;
+        if items.len() >= max || !next {
+            items.truncate(max);
+            return Ok(Value::Array(items));
+        }
+        Ok(Value::Array(t.rest_paged(&path, max)?))
+    })
 }
 
 /// Percent-encode a query value (everything but the unreserved characters).
@@ -280,9 +329,8 @@ fn workflow_name_of(body: &Value) -> Res<String> { text_of(body, "name") }
 /// Fetch one annotations list. A 404 is "none"; a 403 stays an error for the caller to turn into the notice.
 fn annotations_task<'a>(t: &'a dyn Transport, repo: &Repo, job: u64) -> Task<'a> {
     let path = annotations_path(repo, job);
-    Box::new(move || match t.rest(&path, None) {
-        Ok(r) if r.status != 304 => Ok(r.body),
-        Ok(_) => Err(parse_err()),
+    Box::new(move || match get_cached(t, &path).map(|(body, _)| body) {
+        Ok(body) => Ok(body),
         Err(Fallback(Reason::Http(404))) => Ok(Value::Array(Vec::new())),
         Err(e) => Err(e),
     })

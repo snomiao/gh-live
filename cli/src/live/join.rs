@@ -6,8 +6,10 @@
 //! (its own current-thread runtime), reconnects with backoff, and feeds the channel.
 //!
 //! How the pieces divide the work:
-//! - The stream task (`spawn_stream`) reconnects (backoff 1, 2, 4 .. 60 s, reset on hello) with `since` set to the
+//! - The stream task (`spawn_stream`) reconnects (backoff 1, 2, 4 .. 60 s, reset after a stable connection) with `since` set to the
 //!   last seq it forwarded, and re-requests the rest after a `more` hello. It sends `Closed` when a connection ends.
+//!   The backoff resets only after a connection stayed up for `STABLE_CONNECTION`, so a hub that says hello and
+//!   hangs up is not reconnected every second.
 //! - `drive` (this file) keeps the cursor, detects gaps, resets and epoch changes from the `Hello`s it is given,
 //!   and decides when to refetch. Events never patch state; they only wake a refetch, and the printed output
 //!   always comes from snapshot-vs-snapshot comparison, so duplicates, gaps and reordering cannot print a wrong line.
@@ -24,11 +26,13 @@
 //!   `!is_pending(snapshot)` (or, with `--fail-fast`, when `Out.code == 1`) with that render's `Out.code`.
 //!   A run that is already complete at start is just the first block followed by the end; the command prints gh's
 //!   "has already completed" line in its own `render` if it wants it.
-//! - GitHub's `retry-after` is not visible through `Fallback`, so a 403/429 waits a fixed 60 s.
+//! - A 403/429 waits the `retry-after` of the latest response (`gh::http::last_rate`), else 60 s. Events and
+//!   ticks never shorten a wait: a failure sets a floor (`not_before`) that only a success clears.
 
 use crate::compat::types::{
     Change, Clock, Config, Fallback, Hello, Key, Kind, Mode, Out, Reason, Res, Snapshot, Transport, WakeMsg, WakeSpec,
 };
+use crate::gh::http::RateInfo;
 use crate::hubstream::{self, Fail, Frame, Hub};
 use serde_json::{json, Value};
 use std::collections::HashSet;
@@ -39,10 +43,16 @@ use std::time::Duration;
 use tokio::sync::mpsc;
 use tokio::time::{sleep_until, Instant};
 
-/// How long a 403/429 pauses the refetches (the `retry-after` header does not reach us).
+/// How long a 403/429 pauses the refetches when GitHub names no `retry-after`.
 const RATE_LIMIT_WAIT: Duration = Duration::from_secs(60);
 /// Give up after this many rate-limit pauses in a row (an hour), so a revoked token cannot loop forever.
 const RATE_LIMIT_MAX_STREAK: u32 = 60;
+/// The same for a 403 that shows quota left and no `retry-after` (ten minutes): likely not a rate limit.
+const RATE_LIMIT_AMBIGUOUS_STREAK: u32 = 10;
+/// The longest single wait we take from a `retry-after` header.
+const RATE_LIMIT_MAX_WAIT: Duration = Duration::from_secs(3600);
+/// A hub connection that stayed up this long resets the reconnect backoff.
+const STABLE_CONNECTION: Duration = Duration::from_secs(10);
 /// Capacity of the wake channel fed by the stream thread.
 const WAKE_CAP: usize = 4096;
 /// Exit code when stdout is closed under us (a reader that went away), as `watch` and `tail` do.
@@ -77,7 +87,7 @@ pub fn run(transport: &dyn Transport, wake: mpsc::Receiver<WakeMsg>, clock: &dyn
             let interrupt: Pin<Box<dyn Future<Output = ()> + '_>> = Box::pin(async move {
                 let _ = ctrl_c.await;
             });
-            drive(fetch, wake, clock, out, cfg, interrupt).await.map(|o| o.code)
+            drive_with(fetch, wake, clock, out, cfg, interrupt, crate::gh::http::last_rate).await.map(|o| o.code)
         })
     })
 }
@@ -136,6 +146,11 @@ struct J<'a, F> {
     warned_rate: bool,
     fails: u32,
     rl_streak: u32,
+    /// No refetch before this instant: set by a failure (backoff or rate-limit pause), never lowered by a wake, and
+    /// cleared by the next success. Events and ticks still mark the item dirty, but must not shorten the wait.
+    not_before: Option<Instant>,
+    /// Where the rate-limit headers of the latest response come from (`gh::http::last_rate` in production).
+    rate: fn() -> RateInfo,
     want: Option<Want>,
     next_poll: Option<Instant>,
     rows: usize,
@@ -143,14 +158,33 @@ struct J<'a, F> {
     cursor_log: Vec<u64>,
 }
 
+/// The rate-limit headers when nobody tells us (tests): nothing known.
+fn no_rate() -> RateInfo { RateInfo { remaining: -1, retry_after: 0 } }
+
 /// The whole algorithm. `fetch` produces one snapshot per call; `interrupt` completes on Ctrl-C.
 pub(crate) async fn drive<F>(
+    fetch: F,
+    wake: mpsc::Receiver<WakeMsg>,
+    clock: &dyn Clock,
+    out: &mut dyn Write,
+    cfg: Config<'_>,
+    interrupt: Pin<Box<dyn Future<Output = ()> + '_>>,
+) -> Res<Outcome>
+where
+    F: FnMut() -> FetchFut,
+{
+    drive_with(fetch, wake, clock, out, cfg, interrupt, no_rate).await
+}
+
+/// `drive` with a source for the rate-limit headers of the latest response.
+pub(crate) async fn drive_with<F>(
     fetch: F,
     mut wake: mpsc::Receiver<WakeMsg>,
     clock: &dyn Clock,
     out: &mut dyn Write,
     cfg: Config<'_>,
     mut interrupt: Pin<Box<dyn Future<Output = ()> + '_>>,
+    rate: fn() -> RateInfo,
 ) -> Res<Outcome>
 where
     F: FnMut() -> FetchFut,
@@ -161,12 +195,13 @@ where
         cfg, clock, out, fetch, spec,
         prev: Snapshot::default(), emitted: HashSet::new(), last_block: None,
         cursor: 0, conn_base: 0, epoch: None, have_hello: false,
-        warned_hub: false, warned_rate: false, fails: 0, rl_streak: 0,
+        warned_hub: false, warned_rate: false, fails: 0, rl_streak: 0, not_before: None, rate,
         want: None, next_poll: None, rows: 0, fetches: 0, cursor_log: Vec::new(),
     };
     let mut wake_open = cfg.mode == Mode::Stream && j.spec.is_some();
     let deadline = match (cfg.kind, cfg.parsed.follow.as_ref().and_then(|f| f.timeout_secs)) {
-        (Kind::Follow, Some(s)) => Some(start + Duration::from_secs(s)),
+        // An absurd --timeout (Instant overflow) is no timeout at all.
+        (Kind::Follow, Some(s)) => start.checked_add(Duration::from_secs(s)),
         _ => None,
     };
 
@@ -191,11 +226,13 @@ where
 
     // Step 2: subscribe first. Wait for the hello (the stream task is already connecting) for at most 1.5 s.
     if wake_open {
-        let hello_by = start + Duration::from_millis(cfg.hello_timeout_ms);
+        // Counted from now, not from the start: the early fetch above may have used up the whole wait. And a
+        // message that is already queued wins over the timer (`biased`), so a hello that arrived in time is read.
+        let hello_by = Instant::now() + Duration::from_millis(cfg.hello_timeout_ms);
         loop {
             tokio::select! {
+                biased;
                 _ = interrupt.as_mut() => return Ok(j.outcome(2)),
-                _ = sleep_until(hello_by) => { j.warn_hub(); break; }
                 m = wake.recv() => match m {
                     Some(WakeMsg::Hello(h)) => { j.first_hello(&h); break; }
                     Some(WakeMsg::Closed) => { j.warn_hub(); break; }
@@ -203,6 +240,7 @@ where
                     // Anything before the hello predates the snapshot we are about to take.
                     Some(_) => {}
                 },
+                _ = sleep_until(hello_by) => { j.warn_hub(); break; }
             }
         }
     }
@@ -289,16 +327,17 @@ where
 
     /// A refetch with no event behind it (poll, gap, reset): as soon as possible, no settling.
     fn wake_plain(&mut self, now: Instant) {
+        let floor = self.not_before;
         match &mut self.want {
-            Some(w) => w.due = w.due.min(now),
-            None => self.want = Some(Want { due: now, evented: false, hint: None, settle: None }),
+            Some(w) => w.due = clamp(w.due.min(now), floor),
+            None => self.want = Some(Want { due: clamp(now, floor), evented: false, hint: None, settle: None }),
         }
     }
 
     /// An event for us: debounce, and cancel any running settle sequence.
     fn wake_event(&mut self, hint: Option<Hint>) {
         let due = Instant::now() + Duration::from_millis(self.cfg.debounce_ms);
-        let due = self.want.as_ref().map_or(due, |w| w.due.min(due));
+        let due = clamp(self.want.as_ref().map_or(due, |w| w.due.min(due)), self.not_before);
         self.want = Some(Want { due, evented: true, hint, settle: None });
     }
 
@@ -348,6 +387,11 @@ where
             }
             if !h.more {
                 self.set_cursor(self.cursor.max(h.last));
+            }
+            // A hub that did not send an epoch before (not upgraded yet) and now does: adopt it, so the next
+            // change of it is seen.
+            if self.epoch.is_none() && h.epoch.is_some() {
+                self.epoch = h.epoch.clone();
             }
         }
         self.conn_base = self.cursor;
@@ -430,6 +474,7 @@ where
             Ok(()) => {
                 self.fails = 0;
                 self.rl_streak = 0;
+                self.not_before = None;
                 Ok(())
             }
             Err(Stop::Exit(code)) => Err(code),
@@ -437,19 +482,28 @@ where
         }
     }
 
-    /// Step 8: a failure after the first output. Rate limits wait, other errors back off, five in a row end it.
+    /// Step 8: a failure after the first output. Rate limits wait (as long as GitHub's `retry-after` says, else a
+    /// minute), other errors back off, five in a row end it. The wait is a floor (`not_before`) that events and
+    /// ticks cannot lower, so neither the pause nor the backoff is cut short while the hub is busy.
     fn on_fail(&mut self, reason: Reason, mut w: Want) -> Result<(), i32> {
         let delay = if matches!(reason, Reason::Http(403) | Reason::Http(429)) {
+            let rate = (self.rate)();
+            // A 403 with quota left and no `retry-after` may be a permission error rather than a limit: wait for it
+            // too (a secondary limit looks the same), but give up much sooner.
+            let ambiguous = reason == Reason::Http(403) && rate.remaining > 0 && rate.retry_after == 0;
             self.rl_streak += 1;
             if !self.warned_rate {
                 self.warned_rate = true;
                 eprintln!("gh-live: GitHub is rate limiting us, waiting");
             }
-            if self.rl_streak > RATE_LIMIT_MAX_STREAK {
+            if self.rl_streak > if ambiguous { RATE_LIMIT_AMBIGUOUS_STREAK } else { RATE_LIMIT_MAX_STREAK } {
                 eprintln!("gh-live: still rate limited, giving up");
                 return Err(1);
             }
-            RATE_LIMIT_WAIT
+            match rate.retry_after {
+                0 => RATE_LIMIT_WAIT,
+                secs => Duration::from_secs(secs.clamp(1, RATE_LIMIT_MAX_WAIT.as_secs())),
+            }
         } else {
             self.fails += 1;
             if self.fails >= self.cfg.max_failures {
@@ -458,7 +512,9 @@ where
             }
             Duration::from_secs((1u64 << (self.fails - 1).min(5)).min(30))
         };
-        w.due = Instant::now() + delay;
+        let until = Instant::now() + delay;
+        self.not_before = Some(until);
+        w.due = until;
         self.want = Some(w);
         Ok(())
     }
@@ -530,6 +586,11 @@ where
     }
 }
 
+/// `due`, but not before the floor a failure set.
+fn clamp(due: Instant, floor: Option<Instant>) -> Instant {
+    floor.map_or(due, |f| due.max(f))
+}
+
 // ----- event hints -----
 
 /// The time and item an event names, if it carries any: `updated_at` (a touch event) or `at`, and `number` or `id`.
@@ -585,7 +646,7 @@ fn parse_ts(s: &str) -> Option<i64> {
 
 /// Connect to the hub (`hubstream::session_with`, `touch = true`) on a thread of its own and forward its frames as
 /// `WakeMsg`s: `Hello`, `Event`, and `Closed` whenever a connection ends. It reconnects with backoff (1, 2, 4 .. 60 s,
-/// reset on hello) from the last seq it forwarded, fetches the rest after a `more` hello, and stops when the
+/// reset after a connection that stayed up 10 s) from the last seq it forwarded, fetches the rest after a `more` hello, and stops when the
 /// receiver is dropped or the hub rejects the key (`Closed`, then the channel closes). It needs no tokio runtime
 /// from the caller. If the thread cannot start the channel is already closed, which `run` treats as "hub unavailable".
 pub fn spawn_stream(hub: Hub, since: u64) -> mpsc::Receiver<WakeMsg> {
@@ -613,6 +674,7 @@ async fn stream_loop(hub: &Hub, since0: u64, tx: mpsc::Sender<WakeMsg>) {
     let (mut since, mut backoff, mut lost) = (since0, 1u64, false);
     loop {
         let (mut again, start) = (false, since);
+        let connected = std::time::Instant::now();
         let mut on_frame = |f: Frame| {
             match f {
                 Frame::Event(seq, ev) => {
@@ -621,7 +683,6 @@ async fn stream_loop(hub: &Hub, since0: u64, tx: mpsc::Sender<WakeMsg>) {
                     push(&tx, &mut lost, WakeMsg::Event { seq, ev });
                 }
                 Frame::Hello { last, first, more, epoch } => {
-                    backoff = 1;
                     if since == hubstream::NOW || since > last { since = last; }
                     else if !more { since = since.max(last); }
                     push(&tx, &mut lost, WakeMsg::Hello(Hello { first, last, more, epoch }));
@@ -634,6 +695,8 @@ async fn stream_loop(hub: &Hub, since0: u64, tx: mpsc::Sender<WakeMsg>) {
             _ = tx.closed() => return,
             r = hubstream::session_with(hub, start, true, None, &mut on_frame) => r,
         };
+        // `on_frame` borrows the cursor and the flags until here; a connection that held is a healthy one.
+        if connected.elapsed() >= STABLE_CONNECTION { backoff = 1; }
         match res {
             Ok(_) if again => continue,
             Ok(_) => return,

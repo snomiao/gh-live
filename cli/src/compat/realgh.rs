@@ -36,15 +36,17 @@ pub fn find_in(env: &dyn Fn(&str) -> Option<OsString>, me: Option<&Path>) -> Opt
 /// A regular file the shell could run: on unix at least one execute bit, because a non-executable `gh` earlier on
 /// PATH is skipped by the shell, which then runs the next one.
 fn usable(p: &Path) -> bool {
-    if !p.is_file() { return false; }
-    #[cfg(unix)]
-    {
-        use std::os::unix::fs::PermissionsExt;
-        return std::fs::metadata(p).is_ok_and(|m| m.permissions().mode() & 0o111 != 0);
-    }
-    #[cfg(not(unix))]
-    true
+    p.is_file() && has_exec_bit(p)
 }
+
+#[cfg(unix)]
+fn has_exec_bit(p: &Path) -> bool {
+    use std::os::unix::fs::PermissionsExt;
+    std::fs::metadata(p).is_ok_and(|m| m.permissions().mode() & 0o111 != 0)
+}
+
+#[cfg(not(unix))]
+fn has_exec_bit(_: &Path) -> bool { true }
 
 /// `gh` (and `gh.exe` on Windows) inside a directory.
 fn candidates(dir: &Path) -> Vec<PathBuf> {
