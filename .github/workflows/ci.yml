@@ -17,3 +17,15 @@ jobs:
       - run: cargo clippy --manifest-path cli/Cargo.toml --locked --all-targets -- -D warnings
       - run: bun scripts/build-npm.ts
       - run: node npm/dist/gh-live/bin/gh-live.mjs setup --help
+      - name: No aws-lc in the dependency tree
+        run: |
+          for crate in aws-lc-rs aws-lc-sys; do
+            out=$(cargo tree --manifest-path cli/Cargo.toml --locked -i "$crate" 2>/dev/null || true)
+            if [ -n "$out" ]; then echo "$crate is in the dependency tree:"; echo "$out"; exit 1; fi
+          done
+      - name: Release binary size gate (2.2 MB)
+        run: |
+          cargo build --manifest-path cli/Cargo.toml --locked --release
+          size=$(stat -c%s cli/target/release/gh-live)
+          echo "gh-live release binary: $size bytes (gate 2200000)"
+          test "$size" -le 2200000
