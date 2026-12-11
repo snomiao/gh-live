@@ -484,8 +484,10 @@ fn urls_name_their_own_repo_and_hand_the_command_the_number() {
     assert_eq!(run.calls[0]["id"], json!("7"));
     let run = Case::new(&["gh-live", "issue", "view", "https://github.com/o/r/issues/8?x=1#c"]).exp().no_repo_dir().run();
     assert_eq!((run.calls[0]["repo"].clone(), run.calls[0]["id"].clone()), (json!("o/r"), json!("8")));
-    let run = Case::new(&["gh-live", "run", "view", "https://github.com/o/r/actions/runs/99/"]).exp().no_repo_dir().run();
-    assert_eq!((run.calls[0]["repo"].clone(), run.calls[0]["id"].clone()), (json!("o/r"), json!("99")));
+    // gh run view/watch take a run id only (a URL becomes part of the API path and 404s): not ours.
+    for sub in ["view", "watch"] {
+        Case::new(&["gh-live", "run", sub, "https://github.com/o/r/actions/runs/99/"]).exp().no_repo_dir().run().assert_clean_exec(flag_why("<id>"));
+    }
     // -R that agrees is fine; one that disagrees is gh's.
     Case::new(&["gh-live", "pr", "view", "https://github.com/o/r/pull/7", "-R", "O/R"]).exp().run().assert_served(ROWS);
     Case::new(&["gh-live", "pr", "view", "https://github.com/o/r/pull/7", "-R", "x/y"]).exp().run().assert_clean_exec(reason(Reason::Repo));

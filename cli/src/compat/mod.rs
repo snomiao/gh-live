@@ -286,6 +286,8 @@ fn check_id(group: &str, sub: &str, parsed: &mut Parsed, allowed: &dyn Fn(Featur
     };
     if plain_number(&id) { return Ok(None); }
     if id.contains("://") {
+        // gh 2.102 takes only a run id: a run URL is appended to the API path (parity run: HTTP 404, exit 1).
+        if group == "run" { return Err(flag("<id>").0.into_fell()); }
         let (repo, number) = from_url(group, &id)?;
         if let Some(explicit) = parsed.repo.as_deref() {
             // -R next to a URL: only when they agree.
@@ -301,7 +303,7 @@ fn check_id(group: &str, sub: &str, parsed: &mut Parsed, allowed: &dyn Fn(Featur
     Err(flag("<id>").0.into_fell())
 }
 
-/// `https://github.com/o/r/pull/N`, `/issues/N`, `/actions/runs/N` (a trailing slash, query and fragment are fine).
+/// `https://github.com/o/r/pull/N`, `/issues/N` (a trailing slash, query and fragment are fine).
 fn from_url(group: &str, url: &str) -> Result<(Repo, String), Served> {
     let bad = || Served::Fell(flag("<id>"));
     let (scheme, rest) = url.split_once("://").ok_or_else(bad)?;
@@ -311,7 +313,7 @@ fn from_url(group: &str, url: &str) -> Result<(Repo, String), Served> {
     let path = path.split(['?', '#']).next().unwrap_or("").trim_end_matches('/');
     let seg: Vec<&str> = path.split('/').collect();
     let (owner, name, number) = match (group, seg.as_slice()) {
-        ("pr", [o, n, "pull", id]) | ("issue", [o, n, "issues", id]) | ("run", [o, n, "actions", "runs", id]) => (*o, *n, *id),
+        ("pr", [o, n, "pull", id]) | ("issue", [o, n, "issues", id]) => (*o, *n, *id),
         _ => return Err(bad()),
     };
     if !plain_number(number) { return Err(bad()); }

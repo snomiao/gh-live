@@ -252,7 +252,10 @@ impl UreqTransport {
         let rl_remaining = header("x-ratelimit-remaining").and_then(|v| v.trim().parse().ok());
         let retry_after = header("retry-after").and_then(|v| v.trim().parse().ok());
         let status = resp.status().as_u16();
+        let json = header("content-type").is_some_and(|ct| super::sanitize::is_json_content_type(&ct));
         let body = resp.body_mut().read_to_string().map_err(|_| Fallback(Reason::Http(0)))?;
+        // gh reads every JSON body through go-gh's control-character sanitizer; so do we (parity).
+        let body = if json { super::sanitize::sanitize_json(&body) } else { body };
         self.rate.record(rl_remaining, retry_after);
         LAST.record(rl_remaining, retry_after);
         Ok(Raw { status, etag, link_next, rl_remaining, retry_after, body })
@@ -522,6 +525,17 @@ mod tests {
         assert_eq!(reqs[0].header("accept"), Some("application/vnd.github+json"));
         assert_eq!(reqs[0].header("if-none-match"), Some("W/\"old\""));
         assert_eq!(t.rate(), RateInfo { remaining: 4321, retry_after: 0 });
+    }
+
+    #[test]
+    fn json_bodies_are_read_through_gh_s_control_character_sanitizer() {
+        // regression: parity run, `gh issue list -R jqlang/jq --json body` prints `^@` for the API's `\\u0000` text
+        let (base, _) = serve(|_, _| resp(200, r#"{"a":"x\u001by","b":"\\u0000"}"#));
+        let t = transport(&base);
+        let r = t.rest("/x", None).unwrap();
+        assert_eq!((r.body["a"].as_str(), r.body["b"].as_str()), (Some("x^[y"), Some("\\^@")));
+        let (base, _) = serve(|_, _| Resp { status: 200, headers: vec![("Content-Type".into(), "text/plain".into())], body: br#""\u001b""#.to_vec() });
+        assert_eq!(transport(&base).rest("/x", None).unwrap().body.as_str(), Some("\u{1b}"));
     }
 
     #[test]
