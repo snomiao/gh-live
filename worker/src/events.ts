@@ -49,13 +49,24 @@ export type PushEvent = Common & {
   forced: boolean; url: string; author: string;
 };
 export type PingEvent = Common & { kind: "ping"; action: "ping"; hookId: number };
-export type HookEvent = PrEvent | IssueEvent | CommentEvent | ReviewEvent | CheckEvent | PushEvent | PingEvent;
+/**
+ * A GitHub App installation changed. `repo` is owner/* (the account it's installed on). Actions: created, deleted,
+ * suspend, unsuspend, new_permissions_accepted (GitHub's `installation`), added, removed (`installation_repositories`).
+ * `repos` are the repos the action is about, cut at 100; `count` is how many there were.
+ * `selection`: "all" (every repo, including future ones) or "selected".
+ */
+export type InstallEvent = Common & {
+  kind: "install"; action: "created" | "deleted" | "suspend" | "unsuspend" | "new_permissions_accepted" | "added" | "removed";
+  app: string; installation: number; selection: string; repos: string[]; count: number;
+};
+export type HookEvent = PrEvent | IssueEvent | CommentEvent | ReviewEvent | CheckEvent | PushEvent | PingEvent | InstallEvent;
 export type Kind = HookEvent["kind"];
-export const KINDS: Kind[] = ["pr", "issue", "comment", "review", "check", "push", "ping"];
+export const KINDS: Kind[] = ["pr", "issue", "comment", "review", "check", "push", "ping", "install"];
 
 /** The GitHub events a webhook should send for every kind above. */
 export const GITHUB_EVENTS = ["pull_request", "issues", "issue_comment", "pull_request_review", "pull_request_review_comment", "check_suite", "workflow_run", "push"];
 
+const INSTALL_ACTIONS = new Set(["created", "deleted", "suspend", "unsuspend", "new_permissions_accepted", "added", "removed"]);
 const PR_ACTIONS = new Set(["opened", "reopened", "ready_for_review", "converted_to_draft", "closed", "synchronize", "labeled", "unlabeled"]);
 const ISSUE_ACTIONS = new Set(["opened", "reopened", "closed", "labeled", "unlabeled"]);
 const TITLE = 300, BODY = 1000;
@@ -64,6 +75,7 @@ const firstLine = (v: unknown) => str(String(v ?? "").split("\n")[0]);
 
 /** The fields consumers need, or null for events nobody watches. */
 export function summarize(event: string | null, payload: any): HookEvent | null {
+  if (event === "installation" || event === "installation_repositories") return installation(event, payload);
   const r = payload?.repository;
   const repo = r?.full_name ?? (payload?.organization?.login ? `${payload.organization.login}/*` : undefined);
   if (typeof repo !== "string") return null;
@@ -143,6 +155,20 @@ export function summarize(event: string | null, payload: any): HookEvent | null 
     }
   }
   return null;
+}
+
+/** GitHub Apps get these for their own installations; they carry an account, not a repository. */
+function installation(event: string, payload: any): InstallEvent | null {
+  const inst = payload?.installation, owner = inst?.account?.login;
+  if (typeof owner !== "string" || !INSTALL_ACTIONS.has(payload.action)) return null;
+  const list = event === "installation" ? payload.repositories
+    : payload.action === "removed" ? payload.repositories_removed : payload.repositories_added;
+  const repos = Array.isArray(list) ? list.map((r: any) => str(r?.full_name)).filter(Boolean) : [];
+  return {
+    kind: "install", action: payload.action, repo: `${owner}/*`, private: true, sender: str(payload.sender?.login),
+    app: str(inst.app_slug), installation: Number(inst.id) || 0, selection: str(inst.repository_selection ?? payload.repository_selection),
+    repos: repos.slice(0, 100), count: repos.length,
+  };
 }
 
 const prNumbers = (list: unknown): number[] =>

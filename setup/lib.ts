@@ -10,12 +10,15 @@ import { dirname, join } from "node:path";
 export const GITHUB_EVENTS = ["pull_request", "issues", "issue_comment", "pull_request_review", "pull_request_review_comment", "check_suite", "workflow_run", "push"];
 
 export type Hook = { target: string; type: "repo" | "org"; id: number };
+/** A GitHub App the hub created and holds the key of (the key never leaves the hub). */
+export type App = { owner: string; id: number; slug: string };
 export type Config = {
   url: string;                 // https://hooks.example.com (no trailing slash)
   key?: string;                // STREAM_KEY; absent = public events only
   webhookSecret?: string;      // GITHUB_WEBHOOK_SECRET; needed to hook repos
   worker?: { name: string; domain?: string; accountId?: string; publicEvents: boolean };
   hooks?: Hook[];
+  apps?: App[];
 };
 
 // ---- config ---------------------------------------------------------------------------------
@@ -87,6 +90,46 @@ export function parseTarget(t: string): { target: string; type: "repo" | "org" }
   return null;
 }
 
+/** What a URL pasted into `gh-live setup <url>…` stands for. */
+export type Resource =
+  | { type: "owner"; owner: string }                      // github.com/<user|org>, github.com/orgs/<org>: a GitHub App for all of it
+  | { type: "repo"; target: string }                      // github.com/<owner>/<name>[/…], or owner/name: a repo hook
+  | { type: "app"; slug: string }                         // github.com/apps/<slug>, …/settings/apps/<slug>: an app the hub has
+  | { type: "cloudflare"; accountId: string; worker?: string } // dash.cloudflare.com/<account>[/workers/services/view/<name>]
+  | { type: "host"; url: string };                        // anything else: a hub to connect to, or a hostname to deploy on
+
+const LOGIN = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$/;
+const RESERVED = new Set(["settings", "organizations", "apps", "marketplace", "explore", "topics", "notifications", "sponsors", "login", "new", "features", "pulls", "issues", "search", "codespaces", "enterprise", "about", "pricing"]);
+
+export function parseResource(input: string): Resource | null {
+  const s = input.trim();
+  if (!/^[a-z]+:\/\//i.test(s)) {
+    if (LOGIN.test(s)) return { type: "owner", owner: s };
+    const m = /^([A-Za-z0-9-]+)\/([\w.-]+)$/.exec(s); // owner/name; a hostname's first part has a dot
+    if (m && LOGIN.test(m[1])) return { type: "repo", target: `${m[1]}/${m[2].replace(/\.git$/, "")}` };
+  }
+  let u: URL;
+  try { u = new URL(/^[a-z]+:\/\//i.test(s) ? s : `https://${s}`); } catch { return null; }
+  const host = u.hostname.toLowerCase(), parts = u.pathname.split("/").filter(Boolean).map(decodeURIComponent);
+  if (host === "github.com" || host === "www.github.com") {
+    const [a, b, c, d, e] = parts;
+    if (a === "apps" && b) return { type: "app", slug: b };
+    if (a === "settings" && b === "apps" && c) return { type: "app", slug: c };
+    if (a === "organizations" && c === "settings" && d === "apps" && e) return { type: "app", slug: e };
+    if ((a === "orgs" || a === "organizations") && b && LOGIN.test(b)) return { type: "owner", owner: b };
+    if (!a || RESERVED.has(a) || !LOGIN.test(a)) return null;
+    return b ? { type: "repo", target: `${a}/${b.replace(/\.git$/, "")}` } : { type: "owner", owner: a };
+  }
+  if (host === "dash.cloudflare.com") {
+    if (!/^[0-9a-f]{32}$/.test(parts[0] ?? "")) return null;
+    const view = parts.indexOf("view");
+    const worker = parts[1] === "workers" && view > 0 && parts[view + 1] ? parts[view + 1] : undefined;
+    return { type: "cloudflare", accountId: parts[0], ...(worker ? { worker } : {}) };
+  }
+  if (isHostname(host) || /^(localhost|127\.0\.0\.1)$/.test(host)) return { type: "host", url: baseUrl(s) };
+  return null;
+}
+
 // ---- commands -------------------------------------------------------------------------------
 
 export type RunResult = { code: number; out: string };
@@ -144,6 +187,9 @@ export function wranglerToml(w: NonNullable<Config["worker"]>): string {
     `workers_dev = true`,
     `preview_urls = false`,
     ...(w.domain ? [`routes = [{ pattern = ${JSON.stringify(w.domain)}, custom_domain = true }]`] : []),
+    ``,
+    `[triggers]`,
+    `crons = ["*/5 * * * *"]  # retries the GitHub Apps' failed deliveries`,
     ``,
     `[vars]`,
     `PUBLIC_EVENTS = "${w.publicEvents ? "true" : "false"}"`,
@@ -226,7 +272,7 @@ export function deliveryHint(d: { status: string; code: number }): string {
 // ---- the hub --------------------------------------------------------------------------------
 
 /** `ghwh` is the old name of the version field; hubs send both. */
-export type Health = { "gh-live"?: string; ghwh: string; secrets: { GITHUB_WEBHOOK_SECRET: boolean; STREAM_KEY: boolean }; publicEvents: boolean };
+export type Health = { "gh-live"?: string; ghwh: string; secrets: { GITHUB_WEBHOOK_SECRET: boolean; STREAM_KEY: boolean }; publicEvents: boolean; features?: string[] };
 
 export async function health(base: string, timeoutMs = 10_000): Promise<Health | string> {
   try {
@@ -254,6 +300,36 @@ export async function mcpCall(base: string, key: string | undefined, name: strin
   const j: any = await r.json().catch(() => null);
   if (!r.ok || j?.error) throw new Error(j?.error?.message ?? `HTTP ${r.status}`);
   return j.result.structuredContent;
+}
+
+/** Call the hub's admin API (GitHub Apps), authorized with the webhook secret. */
+export async function hubAdmin(base: string, secret: string, method: string, path: string, body?: unknown): Promise<any> {
+  const r = await fetch(`${base}${path}`, {
+    method,
+    headers: { authorization: `Bearer ${secret}`, ...(body !== undefined ? { "content-type": "application/json" } : {}) },
+    body: body !== undefined ? JSON.stringify(body) : undefined,
+    signal: AbortSignal.timeout(60_000),
+  });
+  const j: any = await r.json().catch(() => null);
+  if (r.status === 404 && !j?.error) throw new Error("this hub predates GitHub App support: redeploy it first (gh-live setup --deploy)");
+  if (!r.ok) throw new Error(j?.error ?? `HTTP ${r.status}`);
+  return j;
+}
+
+/** "user" or "org", from GitHub's public API (no token needed). */
+export async function ownerType(owner: string): Promise<"user" | "org" | null> {
+  const viaGh = await gh([`users/${owner}`, "--jq", ".type"]);
+  const type = viaGh.ok ? viaGh.out.trim() : await fetch(`https://api.github.com/users/${encodeURIComponent(owner)}`, { headers: { "user-agent": "gh-live-setup" } })
+    .then(r => (r.ok ? r.json() : null)).then((j: any) => j?.type ?? "").catch(() => "");
+  return type === "Organization" ? "org" : type === "User" ? "user" : null;
+}
+
+/** Open a URL in a browser: $GH_LIVE_BROWSER (a command, or "none" to only print it), else the system opener. */
+export async function openUrl(url: string): Promise<boolean> {
+  const custom = envVar("BROWSER") ?? process.env.BROWSER;
+  if (custom === "none") return false;
+  const cmd = custom ? custom.split(/\s+/) : process.platform === "darwin" ? ["open"] : process.platform === "win32" ? ["cmd", "/c", "start", ""] : ["xdg-open"];
+  return (await run(cmd[0], [...cmd.slice(1), url])).code === 0;
 }
 
 export const sleep = (ms: number) => new Promise(r => setTimeout(r, ms));

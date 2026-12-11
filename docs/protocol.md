@@ -12,7 +12,7 @@ The hub has three endpoints:
 `GET /` is a health check:
 
 ```json
-{"gh-live":"0.3.0","ghwh":"0.3.0","secrets":{"GITHUB_WEBHOOK_SECRET":true,"STREAM_KEY":true},"publicEvents":false}
+{"gh-live":"0.4.0","ghwh":"0.4.0","secrets":{"GITHUB_WEBHOOK_SECRET":true,"STREAM_KEY":true},"publicEvents":false}
 ```
 
 ## Access
@@ -83,9 +83,9 @@ Every event has these fields:
 
 | field | |
 |---|---|
-| `kind` | `pr`, `issue`, `comment`, `review`, `check`, `push`, `ping` |
+| `kind` | `pr`, `issue`, `comment`, `review`, `check`, `push`, `ping`, `install` |
 | `action` | see each kind |
-| `repo` | `owner/name`; `owner/*` for an org hook's ping |
+| `repo` | `owner/name`; `owner/*` for an org hook's ping and for `install` |
 | `private` | `false` only when GitHub said the repo is public |
 | `sender` | the GitHub login whose action triggered the event |
 
@@ -139,5 +139,14 @@ only want one.
 - `author`: the pusher
 
 **`ping`**: action is ping, plus `hookId`. GitHub sends one when a hook is created or pinged.
+
+**`install`** (`installation`, `installation_repositories`; only from a GitHub App the hub holds): action is
+created, deleted, suspend, unsuspend, new_permissions_accepted, added or removed. `repo` is `owner/*`, the
+account the app is installed on, and `private` is always true.
+- `app`: the app's slug
+- `installation`: the installation id
+- `selection`: `all` (every repo, new ones included) or `selected`
+- `repos`: the repos the action is about (all of them for created/deleted, the added or removed ones otherwise), at most 100
+- `count`: how many there were
 
 Titles are cut at 300 characters and bodies at 1000. Everything else stays at GitHub: use `url`, or the API.

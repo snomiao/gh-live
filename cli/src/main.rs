@@ -22,7 +22,7 @@ use tokio_tungstenite::tungstenite::Message;
 
 /// `since` that asks the hub for no replay: "start from now".
 const NOW: u64 = 9_007_199_254_740_991;
-const KINDS: [&str; 7] = ["pr", "issue", "comment", "review", "check", "push", "ping"];
+const KINDS: [&str; 8] = ["pr", "issue", "comment", "review", "check", "push", "ping", "install"];
 
 #[derive(Parser)]
 #[command(version, about = "GitHub webhook events from your gh-live hub, one JSON object per line.",
@@ -106,7 +106,7 @@ struct Filter {
     /// owner/name, owner/*, owner, or a GitHub URL (repeatable).
     #[arg(long, short = 'r', value_parser = repo_ref)]
     repo: Vec<String>,
-    /// pr, issue, comment, review, check, push, ping (repeatable; default all but ping).
+    /// pr, issue, comment, review, check, push, ping, install (repeatable; default all but ping).
     #[arg(long, short = 'k', value_parser = clap::builder::PossibleValuesParser::new(KINDS))]
     kind: Vec<String>,
     /// e.g. opened, closed, synchronize, created, submitted, completed, pushed (repeatable).
@@ -164,6 +164,11 @@ impl Filter {
             }
             "push" => format!("{repo} push {}@{} {:?} by {author}", s("branch"), short(s("sha")), s("message")),
             "ping" => format!("{repo} ping (hook {})", ev.get("hookId").unwrap_or(&Value::Null)),
+            "install" => {
+                let count = ev.get("count").and_then(Value::as_u64).unwrap_or(0);
+                let scope = if s("selection") == "all" { "all repos".to_string() } else { format!("{count} repo{}", if count == 1 { "" } else { "s" }) };
+                format!("{repo} app {} {} ({scope}) by {}", s("app"), s("action"), s("sender"))
+            }
             k => format!("{repo}{n} {k} {}", s("action")),
         };
         if url.is_empty() { format!("[{seq}] {what}") } else { format!("[{seq}] {what} {url}") }
@@ -576,5 +581,14 @@ mod tests {
     fn json_lines_put_seq_first() {
         let line = Filter::default().render(5, &json!({"kind": "push", "repo": "a/b"}));
         assert!(line.starts_with(r#"{"seq":5,"#), "{line}");
+    }
+
+    #[test]
+    fn install_text() {
+        let f = Filter { text: true, ..Default::default() };
+        let ev = json!({"kind": "install", "action": "created", "repo": "acme/*", "app": "gh-live-acme", "selection": "all", "count": 40, "sender": "bob"});
+        assert_eq!(f.render(9, &ev), "[9] acme/* app gh-live-acme created (all repos) by bob");
+        let ev = json!({"kind": "install", "action": "added", "repo": "acme/*", "app": "gh-live-acme", "selection": "selected", "count": 1, "sender": "bob"});
+        assert_eq!(f.render(10, &ev), "[10] acme/* app gh-live-acme added (1 repo) by bob");
     }
 }

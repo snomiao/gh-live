@@ -48,18 +48,32 @@ curl -s https://<hub>/                       # JSON shows "STREAM_KEY":true and 
 ```
 A new custom domain can take a few minutes for DNS and the certificate. Retry the curl; don't redeploy.
 
-## 2. Hook repos
+## 2. Send events to it
+
+**A whole account or org: a GitHub App (preferred).** One app per owner. The hub creates it, keeps its
+private key in its Durable Object, and retries failed deliveries every 5 minutes, so no machine has to stay online.
+
+```sh
+GH_LIVE_BROWSER="rech --profile <profile> open" bun setup/setup.ts https://github.com/OWNER
+```
+
+Setup opens the hub's `/app/new` page, which posts a prefilled app to GitHub. The human clicks **Create GitHub
+App**, then picks repos ("All repositories" covers new ones too) and clicks **Install**. Setup waits up to 20
+minutes for the `install` event to reach the hub. Agents: start it in the background, tell the human those two
+clicks, and let it finish on its own. `GH_LIVE_BROWSER=none` only prints the URL.
+
+**Single repos, or no browser: webhooks.**
 
 ```sh
 bun setup/setup.ts --repo OWNER/NAME         # one repo; repeat --repo for more
-bun setup/setup.ts --repo ORG                # a whole org (bare name)
+bun setup/setup.ts --repo ORG                # a whole org (bare name; needs gh auth refresh -s admin:org_hook)
 ```
 
 The wizard creates each hook, pings it, and waits for the ping to reach the hub.
 
 Check:
 ```sh
-bun setup/setup.ts --doctor                  # the hub and every recorded hook
+bun setup/setup.ts --doctor                  # the hub, every recorded hook and every app
 gh-live tail --kind ping --text                 # or watch pings arrive live
 ```
 

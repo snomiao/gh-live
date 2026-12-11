@@ -31,7 +31,18 @@ The wizard checks every step and offers fixes until events actually arrive:
 1. **Cloudflare login:** in the browser, or with a pasted API token on servers without one.
 2. **Deploy:** the Worker, on `*.workers.dev` or on your own domain (`hooks.example.com`).
 3. **Secrets:** it generates the webhook secret and the stream key and stores them in `~/.config/gh-live/config.json` (0600).
-4. **Hooks:** it adds webhooks to the repos or orgs you name (through `gh`), pings each one, and waits until the ping reaches the hub.
+4. **Sources:** paste what should send events:
+   - **An account or org** (`https://github.com/me`): the hub creates a GitHub App for it. You click **Create**, pick repos
+     ("All repositories" includes future ones), and click **Install**. The hub keeps the app's private key and retries failed
+     deliveries every 5 minutes, so events lost while the hub was down still arrive and no client machine needs the key.
+     Change which repos it covers any time in GitHub's settings.
+   - **A repo** (`https://github.com/me/app`): a webhook, added through `gh`, pinged, and checked until the ping reaches the hub.
+
+```sh
+bunx gh-live setup https://github.com/me                  # paste URLs; setup works out what each one is
+bunx gh-live setup https://dash.cloudflare.com/<account>  # deploy into that Cloudflare account
+bunx gh-live setup https://hooks.example.com              # connect to that hub (or deploy one there)
+```
 
 Then:
 
@@ -93,6 +104,7 @@ Every event has `seq`, `kind`, `action`, `repo`, `private` and `sender`, plus fi
 | `check` | completed | `check_suite`, `workflow_run` |
 | `push` | pushed (default branch only) | `push` |
 | `ping` | ping | `ping` (when a hook is created or pinged) |
+| `install` | created, deleted, suspend, unsuspend, new_permissions_accepted, added, removed | `installation`, `installation_repositories` (GitHub Apps) |
 
 ```json
 {"seq":42,"kind":"check","action":"completed","repo":"acme/app","private":false,"sender":"alice","source":"workflow_run",
