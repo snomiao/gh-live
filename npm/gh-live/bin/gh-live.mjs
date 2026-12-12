@@ -1,15 +1,30 @@
 #!/usr/bin/env bun
-// gh-live launcher (also installed as `ghwh`, the old name): `gh-live setup` runs the bundled wizard (JS);
-// everything else runs the prebuilt Rust binary from the optional dependency for this platform:
-// gh-live-<platform>-<arch>, an alias of gh-live@<version>-<platform>-<arch>.
+// gh-live launcher (also installed as `ghwh`, the old name): `gh-live setup` runs the bundled wizard (JS) and
+// `gh-live upgrade` updates this package (updates.mjs); everything else runs the prebuilt Rust binary from the
+// optional dependency for this platform: gh-live-<platform>-<arch>, an alias of gh-live@<version>-<platform>-<arch>.
 import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { createRequire } from "node:module";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
+import { isUpgrade, onStart, packageRoot, upgrade, versionAt } from "../updates.mjs";
+
+// Update notices and `gh-live upgrade` (updates.mjs, the rustify updates template; README "Updates"). They speak
+// for the package gh-live whichever command ran: `ghwh` is the same program.
+const PACKAGE = "gh-live";
+const TOOL = "gh-live";
 
 const args = process.argv.slice(2);
+if (isUpgrade(args)) {
+  // It checks for itself, as the binary's `upgrade` does: no background check starts beside its install.
+  const root = packageRoot(import.meta.url, PACKAGE);
+  const current = (root && versionAt(root)) || "unknown";
+  process.exit(await upgrade({ pkg: PACKAGE, tool: TOOL, current, root, args: args.slice(args[0] === "--" ? 2 : 1) }));
+}
 if (args[0] === "setup") {
+  // At most once a day, in the background, the registry is asked for a newer version; a notice follows setup's
+  // output on stderr, on a terminal only. The binary does the same for the commands it answers itself.
+  onStart({ pkg: PACKAGE, tool: TOOL, from: import.meta.url, level: "notify" });
   const { main } = await import("../dist/setup.mjs");
   process.exit(await main(args.slice(1)));
 }

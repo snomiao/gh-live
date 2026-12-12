@@ -8,21 +8,41 @@
 //!                                                    first = oldest seq the hub still keeps
 //! `--state FILE` keeps the last seq handled, so an agent calling `gh-live wait --state …` in a loop gets
 //! every event exactly once.
+//!
+//! Versions: the CLI sends `User-Agent: gh-live/<version>`; the hub answers with its version and protocol in
+//! the 101 response (`x-gh-live-version`, `x-gh-live-protocol`) and in hello. Older hubs send neither.
 
 mod js_fallback;
+// Update notices and `gh-live upgrade` (README "Updates"): the rustify updates template v5, copied unchanged.
+// Unused here: `TEMPLATE`, which names the template version the file was copied from.
+#[allow(dead_code)]
+#[rustfmt::skip]
+mod update_check;
 
 use clap::{Args, Parser, Subcommand};
 use futures_util::{SinkExt, StreamExt};
 use serde_json::{json, Value};
-use std::io::Write;
+use std::io::{IsTerminal, Write};
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 use tokio::time::{sleep, timeout_at, Instant};
+use tokio_tungstenite::tungstenite::client::IntoClientRequest;
+use tokio_tungstenite::tungstenite::http::{header::USER_AGENT, HeaderValue};
 use tokio_tungstenite::tungstenite::Message;
 
 /// `since` that asks the hub for no replay: "start from now".
 const NOW: u64 = 9_007_199_254_740_991;
 const KINDS: [&str; 8] = ["pr", "issue", "comment", "review", "check", "push", "ping", "install"];
+
+/// This CLI's version: cli/Cargo.toml's, which the release tag must match (release.yml).
+const VERSION: &str = env!("CARGO_PKG_VERSION");
+/// The stream protocol this CLI speaks (docs/protocol.md). The hub says its own; raise both whenever behaviour on
+/// the wire changes. A hub that reports a version but no protocol speaks 1.
+const PROTOCOL: u64 = 1;
+/// The oldest hub this CLI works with: every gh-live (and ghwh) hub so far. Raise it when the CLI comes to need
+/// something older hubs lack: they are then asked to update. Upgrade the hub first; it serves older CLIs.
+const OLDEST_HUB: &str = "0.1.0";
 
 #[derive(Parser)]
 #[command(version, about = "GitHub webhook events from your gh-live hub, one JSON object per line.",
@@ -31,7 +51,8 @@ The old names still work: the ghwh command, $GHWH_URL / $GHWH_KEY and ~/.config/
 Without a key you only see public repos' events, if the hub serves them.\n\
 Exit codes: 0 ok, 1 error, 2 unauthorized, 124 `wait` timed out, 141 stdout closed (the reader exited).\n\n\
 Agent loop:  gh-live wait --state ~/.gh-live/my-agent --repo owner/name -t 600\n\
-Agent pipe:  gh-live watch https://github.com/owner/name | ay send . --stdin --lines")]
+Agent pipe:  gh-live watch https://github.com/owner/name | ay send . --stdin --lines\n\
+Update:      gh-live upgrade [--check] [--to <version>]   (GH_LIVE_UPDATES=off: no update notices)")]
 struct Cli {
     /// Hub URL, e.g. https://hooks.example.com (overrides $GH_LIVE_URL and the config file).
     #[arg(long, global = true)]
@@ -86,6 +107,17 @@ enum Cmd {
     Setup {
         #[arg(trailing_var_arg = true, allow_hyphen_values = true)]
         args: Vec<String>,
+    },
+    /// Update gh-live with the package manager that installed it (bun, npm or pnpm).
+    ///
+    /// A copy from cargo or the GitHub CLI extension is left alone: it says the command that updates it.
+    Upgrade {
+        /// Only say whether there is a newer version.
+        #[arg(long)]
+        check: bool,
+        /// A version or an npm dist-tag instead of the latest.
+        #[arg(long, value_name = "VERSION")]
+        to: Option<String>,
     },
 }
 
@@ -219,6 +251,18 @@ enum Fail { Unauthorized, Other(String) }
 /// Hub stream URL and key: flag / env first, then the config file `gh-live setup` writes.
 struct Hub { stream: String, key: Option<String> }
 
+impl Hub {
+    /// The hub as people write it: wss://host/github/stream → https://host.
+    fn base(&self) -> String {
+        let s = self.stream.trim_end_matches("/github/stream");
+        match s.split_once("://") {
+            Some(("wss", rest)) => format!("https://{rest}"),
+            Some(("ws", rest)) => format!("http://{rest}"),
+            _ => s.to_string(),
+        }
+    }
+}
+
 /// `GH_LIVE_<name>`, else the old `GHWH_<name>` (gh-live was called ghwh), ignoring empty values.
 fn env(name: &str) -> Option<String> {
     [format!("GH_LIVE_{name}"), format!("GHWH_{name}")].iter().find_map(|k| std::env::var(k).ok().filter(|v| !v.trim().is_empty()))
@@ -273,12 +317,19 @@ enum Frame { Event(u64, Value), Hello { last: u64, first: u64, more: bool } }
 /// One connection: authenticate, then hand every frame to `on` until it returns false, the socket
 /// ends, or `deadline` passes. Returns Ok(true) if `on` asked to stop, Ok(false) at the deadline.
 async fn session(hub: &Hub, since: u64, deadline: Option<Instant>, on: &mut dyn FnMut(Frame) -> bool) -> Result<bool, Fail> {
-    let connect = tokio_tungstenite::connect_async(hub.stream.as_str());
-    let (mut ws, _) = match deadline {
+    let fail = |e: tokio_tungstenite::tungstenite::Error| Fail::Other(format!("connect {}: {e}", hub.stream));
+    let mut request = hub.stream.as_str().into_client_request().map_err(fail)?;
+    // Which gh-live is asking. Hubs need nothing of it, so the ones that predate it take it too.
+    request.headers_mut().insert(USER_AGENT, HeaderValue::from_static(concat!("gh-live/", env!("CARGO_PKG_VERSION"))));
+    let connect = tokio_tungstenite::connect_async(request);
+    let (mut ws, response) = match deadline {
         Some(d) => match timeout_at(d, connect).await { Ok(r) => r, Err(_) => return Ok(false) },
         None => connect.await,
     }
-    .map_err(|e| Fail::Other(format!("connect {}: {e}", hub.stream)))?;
+    .map_err(fail)?;
+    // The hub's version, before any event (a `wait` may stop before hello). Older hubs send none.
+    let header = |name: &str| response.headers().get(name).and_then(|v| v.to_str().ok());
+    note_hub(hub, header("x-gh-live-version"), header("x-gh-live-protocol").and_then(|p| p.trim().parse().ok()));
     let mut hello = json!({ "since": since, "all": true });
     if let Some(k) = &hub.key { hello["auth"] = k.clone().into(); }
     ws.send(Message::Text(hello.to_string().into())).await.map_err(|e| Fail::Other(format!("send: {e}")))?;
@@ -309,11 +360,15 @@ async fn session(hub: &Hub, since: u64, deadline: Option<Instant>, on: &mut dyn 
                         (Some(s), Some(e)) => Frame::Event(s, e.clone()),
                         _ => continue,
                     },
-                    Some("hello") => Frame::Hello {
-                        last: v.get("last").and_then(Value::as_u64).unwrap_or(0),
-                        first: v.get("first").and_then(Value::as_u64).unwrap_or(0),
-                        more: v.get("more").and_then(Value::as_bool).unwrap_or(false),
-                    },
+                    Some("hello") => {
+                        // The same as the 101 response says, for a proxy that drops its headers.
+                        note_hub(hub, v.get("version").and_then(Value::as_str), v.get("protocol").and_then(Value::as_u64));
+                        Frame::Hello {
+                            last: v.get("last").and_then(Value::as_u64).unwrap_or(0),
+                            first: v.get("first").and_then(Value::as_u64).unwrap_or(0),
+                            more: v.get("more").and_then(Value::as_bool).unwrap_or(false),
+                        }
+                    }
                     _ => continue,
                 };
                 if !on(frame) { let _ = ws.close(None).await; return Ok(true); }
@@ -410,8 +465,15 @@ async fn stream(hub: &Hub, run: &Run, save: impl Fn(&Option<PathBuf>, u64)) -> R
 
 #[tokio::main(flavor = "current_thread")]
 async fn main() {
+    let config = updates_config();
+    let words: Vec<String> = std::env::args_os().skip(1).map(|word| word.to_string_lossy().into_owned()).collect();
+    // First thing: the day's update check, started in the background when it is due; its notice waits for the
+    // output. Not for `upgrade`, which checks for itself: its install must not meet one a background check
+    // would start. A copy that isn't an npm, bun or pnpm global install gets no check and no notice.
+    let mut updates = (!update_check::is_upgrade(&words)).then(|| update_check::start(&config));
     // The npm entry owns setup and the two binary-override variables. A Cargo
     // or GH extension install keeps its existing standalone setup path.
+    // A command handed back gets its update notice from the JavaScript (onStart).
     let routed = std::env::var_os("GH_LIVE_DISPATCHED_BINARY").is_some();
     let setup = std::env::args_os().nth(1).is_some_and(|arg| arg == "setup");
     let override_binary = ["GH_LIVE_BINARY", "GHWH_BINARY"].iter()
@@ -419,13 +481,269 @@ async fn main() {
     if (setup || (override_binary && !routed)) && js_fallback::package_root().is_some() {
         js_fallback::run("bin/gh-live.mjs");
     }
-    let cli = Cli::parse();
-    let code = match real_main(cli).await {
+    let cli = match Cli::try_parse() {
+        Ok(cli) => cli,
+        Err(e) => {
+            // --help and --version answer too; the notice follows them.
+            let _ = e.print();
+            notify(updates);
+            std::process::exit(e.exit_code());
+        }
+    };
+    if let Cmd::Upgrade { check, to } = &cli.cmd {
+        std::process::exit(upgrade(&config, *check, to.as_deref()));
+    }
+    // A command that streams may run for hours, so its notice comes as soon as there is one, once; the others'
+    // follows their output.
+    let streams = matches!(cli.cmd, Cmd::Tail(_) | Cmd::Watch { .. } | Cmd::Wait { .. });
+    let work = real_main(cli);
+    tokio::pin!(work);
+    let result = tokio::select! {
+        r = &mut work => r,
+        () = notice_due(&config), if streams => {
+            notify(updates.take());
+            work.await
+        }
+    };
+    let code = match result {
         Ok(c) => c,
         Err(Fail::Unauthorized) => { eprintln!("gh-live: unauthorized (check GH_LIVE_KEY or the key in the config file; without a key the hub must serve public events)"); 2 }
         Err(Fail::Other(e)) => { eprintln!("gh-live: {e}"); 1 }
     };
+    notify(updates);
     std::process::exit(code);
+}
+
+// ---- updates (README "Updates"; rustify docs/updates.md, U1 + U3) -------------------------------------------
+
+/// The update check: for the package gh-live, whichever of its commands ran (`ghwh` is the same program), at level
+/// notify, once a day.
+fn updates_config() -> update_check::Config<'static> {
+    update_check::Config {
+        tool: "gh-live",
+        package: "gh-live",
+        // The release tag must match cli/Cargo.toml (release.yml), and the npm build stamps the same version
+        // into package.json: the version the registry is asked about.
+        current: VERSION,
+        // Absolute, since the check and `upgrade` start in the cache directory.
+        root: js_fallback::package_root().map(|root| std::path::absolute(&root).unwrap_or(root)),
+        level: update_check::Level::Notify,
+        interval: update_check::DAY,
+    }
+}
+
+/// The update notice, if there is one: on stderr, at a terminal, once per check, after what the command printed.
+fn notify(updates: Option<update_check::Updates>) {
+    if let Some(updates) = updates {
+        let _ = std::io::stdout().flush();
+        updates.finish();
+    }
+}
+
+/// When a command that streams (tail, watch, wait) gives its update notice: once the shared state holds one, looked
+/// at 2, 6 and 15 seconds in. By then the check `start` began has answered (its two requests time out after 5
+/// seconds each). Only three looks, since each one starts a check where the state can't be written, as every run
+/// does there. Never where stderr isn't a terminal, which gets no notice anyway; a later answer waits for the exit.
+async fn notice_due(config: &update_check::Config<'_>) {
+    if std::io::stderr().is_terminal() {
+        let began = Instant::now();
+        for seconds in [2, 6, 15] {
+            tokio::time::sleep_until(began + Duration::from_secs(seconds)).await;
+            if update_check::poll(config).is_some() {
+                return;
+            }
+        }
+    }
+    std::future::pending::<()>().await
+}
+
+/// `gh-live upgrade [--check] [--to <version>]`. An npm copy goes to updates.mjs, which finds the package manager
+/// that installed it (or says how a project's copy, npx or bunx is updated). Any other copy is left alone, with the
+/// command that updates it.
+fn upgrade(config: &update_check::Config, check: bool, to: Option<&str>) -> i32 {
+    if config.root.is_some() {
+        let mut args = Vec::new();
+        if check {
+            args.push("--check".to_string());
+        }
+        if let Some(to) = to {
+            args.extend(["--to".to_string(), to.to_string()]);
+        }
+        return update_check::upgrade(config, &args);
+    }
+    let exe = std::env::current_exe().unwrap_or_default();
+    eprintln!("{}", not_from_npm(origin_of(&exe), &exe, to));
+    1
+}
+
+/// Where a copy that isn't from npm came from, as best its binary's place tells.
+#[derive(Debug, PartialEq, Clone, Copy)]
+enum Origin {
+    /// `cargo install gh-live`: <CARGO_HOME>/bin/gh-live (~/.cargo/bin by default).
+    Cargo,
+    /// `gh extension install snomiao/gh-live`: <gh's data directory>/extensions/gh-live/gh-live.
+    GhExtension,
+    /// A checkout, a binary from the release page, anything else.
+    Other,
+}
+
+/// `origin` for the running binary, by the path it was started from and by its real path.
+fn origin_of(exe: &Path) -> Origin {
+    let cargo_home = std::env::var_os("CARGO_HOME").filter(|v| !v.is_empty()).map(PathBuf::from).or_else(|| {
+        std::env::var_os("HOME").or_else(|| std::env::var_os("USERPROFILE")).map(|home| PathBuf::from(home).join(".cargo"))
+    });
+    let real = std::fs::canonicalize(exe).unwrap_or_else(|_| exe.to_path_buf());
+    match origin(exe, cargo_home.as_deref()) {
+        Origin::Other => origin(&real, cargo_home.as_deref()),
+        found => found,
+    }
+}
+
+fn origin(exe: &Path, cargo_home: Option<&Path>) -> Origin {
+    let dir = exe.parent();
+    let up = dir.and_then(Path::parent);
+    let name = |p: Option<&Path>| p.and_then(Path::file_name).map(|n| n.to_string_lossy().to_ascii_lowercase());
+    if name(dir).as_deref() == Some("gh-live") && name(up).as_deref() == Some("extensions") {
+        return Origin::GhExtension;
+    }
+    let same = |a: &Path, b: &Path| a == b || std::fs::canonicalize(a).ok().is_some_and(|a| std::fs::canonicalize(b).ok() == Some(a));
+    let cargo_bin = cargo_home.is_some_and(|home| dir.is_some_and(|dir| same(dir, &home.join("bin"))));
+    if cargo_bin || (name(dir).as_deref() == Some("bin") && name(up).as_deref() == Some(".cargo")) {
+        return Origin::Cargo;
+    }
+    Origin::Other
+}
+
+/// What `upgrade` says to a copy that isn't from npm (`upgrade --check` too: only npm installs can be checked).
+fn not_from_npm(origin: Origin, exe: &Path, to: Option<&str>) -> String {
+    // `--to 1.2.3` (or v1.2.3) carries over; a dist-tag such as `next` means nothing to cargo or gh.
+    let version = to.map(|to| to.strip_prefix('v').unwrap_or(to)).filter(|v| v.starts_with(|c: char| c.is_ascii_digit()));
+    match origin {
+        Origin::Cargo => format!(
+            "gh-live upgrade: this gh-live was installed with cargo, which updates it:\n  cargo install gh-live{}",
+            version.map(|v| format!(" --version {v}")).unwrap_or_default()
+        ),
+        Origin::GhExtension => format!(
+            "gh-live upgrade: this gh-live is the GitHub CLI extension, which gh updates (add --dry-run to only check):\n  {}",
+            match version {
+                Some(v) => format!("gh extension remove live && gh extension install snomiao/gh-live --pin v{v}"),
+                None => "gh extension upgrade live".to_string(),
+            }
+        ),
+        Origin::Other => format!(
+            "gh-live upgrade: this gh-live ({}) is not an npm, cargo or GitHub CLI install, so I leave it alone.\n\
+             Update it where it came from. These installs can be updated:\n  \
+             npm install -g gh-live@latest\n  cargo install gh-live\n  gh extension install snomiao/gh-live",
+            exe.display()
+        ),
+    }
+}
+
+/// How this copy is updated, for the line that says the hub is newer: `gh-live upgrade` for an npm copy (it finds
+/// the package manager), else what `upgrade` would say.
+fn update_command() -> String {
+    if js_fallback::package_root().is_some() {
+        return "gh-live upgrade".to_string();
+    }
+    match origin_of(&std::env::current_exe().unwrap_or_default()) {
+        Origin::Cargo => "cargo install gh-live".to_string(),
+        Origin::GhExtension => "gh extension upgrade live".to_string(),
+        Origin::Other => "gh-live upgrade".to_string(),
+    }
+}
+
+// ---- the hub's version (P1: upgrade the hub first) ---------------------------------------------------------
+
+/// How the hub's version stands to this CLI's, when it calls for an update.
+#[derive(Debug, PartialEq)]
+enum Skew {
+    /// Too old for this CLI: a lower protocol, or older than `OLDEST_HUB`.
+    HubOlder,
+    /// Newer than this CLI. It still serves this one; this one should catch up.
+    HubNewer,
+}
+
+/// None when nothing needs doing: the hub runs this version, or an older one this CLI works with, or reports a
+/// version that isn't one.
+fn skew(hub: &str, protocol: Option<u64>, ours: &str) -> Option<Skew> {
+    use std::cmp::Ordering::{Greater, Less};
+    let against_ours = compare_versions(hub, ours)?;
+    let protocol = protocol.unwrap_or(1);
+    if protocol < PROTOCOL || compare_versions(hub, OLDEST_HUB) == Some(Less) {
+        Some(Skew::HubOlder)
+    } else if protocol > PROTOCOL || against_ours == Greater {
+        Some(Skew::HubNewer)
+    } else {
+        None
+    }
+}
+
+/// The line for a hub at `base` that reports `version`, when it calls for an update.
+fn hub_line(base: &str, version: &str, protocol: Option<u64>, ours: &str, update_cli: impl FnOnce() -> String) -> Option<String> {
+    let skew = skew(version, protocol, ours)?;
+    let speaks = |p: u64| if protocol.unwrap_or(1) == PROTOCOL { String::new() } else { format!(" (protocol {p})") };
+    let both = format!("the hub at {base} runs gh-live {version}{}; this is {ours}{}", speaks(protocol.unwrap_or(1)), speaks(PROTOCOL));
+    Some(match skew {
+        Skew::HubOlder => format!("gh-live: {both}. Update the hub: gh-live setup --deploy"),
+        Skew::HubNewer => format!("gh-live: {both}. Update this CLI: {}", update_cli()),
+    })
+}
+
+/// Says on stderr, at most once per run, when the hub's version calls for an update: the hub's, when it is too old
+/// for this CLI; this CLI's, when the hub is newer. Nothing when the hub reports no version (older hubs).
+fn note_hub(hub: &Hub, version: Option<&str>, protocol: Option<u64>) {
+    static NOTED: AtomicBool = AtomicBool::new(false);
+    let Some(version) = version.map(str::trim).filter(|v| !v.is_empty()) else { return };
+    if NOTED.load(Ordering::Relaxed) {
+        return;
+    }
+    if let Some(line) = hub_line(&hub.base(), version, protocol, VERSION, update_command) {
+        NOTED.store(true, Ordering::Relaxed);
+        eprintln!("{line}");
+    }
+}
+
+/// `a` against `b` as npm orders versions (`1.2.10` > `1.2.9` > `1.2.9-beta.10` > `1.2.9-beta.2`); None when either
+/// isn't a version.
+fn compare_versions(a: &str, b: &str) -> Option<std::cmp::Ordering> {
+    use std::cmp::Ordering::{Equal, Greater, Less};
+    fn parse(v: &str) -> Option<(Vec<u64>, Vec<&str>)> {
+        let v = v.trim();
+        let v = v.strip_prefix('v').unwrap_or(v);
+        let v = v.split_once('+').map_or(v, |(head, _)| head);
+        let (core, pre) = match v.split_once('-') {
+            Some((core, pre)) => (core, pre.split('.').collect::<Vec<_>>()),
+            None => (v, Vec::new()),
+        };
+        let core = core.split('.').map(|part| part.parse::<u64>().ok()).collect::<Option<Vec<_>>>()?;
+        (pre.iter().all(|p| !p.is_empty() && p.chars().all(|c| c.is_ascii_alphanumeric() || c == '-'))).then_some((core, pre))
+    }
+    let ((x, xp), (y, yp)) = (parse(a)?, parse(b)?);
+    for i in 0..x.len().max(y.len()) {
+        match x.get(i).unwrap_or(&0).cmp(y.get(i).unwrap_or(&0)) {
+            Equal => {}
+            other => return Some(other),
+        }
+    }
+    match (xp.is_empty(), yp.is_empty()) {
+        (true, true) => return Some(Equal),
+        (true, false) => return Some(Greater),
+        (false, true) => return Some(Less),
+        _ => {}
+    }
+    for i in 0..xp.len().max(yp.len()) {
+        let (Some(p), Some(q)) = (xp.get(i), yp.get(i)) else { return Some(xp.len().cmp(&yp.len())) };
+        let order = match (p.parse::<u64>(), q.parse::<u64>()) {
+            (Ok(p), Ok(q)) => p.cmp(&q),
+            (Ok(_), Err(_)) => Less,
+            (Err(_), Ok(_)) => Greater,
+            _ => p.cmp(q),
+        };
+        if order != Equal {
+            return Some(order);
+        }
+    }
+    Some(Equal)
 }
 
 /// `gh-live setup` lives in the npm package (it drives wrangler and gh); run it with bunx or npx.
@@ -449,7 +767,7 @@ async fn real_main(cli: Cli) -> Result<i32, Fail> {
         if let Some(p) = state { if let Err(e) = write_state(p, seq) { eprintln!("gh-live: state {}: {e}", p.display()); } }
     };
     match cli.cmd {
-        Cmd::Setup { .. } => unreachable!(),
+        Cmd::Setup { .. } | Cmd::Upgrade { .. } => unreachable!(), // setup above, upgrade in main
         Cmd::Tail(run) => stream(&hub, &run, save).await,
         Cmd::Watch { repos, mut run, json } => {
             run.filter.repo.extend(repos);
@@ -581,6 +899,98 @@ mod tests {
     fn json_lines_put_seq_first() {
         let line = Filter::default().render(5, &json!({"kind": "push", "repo": "a/b"}));
         assert!(line.starts_with(r#"{"seq":5,"#), "{line}");
+    }
+
+    #[test]
+    fn upgrade_is_a_subcommand_with_check_and_to() {
+        let Cmd::Upgrade { check, to } = Cli::try_parse_from(["gh-live", "upgrade", "--check", "--to", "1.2.3"]).unwrap().cmd else { panic!("not upgrade") };
+        assert!(check);
+        assert_eq!(to.as_deref(), Some("1.2.3"));
+        let Cmd::Upgrade { check, to } = Cli::try_parse_from(["gh-live", "upgrade"]).unwrap().cmd else { panic!("not upgrade") };
+        assert!(!check && to.is_none());
+        assert!(Cli::try_parse_from(["gh-live", "upgrade", "--force"]).is_err());
+        // `start` is skipped for exactly what the JavaScript reads as upgrade.
+        let words = |list: &[&str]| list.iter().map(|w| w.to_string()).collect::<Vec<_>>();
+        assert!(update_check::is_upgrade(&words(&["upgrade", "--check"])));
+        assert!(!update_check::is_upgrade(&words(&["tail", "upgrade"])));
+    }
+
+    #[test]
+    fn versions_compare_as_npm_orders_them() {
+        use std::cmp::Ordering::*;
+        assert_eq!(compare_versions("0.4.10", "0.4.9"), Some(Greater));
+        assert_eq!(compare_versions("v1.0.0", "1.0.0"), Some(Equal));
+        assert_eq!(compare_versions("1.0", "1.0.0"), Some(Equal));
+        assert_eq!(compare_versions("1.0.0", "1.0.0-beta.1"), Some(Greater));
+        assert_eq!(compare_versions("1.0.0-beta.2", "1.0.0-beta.10"), Some(Less));
+        assert_eq!(compare_versions("1.0.0-alpha", "1.0.0-alpha.1"), Some(Less));
+        assert_eq!(compare_versions("1.0.0-1", "1.0.0-alpha"), Some(Less));
+        assert_eq!(compare_versions("1.2.3+build.5", "1.2.3"), Some(Equal));
+        for bad in ["", "dev", "1..2", "1.0.0-", "latest", "1.x"] {
+            assert_eq!(compare_versions(bad, "1.0.0"), None, "{bad:?}");
+        }
+    }
+
+    #[test]
+    fn the_hub_s_version_calls_for_an_update_only_when_it_matters() {
+        let ours = "0.4.0";
+        assert_eq!(skew("0.4.0", Some(1), ours), None, "the same");
+        assert_eq!(skew("0.3.0", None, ours), None, "older, but it speaks this protocol");
+        assert_eq!(skew("0.4.1", Some(1), ours), Some(Skew::HubNewer));
+        assert_eq!(skew("0.4.0", Some(PROTOCOL + 1), ours), Some(Skew::HubNewer), "a newer protocol");
+        assert_eq!(skew("0.4.0", Some(PROTOCOL - 1), ours), Some(Skew::HubOlder), "an older protocol");
+        assert_eq!(skew("0.0.9", Some(1), ours), Some(Skew::HubOlder), "older than OLDEST_HUB");
+        assert_eq!(skew("dev", Some(1), ours), None, "not a version");
+
+        let cli = || "cargo install gh-live".to_string();
+        assert_eq!(hub_line("https://h.example", "0.4.0", Some(1), ours, cli), None);
+        assert_eq!(
+            hub_line("https://h.example", "0.5.0", Some(1), ours, cli).as_deref(),
+            Some("gh-live: the hub at https://h.example runs gh-live 0.5.0; this is 0.4.0. Update this CLI: cargo install gh-live")
+        );
+        assert_eq!(
+            hub_line("https://h.example", "0.0.9", None, ours, || unreachable!()).as_deref(),
+            Some("gh-live: the hub at https://h.example runs gh-live 0.0.9; this is 0.4.0. Update the hub: gh-live setup --deploy")
+        );
+        assert_eq!(
+            hub_line("https://h.example", "0.4.0", Some(0), ours, || unreachable!()).as_deref(),
+            Some("gh-live: the hub at https://h.example runs gh-live 0.4.0 (protocol 0); this is 0.4.0 (protocol 1). Update the hub: gh-live setup --deploy")
+        );
+    }
+
+    #[test]
+    fn the_hub_is_named_as_people_write_it() {
+        let base = |url: &str| Hub { stream: stream_url(url), key: None }.base();
+        assert_eq!(base("https://hooks.example.com/"), "https://hooks.example.com");
+        assert_eq!(base("http://localhost:8787"), "http://localhost:8787");
+        assert_eq!(base("wss://hooks.example.com/github/stream"), "https://hooks.example.com");
+    }
+
+    #[test]
+    fn a_copy_not_from_npm_is_told_how_it_is_updated() {
+        let home = Path::new("/home/u/.cargo");
+        assert_eq!(origin(Path::new("/home/u/.cargo/bin/gh-live"), Some(home)), Origin::Cargo);
+        assert_eq!(origin(Path::new("/opt/rust/bin/gh-live"), Some(Path::new("/opt/rust"))), Origin::Cargo, "CARGO_HOME");
+        assert_eq!(origin(Path::new("/root/.cargo/bin/gh-live"), None), Origin::Cargo, "~/.cargo by its name");
+        assert_eq!(origin(Path::new("/home/u/.local/share/gh/extensions/gh-live/gh-live"), Some(home)), Origin::GhExtension);
+        #[cfg(windows)]
+        {
+            assert_eq!(origin(Path::new(r"C:\Users\u\AppData\Local\GitHub CLI\extensions\gh-live\gh-live.exe"), None), Origin::GhExtension);
+            assert_eq!(origin(Path::new(r"C:\Users\u\.cargo\bin\gh-live.exe"), None), Origin::Cargo);
+        }
+        assert_eq!(origin(Path::new("/home/u/src/gh-live/cli/target/release/gh-live"), Some(home)), Origin::Other);
+        assert_eq!(origin(Path::new("/usr/local/bin/gh-live"), Some(home)), Origin::Other);
+
+        let exe = Path::new("/x/gh-live");
+        assert_eq!(not_from_npm(Origin::Cargo, exe, None), "gh-live upgrade: this gh-live was installed with cargo, which updates it:\n  cargo install gh-live");
+        assert_eq!(not_from_npm(Origin::Cargo, exe, Some("v0.5.0")), "gh-live upgrade: this gh-live was installed with cargo, which updates it:\n  cargo install gh-live --version 0.5.0");
+        assert_eq!(not_from_npm(Origin::Cargo, exe, Some("next")), not_from_npm(Origin::Cargo, exe, None), "a dist-tag means nothing to cargo");
+        assert_eq!(
+            not_from_npm(Origin::GhExtension, exe, None),
+            "gh-live upgrade: this gh-live is the GitHub CLI extension, which gh updates (add --dry-run to only check):\n  gh extension upgrade live"
+        );
+        assert!(not_from_npm(Origin::GhExtension, exe, Some("0.5.0")).ends_with("gh extension remove live && gh extension install snomiao/gh-live --pin v0.5.0"));
+        assert!(not_from_npm(Origin::Other, exe, None).starts_with("gh-live upgrade: this gh-live (/x/gh-live) is not an npm, cargo or GitHub CLI install"));
     }
 
     #[test]

@@ -9,10 +9,10 @@ The hub has three endpoints:
 - `GET /github/stream` is a WebSocket for clients.
 - `POST /mcp` serves MCP.
 
-`GET /` is a health check:
+`GET /` is a health check. It shows the hub's version (also under the old name `ghwh`) and its stream protocol:
 
 ```json
-{"gh-live":"0.4.0","ghwh":"0.4.0","secrets":{"GITHUB_WEBHOOK_SECRET":true,"STREAM_KEY":true},"publicEvents":false}
+{"gh-live":"0.4.0","ghwh":"0.4.0","protocol":1,"secrets":{"GITHUB_WEBHOOK_SECRET":true,"STREAM_KEY":true},"publicEvents":false}
 ```
 
 ## Access
@@ -41,7 +41,7 @@ The hub then sends:
 
 ```json
 {"type":"event","seq":41,"event":{"kind":"pr","action":"opened","repo":"acme/app",…}}
-{"type":"hello","last":57,"first":1,"more":false}
+{"type":"hello","last":57,"first":1,"more":false,"version":"0.4.0","protocol":1}
 {"type":"event","seq":58,"event":{…}}
 ```
 
@@ -56,11 +56,28 @@ The events before `hello` are the replay; the ones after it arrive live.
   `false` means you have every event you can see through `last`, so set `since = max(since, last)`.
   Filtering is per client, so `last` can be above the last event you got.
 - `last < since` means the hub's log was reset (for example, a new deployment). Start over from 0.
+- `version`, `protocol`: see [Versions](#versions).
 
 The client can send `ping` (text) at any time and the hub answers `pong`; send one every 30s or so to keep
 proxies from closing the socket. Close codes:
 - 4001: unauthorized, or no first frame within 5s.
 - 1013: too many keyless clients right now.
+
+### Versions
+
+The hub and its clients say which version they run when they connect:
+- **The client** may send `User-Agent: gh-live/<version>` with the WebSocket request; `gh-live` does. The hub
+  takes requests with or without it.
+- **The hub** answers with its gh-live version and its stream protocol, in the 101 response's headers
+  (`x-gh-live-version`, `x-gh-live-protocol`) and in `hello` (`version`, `protocol`). A client sees the
+  headers before any event, and `hello` even where a proxy drops headers. Hubs older than these fields send
+  neither; they speak protocol 1.
+
+`protocol` is one number, raised whenever behaviour on the wire changes. **Upgrade the hub first:** a hub keeps
+serving older clients. `gh-live` says on stderr, once per run, which side to update:
+- the hub, when it speaks an older protocol, or is older than the oldest hub this CLI works with
+  (`gh-live setup --deploy` redeploys it);
+- itself, when the hub runs a newer version.
 
 ## MCP: `POST https://<hub>/mcp`
 
