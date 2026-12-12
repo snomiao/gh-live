@@ -132,7 +132,9 @@ An agent running under agent-yes can start the pipe itself. Its own pid is in `$
 ay codex "run 'gh-live tail --last 3 --text | ay send \"\$AGENT_YES_PID\" --force --stdin --lines --remark \"Source: gh-live\"' in the background, then explain each message as it arrives"
 ```
 
-`tail` follows by itself (there is no `-f`), and `--stdin --lines` is what lets a never-ending pipe through. The
+`tail` follows by itself (there is no `-f`), and `--stdin --lines` is what lets a never-ending pipe through. `$AGENT_YES_PID` can be
+stale in a Claude Code session (check `kill -0 "$AGENT_YES_PID"`); there, use the Monitor tool (it stops after 30 minutes, so re-arm it) or a
+background `gh-live wait --state FILE -t 600` loop instead. The
 [`watch-github` skill](skills/watch-github/SKILL.md) teaches an agent this and the other ways to read events.
 
 ### Skip your own events
