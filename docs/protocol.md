@@ -46,12 +46,14 @@ The client sends one frame first. Leave `auth` out for keyless access:
 The hub then sends:
 
 ```json
-{"type":"event","seq":41,"event":{"kind":"pr","action":"opened","repo":"acme/app",…}}
+{"type":"event","seq":41,"at":1797033600000,"event":{"kind":"pr","action":"opened","repo":"acme/app",…}}
 {"type":"hello","last":57,"first":1,"more":false,"version":"0.4.0","protocol":1,"epoch":"3f9c1a07b2e84d5516aa90cd"}
-{"type":"event","seq":58,"event":{…}}
+{"type":"event","seq":58,"at":1797033660000,"event":{…}}
 ```
 
-The events before `hello` are the replay; the ones after it arrive live.
+The events before `hello` are the replay; the ones after it arrive live. `at` is when the hub received the event
+(unix milliseconds). It is the only time the hub keeps for every kind of event, and it lets a client ask for "the last
+30 minutes": connect with `since: 0` and drop what is older. Hubs from before 0.4.2 do not send it.
 
 ### hello
 
