@@ -1,6 +1,6 @@
 [package]
 name = "gh-live"
-version = "0.4.0"
+version = "0.4.1"
 edition = "2021"
 rust-version = "1.80"
 description = "GitHub webhook events (PRs, issues, comments, reviews, CI, pushes) live as JSON lines, for agents and scripts. Formerly ghwh."
