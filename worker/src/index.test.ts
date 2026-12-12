@@ -80,7 +80,7 @@ test("the stream: the 101 response and hello carry the version and protocol, wit
     await env.HUB.get().webSocketMessage(ws, JSON.stringify({ auth: "k", since: 0, all: true }));
     expect(ws.closed).toBeNull();
     expect(ws.sent.map(m => JSON.parse(m))).toEqual([
-      { type: "event", seq: 1, event: { kind: "pr", action: "opened", repo: "acme/app", private: true, sender: "bob" } },
+      { type: "event", seq: 1, at: expect.any(Number), event: { kind: "pr", action: "opened", repo: "acme/app", private: true, sender: "bob" } },
       { type: "hello", last: 1, first: 1, more: false, version: VERSION, protocol: PROTOCOL, epoch: expect.any(String) },
     ]);
   }

@@ -27,7 +27,7 @@ mod render;
 mod update_check;
 
 use clap::{Args, Parser, Subcommand};
-use hubstream::{config_path, follow, hub, session, write_state, Fail, Frame, Hub, NOW, VERSION};
+use hubstream::{config_path, follow, hub, session, write_state, Fail, Frame, Hub, Since, NOW, VERSION};
 use serde_json::Value;
 use std::ffi::OsString;
 use std::io::{IsTerminal, Write};
@@ -87,9 +87,9 @@ enum Cmd {
     List {
         #[command(flatten)]
         filter: Filter,
-        /// Only events after this seq.
-        #[arg(long, default_value_t = 0)]
-        since: u64,
+        /// Only events after this: an event number, how long ago (30m, -30m, 2h, 1d) or a time (2026-12-12T09:30:00Z).
+        #[arg(long, default_value = "0", allow_hyphen_values = true)]
+        since: Since,
         /// At most this many (the newest).
         #[arg(long, default_value_t = 50)]
         limit: usize,
@@ -136,9 +136,14 @@ enum ShimCmd {
 struct Run {
     #[command(flatten)]
     filter: Filter,
-    /// Start after this seq (0 = everything the hub still keeps). Default: from now, or from --state.
-    #[arg(long)]
-    since: Option<u64>,
+    /// Start after this: an event number (0 = everything the hub still keeps), how long ago (30m, -30m, 2h, 1d) or a
+    /// time (2026-12-12T09:30:00Z). Default: from now, or from --state. Times need a hub that sends them.
+    #[arg(long, allow_hyphen_values = true)]
+    since: Option<Since>,
+    /// Start with the newest N matching events the hub kept and say how many older ones were left out, then follow.
+    /// A saved --state position wins over it; it cannot be combined with --since.
+    #[arg(long, value_name = "N", conflicts_with = "since")]
+    last: Option<usize>,
     /// File holding the last handled seq; read at start, updated after every printed event.
     #[arg(long)]
     state: Option<PathBuf>,
@@ -538,11 +543,21 @@ async fn real_main(cli: Cli) -> Result<i32, Fail> {
         Cmd::List { filter, since, limit } => {
             let mut rows: Vec<(u64, Value)> = Vec::new();
             let deadline = Some(Instant::now() + Duration::from_secs(30));
-            let mut since = since;
+            let (mut since, cutoff) = since.resolve(hubstream::now_ms());
+            let mut warned_at = false;
             loop {
                 let (mut done, mut reset) = (false, false);
                 let ok = session(&hub, since, deadline, &mut |f| match f {
-                    Frame::Event(seq, ev) => { since = since.max(seq); if filter.matches(&ev) { rows.push((seq, ev)); } true }
+                    Frame::Event(seq, ev, at) => {
+                        since = since.max(seq);
+                        match (cutoff, at) {
+                            (Some(c), Some(t)) if t < c => return true,
+                            (Some(_), None) if !warned_at => { eprintln!("{}", hubstream::NO_TIMES); warned_at = true; }
+                            _ => {}
+                        }
+                        if filter.matches(&ev) { rows.push((seq, ev)); }
+                        true
+                    }
                     Frame::Hello { last, more, .. } => { reset = since > last && rows.is_empty(); done = !more; false }
                 })
                 .await?;
@@ -551,6 +566,10 @@ async fn real_main(cli: Cli) -> Result<i32, Fail> {
                 if done { break; }
             }
             let skip = rows.len().saturating_sub(limit);
+            if skip > 0 {
+                let total = rows.len();
+                hubstream::note(filter.text, &format!("gh-live: showing the newest {limit} of {total} matching events (--limit {total} shows all)"));
+            }
             for (seq, ev) in &rows[skip..] { if let Err(e) = emit(&filter.render(*seq, ev)) { return Ok(write_failed(&e)); } }
             Ok(0)
         }
@@ -573,6 +592,16 @@ async fn real_main(cli: Cli) -> Result<i32, Fail> {
 mod tests {
     use super::*;
     use serde_json::json;
+
+    #[test]
+    fn last_takes_a_count_and_not_a_since() {
+        let run = |args: &[&str]| Cli::try_parse_from(["gh-live", "tail"].iter().chain(args)).map(|c| match c.cmd { Cmd::Tail(r) => r, _ => panic!("not tail") });
+        assert_eq!(run(&["--last", "10"]).unwrap().last, Some(10));
+        assert_eq!(run(&[]).unwrap().last, None);
+        assert!(run(&["--last", "ten"]).is_err());
+        assert!(run(&["--last", "10", "--since", "30m"]).is_err(), "a count and a start point are two ways to say where to begin");
+        assert_eq!(run(&["--last", "5", "--state", "/tmp/x"]).unwrap().last, Some(5));
+    }
 
     #[test]
     fn filters() {

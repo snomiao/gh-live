@@ -5,7 +5,8 @@
 //                          X-GitHub-Delivery (the last KEEP of them).
 //   GET  /github/stream    WebSocket. First frame {"auth": STREAM_KEY, "since": <seq>, "all": true};
 //                          the hub replays newer events, sends {"type":"hello","last":N,"first":M,"more":bool,
-//                          "version":V,"protocol":P,"epoch":E}, then pushes each new one as {"type":"event","seq":N,"event":{…}}.
+//                          "version":V,"protocol":P,"epoch":E}, then pushes each new one as {"type":"event","seq":N,"at":MS,"event":{…}}
+//                          (at: when the hub received it, unix ms).
 //                          The 101 response carries the version and protocol too (x-gh-live-version,
 //                          x-gh-live-protocol). Clients may say theirs (gh-live sends User-Agent: gh-live/<version>).
 //                          - Without "all": only the classic kinds (PR/issue lifecycle, ping).
@@ -154,10 +155,10 @@ export class Hub extends DurableObject<Env> {
     // slip in between the replay and the hello: a client told more=false has all it can see up to `last`.
     const since = Number.isFinite(hello.since) ? Number(hello.since) : 0;
     let sent = 0, more = false;
-    for (const r of this.ctx.storage.sql.exec<{ seq: number; body: string }>("SELECT seq, body FROM events WHERE seq > ? ORDER BY seq", since)) {
+    for (const r of this.ctx.storage.sql.exec<{ seq: number; at: number; body: string }>("SELECT seq, at, body FROM events WHERE seq > ? ORDER BY seq", since)) {
       if (!visible(att, JSON.parse(r.body))) continue;
       if (sent === REPLAY) { more = true; break; }
-      ws.send(frame(r.seq, r.body));
+      ws.send(frame(r.seq, r.at, r.body));
       sent++;
     }
     ws.send(helloFrame(this.last(), this.first(), more, this.epoch, VERSION, PROTOCOL));
@@ -173,12 +174,13 @@ export class Hub extends DurableObject<Env> {
   /** Store one event (once per delivery id) and push it to every authenticated socket and waiter. */
   async record(delivery: string, ev: HookEvent): Promise<number | null> {
     const body = JSON.stringify(ev);
-    const row = this.ctx.storage.sql.exec<{ seq: number }>("INSERT OR IGNORE INTO events (delivery, at, body) VALUES (?, ?, ?) RETURNING seq", delivery, Date.now(), body).toArray()[0];
+    const at = Date.now();
+    const row = this.ctx.storage.sql.exec<{ seq: number }>("INSERT OR IGNORE INTO events (delivery, at, body) VALUES (?, ?, ?) RETURNING seq", delivery, at, body).toArray()[0];
     if (!row) return null;
     this.ctx.storage.sql.exec("DELETE FROM events WHERE seq <= ?", row.seq - KEEP);
     for (const ws of this.ctx.getWebSockets()) {
       const a = ws.deserializeAttachment() as Att;
-      if (a.authed && visible(a, ev)) { try { ws.send(frame(row.seq, body)); } catch { /* closing */ } }
+      if (a.authed && visible(a, ev)) { try { ws.send(frame(row.seq, at, body)); } catch { /* closing */ } }
     }
     for (const wake of this.waiters) wake();
     return row.seq;
@@ -223,4 +225,4 @@ export class Hub extends DurableObject<Env> {
   }
 }
 
-const frame = (seq: number, body: string) => `{"type":"event","seq":${seq},"event":${body}}`;
+const frame = (seq: number, at: number, body: string) => `{"type":"event","seq":${seq},"at":${at},"event":${body}}`;

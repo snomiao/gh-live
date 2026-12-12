@@ -677,7 +677,7 @@ async fn stream_loop(hub: &Hub, since0: u64, tx: mpsc::Sender<WakeMsg>) {
         let connected = std::time::Instant::now();
         let mut on_frame = |f: Frame| {
             match f {
-                Frame::Event(seq, ev) => {
+                Frame::Event(seq, ev, _) => {
                     if since != hubstream::NOW && seq <= since { return true; }
                     since = seq;
                     push(&tx, &mut lost, WakeMsg::Event { seq, ev });

@@ -136,7 +136,8 @@ pub(crate) fn write_state(p: &Path, seq: u64) -> std::io::Result<()> {
 
 /// What a connection reports back to the caller.
 pub(crate) enum Frame {
-    Event(u64, Value),
+    /// seq, the event, and when the hub received it (unix ms; None from a hub that does not send times yet).
+    Event(u64, Value, Option<u64>),
     /// `epoch` is None on a hub that does not send one yet.
     Hello { last: u64, first: u64, more: bool, epoch: Option<String> },
 }
@@ -145,7 +146,7 @@ pub(crate) enum Frame {
 /// (an older hub sends none). Anything else (pong, unknown types) is None.
 fn decode(v: &Value) -> Option<Frame> {
     match v.get("type").and_then(Value::as_str)? {
-        "event" => Some(Frame::Event(v.get("seq").and_then(Value::as_u64)?, v.get("event")?.clone())),
+        "event" => Some(Frame::Event(v.get("seq").and_then(Value::as_u64)?, v.get("event")?.clone(), v.get("at").and_then(Value::as_u64))),
         "hello" => Some(Frame::Hello {
             last: v.get("last").and_then(Value::as_u64).unwrap_or(0),
             first: v.get("first").and_then(Value::as_u64).unwrap_or(0),
@@ -217,10 +218,26 @@ pub(crate) async fn session_with(hub: &Hub, since: u64, touch: bool, deadline: O
     }
 }
 
+/// A line about the stream itself (not an event). Readable output carries it on stdout, where whoever reads the events
+/// sees it; JSON lines stay events only, so it goes to stderr there.
+pub(crate) fn note(text_mode: bool, line: &str) {
+    if text_mode { let _ = crate::emit(line); } else { eprintln!("{line}"); }
+}
+
 /// Keep a stream going across reconnects. `on` gets (seq, event) for new matching events and returns
 /// false to stop. Returns Ok(true) when `on` stopped it, Ok(false) at the deadline.
 pub(crate) async fn follow(hub: &Hub, run: &crate::Run, deadline: Option<Instant>, mut on: impl FnMut(u64, &Value) -> bool) -> Result<bool, Fail> {
-    let mut since = run.since.or_else(|| run.state.as_deref().and_then(read_state)).unwrap_or(NOW);
+    let (mut since, cutoff) = match run.since {
+        Some(s) => s.resolve(now_ms()),
+        None => (run.state.as_deref().and_then(read_state).unwrap_or(NOW), None),
+    };
+    // --last N: replay everything the hub kept, hold the matching events back until the replay is complete, then print
+    // the newest N (after saying how many older ones are left out) and carry on live. A saved --state position wins.
+    let last_n = run.last.filter(|_| run.since.is_none() && run.state.as_deref().and_then(read_state).is_none());
+    if last_n.is_some() { since = 0; }
+    let mut pending: Vec<(u64, Value)> = Vec::new();
+    let mut buffering = last_n.is_some();
+    let mut warned_at = false;
     let mut backoff = 1u64;
     let mut warned_gap = false;
     loop {
@@ -237,13 +254,33 @@ pub(crate) async fn follow(hub: &Hub, run: &crate::Run, deadline: Option<Instant
                         warned_gap = true;
                     }
                     if since == NOW { since = last; }
-                    else if since > last { eprintln!("gh-live: the hub's log restarted (at {last}, we were at {since}); reading it from the start"); since = 0; again = true; return false; }
+                    else if since > last { eprintln!("gh-live: the hub's log restarted (at {last}, we were at {since}); reading it from the start"); since = 0; pending.clear(); again = true; return false; }
                     else if more { again = true; return false; } // replay was capped: fetch the rest
                     else { since = since.max(last); } // seen everything visible up to `last`
+                    if buffering && !more {
+                        buffering = false;
+                        let (n, total) = (last_n.unwrap_or(0), pending.len());
+                        if total > n {
+                            note(run.filter.text, &format!("gh-live: showing the last {n} of {total} matching events (--last {total} shows all, or --since=-2h by age)"));
+                        }
+                        for (seq, ev) in pending.drain(total.saturating_sub(n)..) {
+                            if !on(seq, &ev) { stop = true; return false; }
+                        }
+                        pending.clear();
+                    }
                 }
-                Frame::Event(seq, ev) => {
+                Frame::Event(seq, ev, at) => {
                     if since != NOW && seq <= since { return true; }
                     since = seq;
+                    if let Some(c) = cutoff {
+                        match at {
+                            Some(t) if t < c => return true, // older than --since
+                            Some(_) => {}
+                            None if !warned_at => { eprintln!("{NO_TIMES}"); warned_at = true; }
+                            None => {}
+                        }
+                    }
+                    if buffering { if run.filter.matches(&ev) { pending.push((seq, ev)); } return true; }
                     if run.filter.matches(&ev) && !on(seq, &ev) { stop = true; return false; }
                 }
             }
@@ -359,6 +396,61 @@ fn compare_versions(a: &str, b: &str) -> Option<std::cmp::Ordering> {
     Some(Equal)
 }
 
+/// What `--since` takes: an event number, how long ago (`30m`, `-30m`, `2h`, `1d`, `1w`), or a time
+/// (`2026-12-12`, `2026-12-12T09:30:00Z`, UTC when no offset is given for a bare date).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) enum Since {
+    Seq(u64),
+    /// Seconds before now.
+    Ago(u64),
+    /// Unix milliseconds.
+    At(u64),
+}
+
+/// Said once when a time-based `--since` meets a hub that does not send event times: it shows everything it kept.
+pub(crate) const NO_TIMES: &str = "gh-live: this hub does not send event times yet, so --since TIME shows everything it kept (redeploy it: gh-live setup --deploy)";
+
+const SINCE_HELP: &str = "expected an event number (1480), how long ago (30m, 2h, 1d) or a time (2026-12-12 or 2026-12-12T09:30:00Z)";
+
+impl std::str::FromStr for Since {
+    type Err = String;
+    fn from_str(s: &str) -> Result<Self, String> {
+        let t = s.trim();
+        if let Ok(n) = t.parse::<u64>() { return Ok(Since::Seq(n)); }
+        // "-30m" and "30m" both mean 30 minutes ago.
+        let d = t.strip_prefix('-').unwrap_or(t);
+        let split = d.find(|c: char| !c.is_ascii_digit()).unwrap_or(d.len());
+        if split > 0 && split < d.len() {
+            let (num, unit) = d.split_at(split);
+            let mult = match unit { "s" => Some(1u64), "m" | "min" => Some(60), "h" => Some(3600), "d" => Some(86_400), "w" => Some(604_800), _ => None };
+            if let (Some(m), Ok(n)) = (mult, num.parse::<u64>()) {
+                return n.checked_mul(m).map(Since::Ago).ok_or_else(|| format!("{t:?} is too long ago; {SINCE_HELP}"));
+            }
+        }
+        let full = if t.len() == 10 && t.as_bytes()[4] == b'-' { format!("{t}T00:00:00Z") } else { t.to_string() };
+        match crate::render::time::parse_rfc3339(&full) {
+            Some(secs) if secs >= 0 => Ok(Since::At(secs as u64 * 1000)),
+            _ => Err(SINCE_HELP.to_string()),
+        }
+    }
+}
+
+impl Since {
+    /// (the seq to ask the hub for, the oldest time to show). A time or an age asks for everything the hub kept
+    /// and drops older events here, since the hub numbers events but does not search by time.
+    pub(crate) fn resolve(self, now_ms: u64) -> (u64, Option<u64>) {
+        match self {
+            Since::Seq(n) => (n, None),
+            Since::Ago(secs) => (0, Some(now_ms.saturating_sub(secs.saturating_mul(1000)))),
+            Since::At(ms) => (0, Some(ms)),
+        }
+    }
+}
+
+pub(crate) fn now_ms() -> u64 {
+    std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_millis() as u64).unwrap_or(0)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -402,6 +494,27 @@ mod tests {
     }
 
     #[test]
+    fn since_takes_a_seq_an_age_or_a_time() {
+        let p = |s: &str| s.parse::<Since>();
+        assert_eq!(p("1480"), Ok(Since::Seq(1480)));
+        assert_eq!(p("0"), Ok(Since::Seq(0)));
+        assert_eq!(p("-30m"), Ok(Since::Ago(1800)));
+        assert_eq!(p("30m"), Ok(Since::Ago(1800)));
+        assert_eq!(p("2h"), Ok(Since::Ago(7200)));
+        assert_eq!(p("1d"), Ok(Since::Ago(86_400)));
+        assert_eq!(p("1w"), Ok(Since::Ago(604_800)));
+        assert_eq!(p("90s"), Ok(Since::Ago(90)));
+        assert_eq!(p("2026-12-12"), Ok(Since::At(1_797_033_600_000)));
+        assert_eq!(p("2026-12-12T09:30:00Z"), Ok(Since::At(1_797_067_800_000)));
+        assert_eq!(p("2026-12-12T18:30:00+09:00"), Ok(Since::At(1_797_067_800_000)));
+        for bad in ["", "m", "-", "30x", "30 m", "yesterday", "2026-13-01", "99999999999999999999h"] { assert!(p(bad).is_err(), "{bad:?}"); }
+        assert_eq!(Since::Seq(7).resolve(1_000_000), (7, None));
+        assert_eq!(Since::Ago(1800).resolve(10_000_000), (0, Some(8_200_000)));
+        assert_eq!(Since::Ago(1800).resolve(5), (0, Some(0)));
+        assert_eq!(Since::At(42).resolve(1), (0, Some(42)));
+    }
+
+    #[test]
     fn frames_decode_with_and_without_an_epoch() {
         let hello = |v: Value| match decode(&v) {
             Some(Frame::Hello { first, last, more, epoch }) => (first, last, more, epoch),
@@ -410,7 +523,8 @@ mod tests {
         assert_eq!(hello(json!({"type":"hello","first":3,"last":9,"more":true,"epoch":"e1"})), (3, 9, true, Some("e1".into())));
         assert_eq!(hello(json!({"type":"hello","first":3,"last":9,"more":false})), (3, 9, false, None)); // an older hub
         assert_eq!(hello(json!({"type":"hello"})), (0, 0, false, None));
-        assert!(matches!(decode(&json!({"type":"event","seq":4,"event":{"kind":"touch"}})), Some(Frame::Event(4, e)) if e["kind"] == "touch"));
+        assert!(matches!(decode(&json!({"type":"event","seq":4,"event":{"kind":"touch"}})), Some(Frame::Event(4, e, None)) if e["kind"] == "touch"));
+        assert!(matches!(decode(&json!({"type":"event","seq":4,"at":1700000000000u64,"event":{}})), Some(Frame::Event(4, _, Some(1700000000000)))));
         assert!(decode(&json!({"type":"event","seq":4})).is_none());
         assert!(decode(&json!({"type":"event","event":{}})).is_none());
         assert!(decode(&json!({"type":"other"})).is_none());

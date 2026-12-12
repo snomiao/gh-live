@@ -49,6 +49,7 @@ Then:
 ```sh
 gh-live watch owner/name                         # watch a repo's events live, one line each
 gh-live tail --text                              # watch every repo's events
+gh-live tail --since=-30m --text                  # what happened in the last 30 minutes, then keep watching (also 2h, 1d, 2026-12-12T09:00:00Z, or an event number)
 gh-live wait --state ~/.gh-live/my-agent -t 600  # block until the next event; exit 124 on timeout
 gh-live list --kind check --limit 5              # recent CI results
 ```
