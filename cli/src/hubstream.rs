@@ -218,6 +218,12 @@ pub(crate) async fn session_with(hub: &Hub, since: u64, touch: bool, deadline: O
     }
 }
 
+/// A line about the stream itself (not an event). Readable output carries it on stdout, where whoever reads the events
+/// sees it; JSON lines stay events only, so it goes to stderr there.
+pub(crate) fn note(text_mode: bool, line: &str) {
+    if text_mode { let _ = crate::emit(line); } else { eprintln!("{line}"); }
+}
+
 /// Keep a stream going across reconnects. `on` gets (seq, event) for new matching events and returns
 /// false to stop. Returns Ok(true) when `on` stopped it, Ok(false) at the deadline.
 pub(crate) async fn follow(hub: &Hub, run: &crate::Run, deadline: Option<Instant>, mut on: impl FnMut(u64, &Value) -> bool) -> Result<bool, Fail> {
@@ -225,6 +231,12 @@ pub(crate) async fn follow(hub: &Hub, run: &crate::Run, deadline: Option<Instant
         Some(s) => s.resolve(now_ms()),
         None => (run.state.as_deref().and_then(read_state).unwrap_or(NOW), None),
     };
+    // --last N: replay everything the hub kept, hold the matching events back until the replay is complete, then print
+    // the newest N (after saying how many older ones are left out) and carry on live. A saved --state position wins.
+    let last_n = run.last.filter(|_| run.since.is_none() && run.state.as_deref().and_then(read_state).is_none());
+    if last_n.is_some() { since = 0; }
+    let mut pending: Vec<(u64, Value)> = Vec::new();
+    let mut buffering = last_n.is_some();
     let mut warned_at = false;
     let mut backoff = 1u64;
     let mut warned_gap = false;
@@ -242,9 +254,20 @@ pub(crate) async fn follow(hub: &Hub, run: &crate::Run, deadline: Option<Instant
                         warned_gap = true;
                     }
                     if since == NOW { since = last; }
-                    else if since > last { eprintln!("gh-live: the hub's log restarted (at {last}, we were at {since}); reading it from the start"); since = 0; again = true; return false; }
+                    else if since > last { eprintln!("gh-live: the hub's log restarted (at {last}, we were at {since}); reading it from the start"); since = 0; pending.clear(); again = true; return false; }
                     else if more { again = true; return false; } // replay was capped: fetch the rest
                     else { since = since.max(last); } // seen everything visible up to `last`
+                    if buffering && !more {
+                        buffering = false;
+                        let (n, total) = (last_n.unwrap_or(0), pending.len());
+                        if total > n {
+                            note(run.filter.text, &format!("gh-live: showing the last {n} of {total} matching events (--last {total} shows all, or --since=-2h by age)"));
+                        }
+                        for (seq, ev) in pending.drain(total.saturating_sub(n)..) {
+                            if !on(seq, &ev) { stop = true; return false; }
+                        }
+                        pending.clear();
+                    }
                 }
                 Frame::Event(seq, ev, at) => {
                     if since != NOW && seq <= since { return true; }
@@ -257,6 +280,7 @@ pub(crate) async fn follow(hub: &Hub, run: &crate::Run, deadline: Option<Instant
                             None => {}
                         }
                     }
+                    if buffering { if run.filter.matches(&ev) { pending.push((seq, ev)); } return true; }
                     if run.filter.matches(&ev) && !on(seq, &ev) { stop = true; return false; }
                 }
             }

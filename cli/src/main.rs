@@ -140,6 +140,10 @@ struct Run {
     /// time (2026-12-12T09:30:00Z). Default: from now, or from --state. Times need a hub that sends them.
     #[arg(long, allow_hyphen_values = true)]
     since: Option<Since>,
+    /// Start with the newest N matching events the hub kept and say how many older ones were left out, then follow.
+    /// A saved --state position wins over it; it cannot be combined with --since.
+    #[arg(long, value_name = "N", conflicts_with = "since")]
+    last: Option<usize>,
     /// File holding the last handled seq; read at start, updated after every printed event.
     #[arg(long)]
     state: Option<PathBuf>,
@@ -562,6 +566,10 @@ async fn real_main(cli: Cli) -> Result<i32, Fail> {
                 if done { break; }
             }
             let skip = rows.len().saturating_sub(limit);
+            if skip > 0 {
+                let total = rows.len();
+                hubstream::note(filter.text, &format!("gh-live: showing the newest {limit} of {total} matching events (--limit {total} shows all)"));
+            }
             for (seq, ev) in &rows[skip..] { if let Err(e) = emit(&filter.render(*seq, ev)) { return Ok(write_failed(&e)); } }
             Ok(0)
         }
@@ -584,6 +592,16 @@ async fn real_main(cli: Cli) -> Result<i32, Fail> {
 mod tests {
     use super::*;
     use serde_json::json;
+
+    #[test]
+    fn last_takes_a_count_and_not_a_since() {
+        let run = |args: &[&str]| Cli::try_parse_from(["gh-live", "tail"].iter().chain(args)).map(|c| match c.cmd { Cmd::Tail(r) => r, _ => panic!("not tail") });
+        assert_eq!(run(&["--last", "10"]).unwrap().last, Some(10));
+        assert_eq!(run(&[]).unwrap().last, None);
+        assert!(run(&["--last", "ten"]).is_err());
+        assert!(run(&["--last", "10", "--since", "30m"]).is_err(), "a count and a start point are two ways to say where to begin");
+        assert_eq!(run(&["--last", "5", "--state", "/tmp/x"]).unwrap().last, Some(5));
+    }
 
     #[test]
     fn filters() {
