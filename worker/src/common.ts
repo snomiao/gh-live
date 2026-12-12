@@ -2,7 +2,7 @@
 import type { HookEvent } from "./events.ts";
 import type { Hub } from "./index.ts";
 
-export const VERSION = "0.4.0"; // stamped from cli/Cargo.toml by scripts/build-npm.ts
+export const VERSION = "0.4.1"; // stamped from cli/Cargo.toml by scripts/build-npm.ts
 /**
  * The stream protocol (docs/protocol.md), one number raised whenever behaviour on the wire changes; the CLI has
  * the same. The hub serves older clients, so it is upgraded first.
