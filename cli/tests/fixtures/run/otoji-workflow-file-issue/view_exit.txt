@@ -1,0 +1,7 @@
+
+X release-plz-2026-12-11T09-31-45Z rust-npm-release snomiao/otoji#177 · 48755323884
+Triggered via pull_request about 5 hours ago
+
+X This run likely failed because of a workflow file issue.
+
+For more information, see: https://github.com/snomiao/otoji/actions/runs/48755323884

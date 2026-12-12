@@ -1,0 +1,223 @@
+{
+ "repo": "snomiao/otoji",
+ "rest": {
+  "repos/snomiao/otoji/actions/runs?per_page=6&exclude_pull_requests=true&status=failure": {
+   "total_count": 478,
+   "workflow_runs": [
+    {
+     "conclusion": "failure",
+     "created_at": "2026-12-11T09:34:15Z",
+     "display_title": "chore: release v0.2.1",
+     "event": "pull_request",
+     "head_branch": "release-plz-2026-12-11T09-31-45Z",
+     "head_commit": {
+      "message": "chore: release v0.2.1"
+     },
+     "head_repository": {
+      "name": "otoji",
+      "owner": {
+       "login": "snomiao"
+      }
+     },
+     "head_sha": "08668f19cb63aef05377855f483ff384ac6da51c",
+     "html_url": "https://github.com/snomiao/otoji/actions/runs/48755323884",
+     "id": 48755323884,
+     "name": "rust-npm-release",
+     "run_attempt": 1,
+     "run_number": 13,
+     "run_started_at": "2026-12-11T09:34:15Z",
+     "status": "completed",
+     "updated_at": "2026-12-11T09:34:16Z",
+     "workflow_id": 447505040
+    },
+    {
+     "conclusion": "failure",
+     "created_at": "2026-12-11T09:34:14Z",
+     "display_title": "chore: release v0.2.1",
+     "event": "pull_request",
+     "head_branch": "release-plz-2026-12-11T09-31-45Z",
+     "head_commit": {
+      "message": "chore: release v0.2.1"
+     },
+     "head_repository": {
+      "name": "otoji",
+      "owner": {
+       "login": "snomiao"
+      }
+     },
+     "head_sha": "08668f19cb63aef05377855f483ff384ac6da51c",
+     "html_url": "https://github.com/snomiao/otoji/actions/runs/48755322984",
+     "id": 48755322984,
+     "name": "ci",
+     "run_attempt": 1,
+     "run_number": 684,
+     "run_started_at": "2026-12-11T09:34:14Z",
+     "status": "completed",
+     "updated_at": "2026-12-11T09:34:16Z",
+     "workflow_id": 257756275
+    },
+    {
+     "conclusion": "failure",
+     "created_at": "2026-12-11T09:32:38Z",
+     "display_title": "release",
+     "event": "workflow_dispatch",
+     "head_branch": "main",
+     "head_commit": {
+      "message": "feat(cli): otoji is native on Windows arm64 (win32-arm64 build and platform package) (#176)"
+     },
+     "head_repository": {
+      "name": "otoji",
+      "owner": {
+       "login": "snomiao"
+      }
+     },
+     "head_sha": "b128a2b0d41619e7eb17e6f5c42cebea26a43b0b",
+     "html_url": "https://github.com/snomiao/otoji/actions/runs/48755068437",
+     "id": 48755068437,
+     "name": "release",
+     "run_attempt": 1,
+     "run_number": 558,
+     "run_started_at": "2026-12-11T09:32:38Z",
+     "status": "completed",
+     "updated_at": "2026-12-11T09:51:01Z",
+     "workflow_id": 257771460
+    },
+    {
+     "conclusion": "failure",
+     "created_at": "2026-12-11T09:05:17Z",
+     "display_title": "feat(cli): otoji is native on Windows arm64 (win32-arm64 build and platform package)",
+     "event": "pull_request",
+     "head_branch": "feat/win32-arm64-native",
+     "head_commit": {
+      "message": "ci(cli): name the Windows binary check for what it checks"
+     },
+     "head_repository": {
+      "name": "otoji",
+      "owner": {
+       "login": "snomiao"
+      }
+     },
+     "head_sha": "de110503852566a95881412a89abba847680dfc1",
+     "html_url": "https://github.com/snomiao/otoji/actions/runs/48750748355",
+     "id": 48750748355,
+     "name": "ci",
+     "run_attempt": 1,
+     "run_number": 680,
+     "run_started_at": "2026-12-11T09:05:17Z",
+     "status": "completed",
+     "updated_at": "2026-12-11T09:09:50Z",
+     "workflow_id": 257756275
+    },
+    {
+     "conclusion": "failure",
+     "created_at": "2026-12-11T09:05:17Z",
+     "display_title": "feat(cli): otoji is native on Windows arm64 (win32-arm64 build and platform package)",
+     "event": "pull_request",
+     "head_branch": "feat/win32-arm64-native",
+     "head_commit": {
+      "message": "ci(cli): name the Windows binary check for what it checks"
+     },
+     "head_repository": {
+      "name": "otoji",
+      "owner": {
+       "login": "snomiao"
+      }
+     },
+     "head_sha": "de110503852566a95881412a89abba847680dfc1",
+     "html_url": "https://github.com/snomiao/otoji/actions/runs/48750749006",
+     "id": 48750749006,
+     "name": "rust-npm-release",
+     "run_attempt": 1,
+     "run_number": 10,
+     "run_started_at": "2026-12-11T09:05:17Z",
+     "status": "completed",
+     "updated_at": "2026-12-11T09:13:17Z",
+     "workflow_id": 447505040
+    },
+    {
+     "conclusion": "failure",
+     "created_at": "2026-12-10T17:44:20Z",
+     "display_title": "chore: release v0.2.0",
+     "event": "pull_request",
+     "head_branch": "release-plz-2026-12-10T17-40-43Z",
+     "head_commit": {
+      "message": "chore: release v0.2.0"
+     },
+     "head_repository": {
+      "name": "otoji",
+      "owner": {
+       "login": "snomiao"
+      }
+     },
+     "head_sha": "2275bd4b80ff03ab4d704c37c036dae72f1e72e5",
+     "html_url": "https://github.com/snomiao/otoji/actions/runs/48607803413",
+     "id": 48607803413,
+     "name": "rust-npm-release",
+     "run_attempt": 1,
+     "run_number": 8,
+     "run_started_at": "2026-12-10T17:44:20Z",
+     "status": "completed",
+     "updated_at": "2026-12-10T17:44:21Z",
+     "workflow_id": 447505040
+    }
+   ]
+  },
+  "repos/snomiao/otoji/actions/workflows?per_page=100": {
+   "total_count": 13,
+   "workflows": [
+    {
+     "id": 257784701,
+     "name": "_build"
+    },
+    {
+     "id": 425082002,
+     "name": "Browser SDK compatibility"
+    },
+    {
+     "id": 257756275,
+     "name": "ci"
+    },
+    {
+     "id": 304796316,
+     "name": "deploy-web"
+    },
+    {
+     "id": 423526279,
+     "name": "Meeting transcript SDK"
+    },
+    {
+     "id": 422305279,
+     "name": "Standalone microphone"
+    },
+    {
+     "id": 424031635,
+     "name": "Private word audio SDK"
+    },
+    {
+     "id": 257771460,
+     "name": "release"
+    },
+    {
+     "id": 447505040,
+     "name": "rust-npm-release"
+    },
+    {
+     "id": 257762484,
+     "name": "smoke-published"
+    },
+    {
+     "id": 439284377,
+     "name": ".github/workflows/tray-instance.yml"
+    },
+    {
+     "id": 423495445,
+     "name": "Browser voiceprint SDK"
+    },
+    {
+     "id": 276617037,
+     "name": "Copilot code review"
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,36 @@
+
+✓ main release · 48754617857
+Triggered via push about 5 hours ago
+
+JOBS
+✓ release-plz (crates.io) in 1m58s (ID 149878775026)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run dtolnay/rust-toolchain@stable
+  ✓ Install build deps
+  ✓ Run release-plz/action@v0.5
+  - Auto-merge release PR
+  ✓ Run release-plz/action@v0.5
+  ✓ Extract published version
+  ✓ Version for npm
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+- build (ID 149879888970)
+- cli-build (ID 149879889889)
+- publish to npm (ID 149879890215)
+- publish otoji (native CLI) to npm (ID 149879890637)
+- cli-verify (ID 149879890879)
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+release-plz (crates.io): .github#3
+
+! install-action: cargo-semver-checks is supported but version 0.52 for 'x86_64_linux' is not supported (updating install-action might resolve this); fallback to cargo-binstall
+release-plz (crates.io): .github#72
+
+! install-action: cargo-semver-checks is supported but version 0.52 for 'x86_64_linux' is not supported (updating install-action might resolve this); fallback to cargo-binstall
+release-plz (crates.io): .github#72
+
+
+For more information about a job, try: gh run view --job=<job-id>
+View this run on GitHub: https://github.com/snomiao/otoji/actions/runs/48754617857

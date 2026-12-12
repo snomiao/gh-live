@@ -1,0 +1,30 @@
+15313	OPEN	Vuku B.ilim - Busrassahinn	needs-triage, suspected-spam	2026-12-11T09:31:50Z
+15311	OPEN	List issues within a given numerical range	needs-triage, gh-issue	2026-12-10T17:48:39Z
+15289	OPEN	gh pr merge --match-head-commit rejects abbreviated SHAs with a raw GraphQL error	bug, priority-3, gh-pr	2026-12-08T04:32:48Z
+15284	OPEN	Allow PR authors without write access to request Copilot reviews	enhancement, gh-pr	2026-12-07T22:09:45Z
+15280	OPEN	Add --pager flag to override pager behavior per-invocation	enhancement	2026-12-07T11:44:55Z
+15245	OPEN	Overview: client-side feature flags and multi-account PR stacks	enhancement, gh-auth	2026-12-09T16:55:29Z
+15229	OPEN	`gh ssh-key list` throws HTTP 404 errors	bug, priority-3, gh-ssh-key	2026-12-06T21:32:24Z
+15227	OPEN	git credential helper fails in Windows sandbox with NtCreateDirectoryObject access denied	more-info-needed, needs-triage, gh-auth	2026-12-03T21:43:02Z
+15211	OPEN	Add a gh command to apply PR review suggestions locally	enhancement, gh-pr	2026-12-02T04:09:23Z
+15188	OPEN	`gh search prs --locked=false` silently ignores the requested search filter	bug, priority-3, gh-search	2026-11-30T10:19:59Z
+15187	OPEN	`gh issue list --search` incorrectly rejects quoted search terms and negated PR qualifiers	bug, priority-3, gh-issue	2026-11-30T10:04:31Z
+15186	OPEN	`gh run watch` drops annotations for jobs that are queued on the first poll	bug, priority-3, gh-run	2026-11-29T20:36:49Z
+15185	OPEN	auth login for a second account deletes un-migrated legacy account from hosts.yml	bug, priority-2, gh-auth	2026-11-29T22:06:44Z
+15179	OPEN	gh actions unknown subcommand output doesn't end with a newline	bug, priority-3, gh-help	2026-12-06T19:39:05Z
+15176	OPEN	Add native sensitive-content protection before gh sends or creates content	enhancement, gh-api	2026-11-26T19:31:31Z
+15147	OPEN	gh skill writes namespaced lock keys for flat installations, breaking skills update	bug, priority-3, gh-skill, auto-bugfix-ineligible	2026-11-26T08:03:30Z
+15129	OPEN	gh api suggests auth refresh for missing scopes on an environment token	bug, priority-3, gh-api, auto-bugfix-ineligible	2026-11-24T22:40:16Z
+15121	OPEN	`gh repo sync` can update a branch checked out in another worktree	bug, priority-2, gh-repo, auto-bugfix-ineligible	2026-12-02T20:06:41Z
+15113	OPEN	Agent hint for `gh event listen`: add an opt-out, and show it only when the caller polls	enhancement, gh-api, gh-event	2026-12-07T03:57:08Z
+15099	OPEN	`pr checkout <full PR url>` should exit if the PR is in a completely different repo	enhancement, gh-pr	2026-11-19T05:47:11Z
+15093	OPEN	Allow disabling Pull Requests	enhancement, gh-repo	2026-11-20T02:22:46Z
+15092	OPEN	gh skill update reports success when a repository cannot be resolved	bug, priority-3, gh-skill	2026-11-23T16:22:54Z
+15088	OPEN	Release asset uploads with specific and accurate mime types	enhancement, gh-release	2026-11-18T15:30:05Z
+15066	OPEN	`gh label list --json` prints nothing instead of `[]` when the repository has no labels	bug, blocked, priority-3, needs-investigation, gh-label	2026-11-24T22:45:00Z
+15060	OPEN	`gh search code '"term"'` sends the typed quotes escaped (`q="\"term\""`) and finds nothing	bug, priority-3, gh-search, auto-bugfix-fixing	2026-11-24T22:46:29Z
+15054	OPEN	gh run rerun --failed stops on workflow metadata 404 for organization-required runs	bug, priority-3, gh-run	2026-11-13T20:25:56Z
+15053	OPEN	`gh run cancel` reports "Cannot cancel a workflow run that is completed" for any HTTP 409, hiding the real API error	bug, priority-3, gh-run	2026-11-20T05:18:21Z
+15042	OPEN	Enable hooks to be called on commands or subcommands that affirm/reject or modify inputs (e.g., body text)	enhancement, core	2026-11-16T13:06:45Z
+15029	OPEN	gh silently targets the `upstream` remote over `origin`. Add global default remote?	enhancement, core	2026-11-16T13:40:22Z
+15025	OPEN	`--attach` should accept every file type GitHub supports for attachments (audio, documents, archives)	blocked, enhancement, core, platform, attachments	2026-12-11T00:54:44Z

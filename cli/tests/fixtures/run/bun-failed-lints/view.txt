@@ -1,0 +1,31 @@
+
+X claude/project-thread-owxt1x-fmt-jsdoc source-lints oven-sh/bun#50464 · 48783046694
+Triggered via pull_request about 2 hours ago
+
+JOBS
+X Source lints in 48s (ID 149976183191)
+  ✓ Set up job
+  ✓ Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+  ✓ Setup Bun
+  X Run source lints
+  ✓ Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+  ✓ Complete job
+
+ANNOTATIONS
+X Process completed with exit code 1.
+Source lints: .github#496
+
+X - []
++ [
++   "src/format/js/jsdoc/tag_formatters.rs:85: <[u8]>::split(|b| b == byte): `.split(|byte| *byte == b'\n')` → strings::split(s, b"x") / strings::split_any(s, b"xy")",
++ ]
+
+- Expected  - 1
++ Received  + 3
+
+      at <anonymous> (/home/runner/work/bun/bun/test/internal/source-lints/byte-search.test.ts:195:21)
+Source lints: test/internal/source-lints/byte-search.test.ts#195
+
+
+To see what failed, try: gh run view 48783046694 --log-failed
+View this run on GitHub: https://github.com/oven-sh/bun/actions/runs/48783046694

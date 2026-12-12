@@ -1,0 +1,7 @@
+173	feat(tray): retain independent mic and ScreenCaptureKit streams	feat/tray-dual-streams	DRAFT	2026-12-03T09:35:23Z
+172	feat(tray): add guarded PID-targeted mic dictation attempts	feat/tray-focused-dictation	DRAFT	2026-12-03T08:09:08Z
+171	fix(tray): scope controls and gate explicit test capture	fix/tray-instance-test-guard	DRAFT	2026-12-03T07:10:29Z
+166	feat: add continuous meeting transcription and speaker turns	feat/meeting-transcript	OPEN	2026-11-19T07:19:54Z
+164	feat(mic): add standalone dictation with account-billed Workers AI	feat/standalone-mic-core	OPEN	2026-11-18T07:27:37Z
+163	feat(tray): external trigger socket, wake word, native TTS (moved from CapsLockX)	feat/external-trigger	OPEN	2026-11-05T09:02:46Z
+140	ci: install wrangler with bun as a web devDependency for wrangler-action	deploy-pm-npm	OPEN	2026-07-20T21:45:29Z

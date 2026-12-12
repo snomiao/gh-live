@@ -1,0 +1,4 @@
+15293	Record automated bug-fix terminal outcomes	tidy-dev-record-bug-fixer-outcomes	OPEN	2026-12-08T13:26:26Z
+15292	Enable auto-merge for bug-fixer pull requests	tidy-dev-auto-merge-bug-fixer-prs	OPEN	2026-12-08T12:37:55Z
+15251	Use golang:1.27 by default in api-host-gateway test runner	nitishhsinghhh:fix/api-host-gateway-go127	OPEN	2026-12-05T05:52:20Z
+15248	Add per-host account resolution and error-aware HTTP token resolver	bagtoad/ma-01-authresolve	OPEN	2026-12-05T03:45:20Z

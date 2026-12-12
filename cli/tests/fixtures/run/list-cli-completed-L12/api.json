@@ -1,0 +1,427 @@
+{
+ "repo": "cli/cli",
+ "rest": {
+  "repos/cli/cli/actions/runs?per_page=12&exclude_pull_requests=true&status=completed": {
+   "total_count": 2500,
+   "workflow_runs": [
+    {
+     "conclusion": "success",
+     "created_at": "2026-12-11T14:44:29Z",
+     "display_title": "Dependabot PR Triage Scheduler",
+     "event": "schedule",
+     "head_branch": "trunk",
+     "head_commit": {
+      "message": "Merge pull request #15310 from cli/babakks/refresh-hardening"
+     },
+     "head_repository": {
+      "name": "cli",
+      "owner": {
+       "login": "cli"
+      }
+     },
+     "head_sha": "402901daf95f1035868ff9b3ca73ed4e5a9c9e5c",
+     "html_url": "https://github.com/cli/cli/actions/runs/48805622953",
+     "id": 48805622953,
+     "name": "Dependabot PR Triage Scheduler",
+     "run_attempt": 1,
+     "run_number": 2513,
+     "run_started_at": "2026-12-11T14:44:29Z",
+     "status": "completed",
+     "updated_at": "2026-12-11T14:44:42Z",
+     "workflow_id": 389529352
+    },
+    {
+     "conclusion": "success",
+     "created_at": "2026-12-11T14:20:19Z",
+     "display_title": "Dependabot PR Triage Scheduler",
+     "event": "schedule",
+     "head_branch": "trunk",
+     "head_commit": {
+      "message": "Merge pull request #15310 from cli/babakks/refresh-hardening"
+     },
+     "head_repository": {
+      "name": "cli",
+      "owner": {
+       "login": "cli"
+      }
+     },
+     "head_sha": "402901daf95f1035868ff9b3ca73ed4e5a9c9e5c",
+     "html_url": "https://github.com/cli/cli/actions/runs/48801255789",
+     "id": 48801255789,
+     "name": "Dependabot PR Triage Scheduler",
+     "run_attempt": 1,
+     "run_number": 2512,
+     "run_started_at": "2026-12-11T14:20:19Z",
+     "status": "completed",
+     "updated_at": "2026-12-11T14:20:29Z",
+     "workflow_id": 389529352
+    },
+    {
+     "conclusion": "success",
+     "created_at": "2026-12-11T14:17:13Z",
+     "display_title": "Triage Scheduled Tasks",
+     "event": "schedule",
+     "head_branch": "trunk",
+     "head_commit": {
+      "message": "Merge pull request #15310 from cli/babakks/refresh-hardening"
+     },
+     "head_repository": {
+      "name": "cli",
+      "owner": {
+       "login": "cli"
+      }
+     },
+     "head_sha": "402901daf95f1035868ff9b3ca73ed4e5a9c9e5c",
+     "html_url": "https://github.com/cli/cli/actions/runs/48800708056",
+     "id": 48800708056,
+     "name": "Triage Scheduled Tasks",
+     "run_attempt": 1,
+     "run_number": 10857,
+     "run_started_at": "2026-12-11T14:17:13Z",
+     "status": "completed",
+     "updated_at": "2026-12-11T14:17:24Z",
+     "workflow_id": 235328803
+    },
+    {
+     "conclusion": "success",
+     "created_at": "2026-12-11T14:01:05Z",
+     "display_title": "github_actions in /. - Update #1780636409",
+     "event": "dynamic",
+     "head_branch": "trunk",
+     "head_commit": {
+      "message": "Merge pull request #15310 from cli/babakks/refresh-hardening"
+     },
+     "head_repository": {
+      "name": "cli",
+      "owner": {
+       "login": "cli"
+      }
+     },
+     "head_sha": "402901daf95f1035868ff9b3ca73ed4e5a9c9e5c",
+     "html_url": "https://github.com/cli/cli/actions/runs/48797843371",
+     "id": 48797843371,
+     "name": "github_actions in /. - Update #1780636409",
+     "run_attempt": 1,
+     "run_number": 1360,
+     "run_started_at": "2026-12-11T14:01:05Z",
+     "status": "completed",
+     "updated_at": "2026-12-11T14:02:35Z",
+     "workflow_id": 132478870
+    },
+    {
+     "conclusion": "success",
+     "created_at": "2026-12-11T14:01:05Z",
+     "display_title": "go_modules in /. - Update #1780636411",
+     "event": "dynamic",
+     "head_branch": "trunk",
+     "head_commit": {
+      "message": "Merge pull request #15310 from cli/babakks/refresh-hardening"
+     },
+     "head_repository": {
+      "name": "cli",
+      "owner": {
+       "login": "cli"
+      }
+     },
+     "head_sha": "402901daf95f1035868ff9b3ca73ed4e5a9c9e5c",
+     "html_url": "https://github.com/cli/cli/actions/runs/48797843455",
+     "id": 48797843455,
+     "name": "go_modules in /. - Update #1780636411",
+     "run_attempt": 1,
+     "run_number": 1361,
+     "run_started_at": "2026-12-11T14:01:05Z",
+     "status": "completed",
+     "updated_at": "2026-12-11T14:02:55Z",
+     "workflow_id": 132478870
+    },
+    {
+     "conclusion": "success",
+     "created_at": "2026-12-11T13:44:02Z",
+     "display_title": "Dependabot PR Triage Scheduler",
+     "event": "schedule",
+     "head_branch": "trunk",
+     "head_commit": {
+      "message": "Merge pull request #15310 from cli/babakks/refresh-hardening"
+     },
+     "head_repository": {
+      "name": "cli",
+      "owner": {
+       "login": "cli"
+      }
+     },
+     "head_sha": "402901daf95f1035868ff9b3ca73ed4e5a9c9e5c",
+     "html_url": "https://github.com/cli/cli/actions/runs/48794950946",
+     "id": 48794950946,
+     "name": "Dependabot PR Triage Scheduler",
+     "run_attempt": 1,
+     "run_number": 2511,
+     "run_started_at": "2026-12-11T13:44:02Z",
+     "status": "completed",
+     "updated_at": "2026-12-11T13:44:13Z",
+     "workflow_id": 389529352
+    },
+    {
+     "conclusion": "success",
+     "created_at": "2026-12-11T13:19:26Z",
+     "display_title": "Dependabot PR Triage Scheduler",
+     "event": "schedule",
+     "head_branch": "trunk",
+     "head_commit": {
+      "message": "Merge pull request #15310 from cli/babakks/refresh-hardening"
+     },
+     "head_repository": {
+      "name": "cli",
+      "owner": {
+       "login": "cli"
+      }
+     },
+     "head_sha": "402901daf95f1035868ff9b3ca73ed4e5a9c9e5c",
+     "html_url": "https://github.com/cli/cli/actions/runs/48790873356",
+     "id": 48790873356,
+     "name": "Dependabot PR Triage Scheduler",
+     "run_attempt": 1,
+     "run_number": 2510,
+     "run_started_at": "2026-12-11T13:19:26Z",
+     "status": "completed",
+     "updated_at": "2026-12-11T13:19:36Z",
+     "workflow_id": 389529352
+    },
+    {
+     "conclusion": "success",
+     "created_at": "2026-12-11T13:16:24Z",
+     "display_title": "Triage Scheduled Tasks",
+     "event": "schedule",
+     "head_branch": "trunk",
+     "head_commit": {
+      "message": "Merge pull request #15310 from cli/babakks/refresh-hardening"
+     },
+     "head_repository": {
+      "name": "cli",
+      "owner": {
+       "login": "cli"
+      }
+     },
+     "head_sha": "402901daf95f1035868ff9b3ca73ed4e5a9c9e5c",
+     "html_url": "https://github.com/cli/cli/actions/runs/48790379133",
+     "id": 48790379133,
+     "name": "Triage Scheduled Tasks",
+     "run_attempt": 1,
+     "run_number": 10856,
+     "run_started_at": "2026-12-11T13:16:24Z",
+     "status": "completed",
+     "updated_at": "2026-12-11T13:16:35Z",
+     "workflow_id": 235328803
+    },
+    {
+     "conclusion": "success",
+     "created_at": "2026-12-11T12:49:05Z",
+     "display_title": "Dependabot PR Triage Scheduler",
+     "event": "schedule",
+     "head_branch": "trunk",
+     "head_commit": {
+      "message": "Merge pull request #15310 from cli/babakks/refresh-hardening"
+     },
+     "head_repository": {
+      "name": "cli",
+      "owner": {
+       "login": "cli"
+      }
+     },
+     "head_sha": "402901daf95f1035868ff9b3ca73ed4e5a9c9e5c",
+     "html_url": "https://github.com/cli/cli/actions/runs/48785930407",
+     "id": 48785930407,
+     "name": "Dependabot PR Triage Scheduler",
+     "run_attempt": 1,
+     "run_number": 2509,
+     "run_started_at": "2026-12-11T12:49:05Z",
+     "status": "completed",
+     "updated_at": "2026-12-11T12:49:14Z",
+     "workflow_id": 389529352
+    },
+    {
+     "conclusion": "success",
+     "created_at": "2026-12-11T12:25:11Z",
+     "display_title": "Dependabot PR Triage Scheduler",
+     "event": "schedule",
+     "head_branch": "trunk",
+     "head_commit": {
+      "message": "Merge pull request #15310 from cli/babakks/refresh-hardening"
+     },
+     "head_repository": {
+      "name": "cli",
+      "owner": {
+       "login": "cli"
+      }
+     },
+     "head_sha": "402901daf95f1035868ff9b3ca73ed4e5a9c9e5c",
+     "html_url": "https://github.com/cli/cli/actions/runs/48782176827",
+     "id": 48782176827,
+     "name": "Dependabot PR Triage Scheduler",
+     "run_attempt": 1,
+     "run_number": 2508,
+     "run_started_at": "2026-12-11T12:25:11Z",
+     "status": "completed",
+     "updated_at": "2026-12-11T12:25:26Z",
+     "workflow_id": 389529352
+    },
+    {
+     "conclusion": "success",
+     "created_at": "2026-12-11T12:22:22Z",
+     "display_title": "Triage Scheduled Tasks",
+     "event": "schedule",
+     "head_branch": "trunk",
+     "head_commit": {
+      "message": "Merge pull request #15310 from cli/babakks/refresh-hardening"
+     },
+     "head_repository": {
+      "name": "cli",
+      "owner": {
+       "login": "cli"
+      }
+     },
+     "head_sha": "402901daf95f1035868ff9b3ca73ed4e5a9c9e5c",
+     "html_url": "https://github.com/cli/cli/actions/runs/48781729814",
+     "id": 48781729814,
+     "name": "Triage Scheduled Tasks",
+     "run_attempt": 1,
+     "run_number": 10855,
+     "run_started_at": "2026-12-11T12:22:22Z",
+     "status": "completed",
+     "updated_at": "2026-12-11T12:22:33Z",
+     "workflow_id": 235328803
+    },
+    {
+     "conclusion": "success",
+     "created_at": "2026-12-11T11:42:48Z",
+     "display_title": "Dependabot PR Triage Scheduler",
+     "event": "schedule",
+     "head_branch": "trunk",
+     "head_commit": {
+      "message": "Merge pull request #15310 from cli/babakks/refresh-hardening"
+     },
+     "head_repository": {
+      "name": "cli",
+      "owner": {
+       "login": "cli"
+      }
+     },
+     "head_sha": "402901daf95f1035868ff9b3ca73ed4e5a9c9e5c",
+     "html_url": "https://github.com/cli/cli/actions/runs/48775622203",
+     "id": 48775622203,
+     "name": "Dependabot PR Triage Scheduler",
+     "run_attempt": 1,
+     "run_number": 2507,
+     "run_started_at": "2026-12-11T11:42:48Z",
+     "status": "completed",
+     "updated_at": "2026-12-11T11:42:57Z",
+     "workflow_id": 389529352
+    }
+   ]
+  },
+  "repos/cli/cli/actions/workflows?per_page=100": {
+   "total_count": 25,
+   "workflows": [
+    {
+     "id": 218150,
+     "name": "Go"
+    },
+    {
+     "id": 354871894,
+     "name": "Acceptance Tests"
+    },
+    {
+     "id": 319663245,
+     "name": "Agentic Maintenance"
+    },
+    {
+     "id": 448630653,
+     "name": "Auto-merge Bug Fixer PRs"
+    },
+    {
+     "id": 171817935,
+     "name": "Bump Go"
+    },
+    {
+     "id": 1208059,
+     "name": "Code Scanning"
+    },
+    {
+     "id": 319663246,
+     "name": "Copilot Setup Steps"
+    },
+    {
+     "id": 389529352,
+     "name": "Dependabot PR Triage Scheduler"
+    },
+    {
+     "id": 323696448,
+     "name": "Dependabot PR Triage (skills-driven)"
+    },
+    {
+     "id": 54774190,
+     "name": "Deployment"
+    },
+    {
+     "id": 25016,
+     "name": "Unit and Integration Tests"
+    },
+    {
+     "id": 176555307,
+     "name": "Go Vulnerability Check"
+    },
+    {
+     "id": 309969703,
+     "name": "Issue Triage (skills-driven)"
+    },
+    {
+     "id": 925645,
+     "name": "Lint"
+    },
+    {
+     "id": 324462508,
+     "name": "Spam Eval"
+    },
+    {
+     "id": 235328802,
+     "name": "Issue Triaging"
+    },
+    {
+     "id": 235394921,
+     "name": "PR Triaging"
+    },
+    {
+     "id": 235328803,
+     "name": "Triage Scheduled Tasks"
+    },
+    {
+     "id": 398024585,
+     "name": "Windows cache experiment - do not merge"
+    },
+    {
+     "id": 282474993,
+     "name": "Copilot"
+    },
+    {
+     "id": 201707557,
+     "name": "Copilot code review"
+    },
+    {
+     "id": 182497967,
+     "name": "Copilot cloud agent"
+    },
+    {
+     "id": 132478870,
+     "name": "Dependabot Updates"
+    },
+    {
+     "id": 438995603,
+     "name": "Dependabot Reachability"
+    },
+    {
+     "id": 214673364,
+     "name": "Dependency Graph"
+    }
+   ]
+  }
+ }
+}

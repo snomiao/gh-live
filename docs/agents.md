@@ -68,6 +68,20 @@ gh-live list --repo 'acme/*' --kind pr --action opened --limit 20 --text
 
 Any language can speak the WebSocket directly; it's a single frame to subscribe ([protocol](protocol.md)).
 
+## Following GitHub state (not events)
+
+If the agent wants "the current list of PRs / runs, kept up to date" rather than a stream of events, the
+`gh`-compatible commands do that with the same hub underneath:
+
+```sh
+gh-live run list -R acme/app --follow --json databaseId,status,conclusion   # JSON Lines: snapshot, then upsert/remove
+gh-live run watch 123456 -R acme/app --exit-status                          # returns when the run is done, exit 1 if it failed
+```
+
+Anything these do not serve runs the real `gh`, so they are safe to use in place of it. Details:
+[gh-compat.md](gh-compat.md). They subscribe to the hub's opt-in `touch` kind themselves; `tail`, `watch`, `wait` and
+MCP never include `touch` events, so an agent waiting on those does not wake on edits.
+
 ## Many machines
 
 Every client gets every event it's allowed to see, and each keeps its own cursor. Run `gh-live` on as many

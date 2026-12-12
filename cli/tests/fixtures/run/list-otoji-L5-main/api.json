@@ -1,0 +1,197 @@
+{
+ "repo": "snomiao/otoji",
+ "rest": {
+  "repos/snomiao/otoji/actions/runs?per_page=5&exclude_pull_requests=true&branch=main": {
+   "total_count": 1065,
+   "workflow_runs": [
+    {
+     "conclusion": "failure",
+     "created_at": "2026-12-11T09:32:38Z",
+     "display_title": "release",
+     "event": "workflow_dispatch",
+     "head_branch": "main",
+     "head_commit": {
+      "message": "feat(cli): otoji is native on Windows arm64 (win32-arm64 build and platform package) (#176)"
+     },
+     "head_repository": {
+      "name": "otoji",
+      "owner": {
+       "login": "snomiao"
+      }
+     },
+     "head_sha": "b128a2b0d41619e7eb17e6f5c42cebea26a43b0b",
+     "html_url": "https://github.com/snomiao/otoji/actions/runs/48755068437",
+     "id": 48755068437,
+     "name": "release",
+     "run_attempt": 1,
+     "run_number": 558,
+     "run_started_at": "2026-12-11T09:32:38Z",
+     "status": "completed",
+     "updated_at": "2026-12-11T09:51:01Z",
+     "workflow_id": 257771460
+    },
+    {
+     "conclusion": "success",
+     "created_at": "2026-12-11T09:29:54Z",
+     "display_title": "feat(cli): otoji is native on Windows arm64 (win32-arm64 build and pl\u2026",
+     "event": "push",
+     "head_branch": "main",
+     "head_commit": {
+      "message": "feat(cli): otoji is native on Windows arm64 (win32-arm64 build and platform package) (#176)"
+     },
+     "head_repository": {
+      "name": "otoji",
+      "owner": {
+       "login": "snomiao"
+      }
+     },
+     "head_sha": "b128a2b0d41619e7eb17e6f5c42cebea26a43b0b",
+     "html_url": "https://github.com/snomiao/otoji/actions/runs/48754617669",
+     "id": 48754617669,
+     "name": "ci",
+     "run_attempt": 1,
+     "run_number": 682,
+     "run_started_at": "2026-12-11T09:29:54Z",
+     "status": "completed",
+     "updated_at": "2026-12-11T09:31:06Z",
+     "workflow_id": 257756275
+    },
+    {
+     "conclusion": "success",
+     "created_at": "2026-12-11T09:29:54Z",
+     "display_title": "feat(cli): otoji is native on Windows arm64 (win32-arm64 build and pl\u2026",
+     "event": "push",
+     "head_branch": "main",
+     "head_commit": {
+      "message": "feat(cli): otoji is native on Windows arm64 (win32-arm64 build and platform package) (#176)"
+     },
+     "head_repository": {
+      "name": "otoji",
+      "owner": {
+       "login": "snomiao"
+      }
+     },
+     "head_sha": "b128a2b0d41619e7eb17e6f5c42cebea26a43b0b",
+     "html_url": "https://github.com/snomiao/otoji/actions/runs/48754617857",
+     "id": 48754617857,
+     "name": "release",
+     "run_attempt": 1,
+     "run_number": 557,
+     "run_started_at": "2026-12-11T09:29:54Z",
+     "status": "completed",
+     "updated_at": "2026-12-11T09:31:55Z",
+     "workflow_id": 257771460
+    },
+    {
+     "conclusion": "success",
+     "created_at": "2026-12-11T08:45:39Z",
+     "display_title": "release",
+     "event": "schedule",
+     "head_branch": "main",
+     "head_commit": {
+      "message": "chore: release v0.2.0 (#175)"
+     },
+     "head_repository": {
+      "name": "otoji",
+      "owner": {
+       "login": "snomiao"
+      }
+     },
+     "head_sha": "449c2659f0a1723441000d5ade2362bcb5f39547",
+     "html_url": "https://github.com/snomiao/otoji/actions/runs/48747742402",
+     "id": 48747742402,
+     "name": "release",
+     "run_attempt": 1,
+     "run_number": 556,
+     "run_started_at": "2026-12-11T08:45:39Z",
+     "status": "completed",
+     "updated_at": "2026-12-11T08:46:09Z",
+     "workflow_id": 257771460
+    },
+    {
+     "conclusion": "success",
+     "created_at": "2026-12-10T17:41:28Z",
+     "display_title": "release",
+     "event": "workflow_dispatch",
+     "head_branch": "main",
+     "head_commit": {
+      "message": "feat(cli): the npm otoji is the native CLI, behind a small front that keeps otoji node on node alone (#174)"
+     },
+     "head_repository": {
+      "name": "otoji",
+      "owner": {
+       "login": "snomiao"
+      }
+     },
+     "head_sha": "bb8afbcbfd77dd44f55620359150dacf63f3443d",
+     "html_url": "https://github.com/snomiao/otoji/actions/runs/48607228120",
+     "id": 48607228120,
+     "name": "release",
+     "run_attempt": 3,
+     "run_number": 555,
+     "run_started_at": "2026-12-10T20:09:35Z",
+     "status": "completed",
+     "updated_at": "2026-12-10T20:49:27Z",
+     "workflow_id": 257771460
+    }
+   ]
+  },
+  "repos/snomiao/otoji/actions/workflows?per_page=100": {
+   "total_count": 13,
+   "workflows": [
+    {
+     "id": 257784701,
+     "name": "_build"
+    },
+    {
+     "id": 425082002,
+     "name": "Browser SDK compatibility"
+    },
+    {
+     "id": 257756275,
+     "name": "ci"
+    },
+    {
+     "id": 304796316,
+     "name": "deploy-web"
+    },
+    {
+     "id": 423526279,
+     "name": "Meeting transcript SDK"
+    },
+    {
+     "id": 422305279,
+     "name": "Standalone microphone"
+    },
+    {
+     "id": 424031635,
+     "name": "Private word audio SDK"
+    },
+    {
+     "id": 257771460,
+     "name": "release"
+    },
+    {
+     "id": 447505040,
+     "name": "rust-npm-release"
+    },
+    {
+     "id": 257762484,
+     "name": "smoke-published"
+    },
+    {
+     "id": 439284377,
+     "name": ".github/workflows/tray-instance.yml"
+    },
+    {
+     "id": 423495445,
+     "name": "Browser voiceprint SDK"
+    },
+    {
+     "id": 276617037,
+     "name": "Copilot code review"
+    }
+   ]
+  }
+ }
+}

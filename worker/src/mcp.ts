@@ -11,6 +11,9 @@ import type { Hub } from "./index.ts";
 const PROTOCOLS = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
 const WAIT_MAX_S = 55;
 
+// `touch` events (edits, assignees, runs starting…) are for stream clients that opt in with `"touch": true`.
+// They never reach these tools: KINDS leaves `touch` out of the schema, and matches() drops a touch event unless
+// the filter says `touch: true`, which nothing here sets (so `kinds: ["touch"]` returns nothing).
 const filterProps = {
   repos: { type: "array", items: { type: "string" }, description: "owner/name or owner/* (any of them). Default: every repo." },
   kinds: { type: "array", items: { type: "string", enum: KINDS }, description: "Default: every kind except ping." },

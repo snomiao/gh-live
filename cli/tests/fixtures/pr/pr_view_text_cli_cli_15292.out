@@ -1,0 +1,131 @@
+title:	Enable auto-merge for bug-fixer pull requests
+state:	OPEN
+author:	tidy-dev (tidy-dev)
+labels:	
+assignees:	
+reviewers:	Copilot (AI) (Commented), niik (Changes requested), BagToad (Kynan Ware) (Requested), niik (Markus Olsson) (Requested)
+projects:	
+milestone:	
+number:	15292
+url:	https://github.com/cli/cli/pull/15292
+additions:	112
+deletions:	0
+auto-merge:	enabled	tidy-dev	merge
+--
+<!--
+Thank you for contributing to GitHub CLI!
+
+If you are proposing a fix for a security issue, STOP and follow .github/SECURITY.md instead.
+
+Keep the entire pull request self-contained, reviewer-facing, and diegetic: describe the
+change, rationale, and evidence within the context of the repository and pull request. Do not
+narrate how the pull request was produced or refer to private conversations, prior agent work,
+or other behind-the-scenes context. Omit those details unless they materially affect review;
+if they do, state the relevant fact and its significance directly.
+-->
+
+<!-- List related issues here. Use `fixes` or `closes` keywords to associate an issue number. -->
+
+Relates to https://github.com/github/gh-cli-and-desktop/issues/441 (the "Enable protected auto-merge" scenario).
+
+### Description
+
+<!--
+What's the problem? How are we addressing it?
+
+Write for a reviewer who has not worked in this part of the codebase. Give them the
+background they need before the problem makes sense, and avoid jargon.
+-->
+
+The bug-fixer automation creates same-repository pull requests and adds `auto-bugfix-origin`, but does not enable auto-merge itself. This workflow enables merge-commit auto-merge only for same-repository PRs targeting `trunk`. It handles the label being added to a ready PR, a labeled draft becoming ready, and a later head update after a merge-conflict event was missed. Drafts, forks, unrelated labels, and other base branches are skipped.
+
+Disabling auto-merge manually removes `auto-bugfix-origin`, so a later synchronize event does not opt the PR back in. The workflow uses the default `GITHUB_TOKEN` with job-scoped write permissions and does not check out or execute PR code.
+
+Because token-caused merge events may not start push or PR-closed workflows, an hourly reconciler finds merged, same-repository bug-fixer PRs and dispatches the Go CI and CodeQL workflows through `workflow_dispatch`. A marker label prevents repeated dispatches, and Go CI now supports manual dispatch. The test repository's separate outcome recorder already has an hourly sweep for merges missed by token-suppressed events.
+
+### How did you test this change?
+
+<!--
+Report only actions you actually performed and results you actually observed, using factual
+first-person language (for example, "I ran..." and "I saw..."). Do not present planned,
+hypothetical, inferred, or merely expected scenarios as testing.
+
+Automated test results do not belong here. Passing unit tests, `go test ./...` output, and
+coverage numbers tell a reviewer nothing they cannot see from CI, so do not paste them.
+
+If you did not exercise the changed behavior, write `Not tested` and explain why.
+
+Use one or more of these, whichever communicates best:
+
+1. Screenshots or GIFs of the real command running. Preferred whenever the change is visible
+   in terminal output. If output changed, show it before and after.
+2. Given/When/Then scenarios, but only when you actually executed the steps. For example:
+   Given I was in a repo with no open pull requests
+   When I ran `gh pr list`
+   Then I saw "no open pull requests in cli/cli"
+3. A natural language walkthrough of what you did by hand, the states you covered, and what
+   you saw, including error and edge cases.
+
+If you leave this empty, your pull request will very likely be closed.
+-->
+
+I ran the auto-merge workflow in [cli/cli-automations-testing](https://github.com/cli/cli-automations-testing) with repository auto-merge enabled. Test PRs targeted a base branch containing the workflow. For the "requirements pending" cases, that base had a ruleset requiring one approving review. For the "already eligible" case, the base branch had no rules.
+
+| Scenario | What I did | What I saw |
+|---|---|---|
+| Label on a ready PR, requirements pending | Added `auto-bugfix-origin` to [#87](https://github.com/cli/cli-automations-testing/pull/87) | Job succeeded. Auto-merge was enabled (`MERGE`, by `github-actions`), and the PR stayed open, blocked on review |
+| Label on a draft PR | Added `auto-bugfix-origin` to draft [#88](https://github.com/cli/cli-automations-testing/pull/88) | Job was skipped, not failed. Auto-merge was not enabled |
+| Labeled draft marked ready | Ran `gh pr ready 88` | Job succeeded, and auto-merge was enabled (`MERGE`, by `github-actions`) |
+| Unrelated label | Added a different label to [#89](https://github.com/cli/cli-automations-testing/pull/89) | Job was skipped. Auto-merge was not enabled |
+| Label on an already-eligible PR | Added `auto-bugfix-origin` to [#90](https://github.com/cli/cli-automations-testing/pull/90), whose base had no requirements | Job succeeded. The PR merged right away with a merge commit, merged by `github-actions` |
+| Label added by `GITHUB_TOKEN` | On [#91](https://github.com/cli/cli-automations-testing/pull/91), a helper workflow added `auto-bugfix-origin` using `GITHUB_TOKEN` | The label was applied, but this workflow never started. Auto-merge was not enabled |
+
+I closed the test PRs afterwards. The immediate merge of #90 had no downstream workflow runs at its merge SHA. I also inspected the test repository's outcome workflow, which has an hourly sweep for token-caused merges. I did not exercise the new conflict recovery, manual opt-out, or post-merge dispatch against live PRs in `cli/cli`.
+
+I ran `actionlint .github/workflows/auto-merge-bug-fixer.yml .github/workflows/auto-bugfix-post-merge.yml .github/workflows/go.yml` and `git diff --check`; both passed. The merged-PR query used by the reconciler returned #15288 as an unprocessed same-repository PR targeting `trunk`. I did not dispatch CI or CodeQL in `cli/cli`, to avoid creating live workflow runs.
+
+### Key points
+
+<!--
+Tradeoffs you accepted, alternatives you rejected, and anything a reviewer would otherwise have to guess at.
+-->
+
+- The workflow only targets protected `trunk`. I verified that its current protection requires one approving review and the `build (macos-latest)`, `build (ubuntu-latest)`, and `build (windows-latest)` checks.
+- `synchronize` retries auto-merge after conflicts are resolved. A manual `auto_merge_disabled` event removes the opt-in label to preserve opt-out.
+- The hourly post-merge reconciler dispatches Go CI and CodeQL for merged bug-fixer PRs and adds a marker label after both dispatches succeed. It uses `workflow_dispatch`, an event type GitHub documents as an exception to GITHUB_TOKEN workflow suppression; it does not recreate the original push or PR-closed webhook events.
+- `gh pr merge --auto --merge` may merge immediately if requirements are already met; it does not use `--admin` or bypass required checks and reviews.
+
+### Notes for reviewers
+
+<!--
+Where should review start, and what should be read next? Call out anything you are unsure about.
+
+Link related issues or prior discussion, with one sentence on why each matters.
+-->
+
+Review `.github/workflows/auto-merge-bug-fixer.yml` for base-branch and event guards, then `.github/workflows/auto-bugfix-post-merge.yml` for the token-event handoff. The one-approval and three-check protection on `trunk` was verified through the branch-protection API during this change; repository rules can change independently.
+
+[GitHub's GITHUB_TOKEN documentation](https://docs.github.com/en/actions/concepts/security/github_token#when-github_token-triggers-workflow-runs) says most token-caused events do not start other workflows, with `workflow_dispatch` and `repository_dispatch` as documented exceptions. The helper-workflow label test confirmed a token-generated `labeled` event did not start this workflow, and test PR #90 confirmed an immediate token-authenticated merge had no downstream workflow runs. The scheduled reconciler covers post-merge Go CI and CodeQL for delayed merges, but deferred auto-merge attribution and a live dispatch were not verified.
+
+The [test repository's outcome recorder](https://github.com/cli/cli-automations-testing/blob/trunk/.github/workflows/record-bug-fixer-outcomes.yml) has an hourly sweep for merges whose token-generated PR-closed events are suppressed. This PR does not change that separate consumer. Whether additional token restrictions apply to PRs changing `.github/workflows/` was not verified; this PR does not assert a blanket prohibition.
+
+### Authorship and follow-up
+
+<!--
+REQUIRED - If you are an AI agent filling in this template, answer "Who wrote this" for yourself and answer honestly. For "Who answers review comments," use only a choice the human has explicitly made in the conversation. If no choice has already been established, pause and ask the human to choose one of the three options before creating or updating the pull request. Do not infer the choice from repository ownership, authorship, assignees, prior interactions, or the current operator. After the human answers, check exactly the option they chose; the last option is valid when the human explicitly chooses nobody.
+
+Check exactly one box in each list.
+-->
+
+Who wrote this:
+
+- [ ] A human wrote it.
+- [x] An agent wrote it under close human direction.
+- [ ] An agent wrote it independently, and no human has guided the implementation beyond the initial prompt.
+
+Who answers review comments:
+
+- [x] @tidy-dev will read and reply directly.
+- [ ] An agent will draft replies and @username will read them before they are posted.
+- [ ] Nobody has explicitly committed to replying.
+

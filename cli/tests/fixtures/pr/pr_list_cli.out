@@ -1,0 +1,30 @@
+15293	Record automated bug-fix terminal outcomes	tidy-dev-record-bug-fixer-outcomes	OPEN	2026-12-08T13:26:26Z
+15292	Enable auto-merge for bug-fixer pull requests	tidy-dev-auto-merge-bug-fixer-prs	OPEN	2026-12-08T12:37:55Z
+15268	Add opt-in scoped SSH routing (`--ssh-host` inside `[includeIf]`) and `gh auth git-ssh`	bagtoad/ma-09-scoped-ssh	OPEN	2026-12-06T00:04:05Z
+15267	Add opt-in owner-based identity bindings (`gh auth use --owner`)	bagtoad/ma-08-owner-bindings	OPEN	2026-12-05T21:46:45Z
+15266	Add `gh auth identity edit`, `reset`, and opt-in per-identity Git attribution	bagtoad/ma-07-reset-edit-attribution	OPEN	2026-12-05T19:11:18Z
+15257	Add `gh auth use --explain` and `gh help multi-account` topic	bagtoad/ma-06-explain-and-docs	OPEN	2026-12-05T12:33:17Z
+15256	Add hybrid `gh auth use`, helper consent, SSH refusal, and ScopeProvider wiring	bagtoad/ma-05-auth-use-cmd	OPEN	2026-12-05T10:48:20Z
+15253	Add `gh auth identity` create, list, view, and delete commands	bagtoad/ma-04-auth-identity-cmd	OPEN	2026-12-05T08:45:03Z
+15252	Add Git-config identity store, ScopeProvider, and credential-helper inspector	bagtoad/ma-03-identity-store	OPEN	2026-12-05T07:10:34Z
+15251	Use golang:1.27 by default in api-host-gateway test runner	nitishhsinghhh:fix/api-host-gateway-go127	OPEN	2026-12-05T05:52:20Z
+15250	Add global --account / GH_ACCOUNT selection and Git credential propagation	bagtoad/ma-02-account-override	OPEN	2026-12-05T05:25:02Z
+15249	Wire client-side feature flags startup, detached refresh worker, and docs	bagtoad/ff-03-startup-worker	OPEN	2026-12-05T05:11:08Z
+15248	Add per-host account resolution and error-aware HTTP token resolver	bagtoad/ma-01-authresolve	OPEN	2026-12-05T03:45:20Z
+15247	Add internal/featureflags core package and Factory seam	bagtoad/ff-02-core-package	OPEN	2026-12-05T03:39:37Z
+15246	Add shared OS primitives for atomic writes, process detachment, and lock checks	bagtoad/ff-01-os-primitives	OPEN	2026-12-05T02:25:40Z
+15233	chore(deps): Bump charm.land/glamour/v2 from 2.0.2-0.20261015065741-010543cac1a0 to 2.1.0	dependabot/go_modules/charm.land/glamour/v2-2.1.0	OPEN	2026-12-04T14:02:14Z
+15111	Mention existing branch when issue develop gets no linked branch	lazerg:fix/issue-14946-existing-linked-branch	OPEN	2026-11-20T01:54:00Z
+15108	Default to expiring login tokens	bagtoad/expiring-login-tokens	OPEN	2026-11-19T17:46:39Z
+14927	Add guided multi-account setup and evaluation	williammartin-multiaccount-draft-08-evaluation	DRAFT	2026-11-03T21:20:00Z
+14926	Explain account and Git identity selection	williammartin-multiaccount-draft-07-explain	DRAFT	2026-11-03T21:18:21Z
+14925	Preserve existing SSH connection commands	williammartin-multiaccount-draft-06-ssh	DRAFT	2026-11-03T21:16:35Z
+14924	Add Git attribution and profile email selection	williammartin-multiaccount-draft-05-attribution	DRAFT	2026-11-03T21:14:11Z
+14923	Add owner-based identity selection	williammartin-multiaccount-draft-04-owners	DRAFT	2026-11-03T21:12:27Z
+14922	Add directory-tree identity bindings	williammartin-multiaccount-draft-03-directories	DRAFT	2026-11-03T21:10:55Z
+14921	Add repository and worktree identities	williammartin-multiaccount-draft-02-repository	DRAFT	2026-11-03T21:09:11Z
+14920	Add one-command account selection	williammartin-multiaccount-draft-01-account	DRAFT	2026-11-03T21:06:57Z
+14846	Add shared team PR preparation skill	tidy-dev-prepare-team-pr-skill	OPEN	2026-10-28T02:05:57Z
+14783	release download: add --verify to check immutability and build provenance before downloading	mrecachinas:release-download-verify	DRAFT	2026-10-21T17:05:55Z
+14781	Add global feature flag infrastructure	williammartin-global-feature-flags	DRAFT	2026-10-21T10:05:39Z
+14689	docs(skills): clarify that skill update replaces directory contents and discards local files	rajpreetcodes:fix/skill-update-help-extra-files	OPEN	2026-10-14T14:31:27Z

@@ -1,0 +1,298 @@
+{
+ "number": 15293,
+ "pages": [
+  {
+   "repository": {
+    "pullRequest": {
+     "headRefName": "tidy-dev-record-bug-fixer-outcomes",
+     "statusCheckRollup": {
+      "nodes": [
+       {
+        "commit": {
+         "statusCheckRollup": {
+          "contexts": {
+           "nodes": [
+            {
+             "__typename": "CheckRun",
+             "checkSuite": {
+              "workflowRun": {
+               "event": "pull_request_target",
+               "workflow": {
+                "name": "PR Triaging"
+               }
+              }
+             },
+             "completedAt": "2026-12-10T15:47:25Z",
+             "conclusion": "SKIPPED",
+             "detailsUrl": "https://github.com/cli/cli/actions/runs/48584738774/job/149287976314",
+             "name": "label-external",
+             "startedAt": "2026-12-10T15:47:34Z",
+             "status": "COMPLETED"
+            },
+            {
+             "__typename": "CheckRun",
+             "checkSuite": {
+              "workflowRun": {
+               "event": "pull_request",
+               "workflow": {
+                "name": "Code Scanning"
+               }
+              }
+             },
+             "completedAt": "2026-12-10T15:50:14Z",
+             "conclusion": "SUCCESS",
+             "detailsUrl": "https://github.com/cli/cli/actions/runs/48584638075/job/149287491001",
+             "name": "CodeQL-Build (go, manual, ./.github/codeql/codeql-config.yml)",
+             "startedAt": "2026-12-10T15:46:58Z",
+             "status": "COMPLETED"
+            },
+            {
+             "__typename": "CheckRun",
+             "checkSuite": {
+              "workflowRun": {
+               "event": "pull_request",
+               "workflow": {
+                "name": "Unit and Integration Tests"
+               }
+              }
+             },
+             "completedAt": "2026-12-10T15:50:07Z",
+             "conclusion": "SUCCESS",
+             "detailsUrl": "https://github.com/cli/cli/actions/runs/48584637926/job/149287491912",
+             "name": "build (ubuntu-latest)",
+             "startedAt": "2026-12-10T15:46:58Z",
+             "status": "COMPLETED"
+            },
+            {
+             "__typename": "CheckRun",
+             "checkSuite": {
+              "workflowRun": {
+               "event": "pull_request",
+               "workflow": {
+                "name": "Code Scanning"
+               }
+              }
+             },
+             "completedAt": "2026-12-10T15:48:19Z",
+             "conclusion": "SUCCESS",
+             "detailsUrl": "https://github.com/cli/cli/actions/runs/48584638075/job/149287490527",
+             "name": "CodeQL-Build (actions, none, security-and-quality)",
+             "startedAt": "2026-12-10T15:46:58Z",
+             "status": "COMPLETED"
+            },
+            {
+             "__typename": "CheckRun",
+             "checkSuite": {
+              "workflowRun": {
+               "event": "pull_request",
+               "workflow": {
+                "name": "Unit and Integration Tests"
+               }
+              }
+             },
+             "completedAt": "2026-12-10T15:52:41Z",
+             "conclusion": "SUCCESS",
+             "detailsUrl": "https://github.com/cli/cli/actions/runs/48584637926/job/149287491768",
+             "name": "build (windows-latest)",
+             "startedAt": "2026-12-10T15:46:58Z",
+             "status": "COMPLETED"
+            },
+            {
+             "__typename": "CheckRun",
+             "checkSuite": {
+              "workflowRun": {
+               "event": "pull_request",
+               "workflow": {
+                "name": "Unit and Integration Tests"
+               }
+              }
+             },
+             "completedAt": "2026-12-10T15:50:47Z",
+             "conclusion": "SUCCESS",
+             "detailsUrl": "https://github.com/cli/cli/actions/runs/48584637926/job/149287491021",
+             "name": "build (macos-latest)",
+             "startedAt": "2026-12-10T15:46:58Z",
+             "status": "COMPLETED"
+            },
+            {
+             "__typename": "CheckRun",
+             "checkSuite": {
+              "workflowRun": {
+               "event": "pull_request_target",
+               "workflow": {
+                "name": "PR Triaging"
+               }
+              }
+             },
+             "completedAt": "2026-12-10T15:47:25Z",
+             "conclusion": "SKIPPED",
+             "detailsUrl": "https://github.com/cli/cli/actions/runs/48584738774/job/149287860235",
+             "name": "close-from-default-branch",
+             "startedAt": "2026-12-10T15:47:25Z",
+             "status": "COMPLETED"
+            },
+            {
+             "__typename": "CheckRun",
+             "checkSuite": {
+              "workflowRun": {
+               "event": "pull_request",
+               "workflow": {
+                "name": "Unit and Integration Tests"
+               }
+              }
+             },
+             "completedAt": "2026-12-10T15:48:32Z",
+             "conclusion": "SUCCESS",
+             "detailsUrl": "https://github.com/cli/cli/actions/runs/48584637926/job/149287492042",
+             "name": "integration-tests (ubuntu-latest)",
+             "startedAt": "2026-12-10T15:46:58Z",
+             "status": "COMPLETED"
+            },
+            {
+             "__typename": "CheckRun",
+             "checkSuite": {
+              "workflowRun": {
+               "event": "pull_request",
+               "workflow": {
+                "name": "Unit and Integration Tests"
+               }
+              }
+             },
+             "completedAt": "2026-12-10T15:48:51Z",
+             "conclusion": "FAILURE",
+             "detailsUrl": "https://github.com/cli/cli/actions/runs/48584637926/job/149287491794",
+             "name": "integration-tests (windows-latest)",
+             "startedAt": "2026-12-10T15:46:58Z",
+             "status": "COMPLETED"
+            },
+            {
+             "__typename": "CheckRun",
+             "checkSuite": {
+              "workflowRun": {
+               "event": "pull_request",
+               "workflow": {
+                "name": "Unit and Integration Tests"
+               }
+              }
+             },
+             "completedAt": "2026-12-10T15:48:27Z",
+             "conclusion": "SUCCESS",
+             "detailsUrl": "https://github.com/cli/cli/actions/runs/48584637926/job/149287491621",
+             "name": "integration-tests (macos-latest)",
+             "startedAt": "2026-12-10T15:46:59Z",
+             "status": "COMPLETED"
+            },
+            {
+             "__typename": "CheckRun",
+             "checkSuite": {
+              "workflowRun": {
+               "event": "pull_request_target",
+               "workflow": {
+                "name": "PR Triaging"
+               }
+              }
+             },
+             "completedAt": "2026-12-10T15:47:25Z",
+             "conclusion": "SKIPPED",
+             "detailsUrl": "https://github.com/cli/cli/actions/runs/48584738774/job/149287861856",
+             "name": "check-requirements / check-requirements",
+             "startedAt": "2026-12-10T15:47:25Z",
+             "status": "COMPLETED"
+            },
+            {
+             "__typename": "CheckRun",
+             "checkSuite": {
+              "workflowRun": {
+               "event": "pull_request_target",
+               "workflow": {
+                "name": "PR Triaging"
+               }
+              }
+             },
+             "completedAt": "2026-12-10T15:47:25Z",
+             "conclusion": "SKIPPED",
+             "detailsUrl": "https://github.com/cli/cli/actions/runs/48584738774/job/149287973663",
+             "name": "check-requirements / close-unmet-requirements",
+             "startedAt": "2026-12-10T15:47:34Z",
+             "status": "COMPLETED"
+            },
+            {
+             "__typename": "CheckRun",
+             "checkSuite": {
+              "workflowRun": {
+               "event": "pull_request_target",
+               "workflow": {
+                "name": "PR Triaging"
+               }
+              }
+             },
+             "completedAt": "2026-12-10T15:47:25Z",
+             "conclusion": "SKIPPED",
+             "detailsUrl": "https://github.com/cli/cli/actions/runs/48584738774/job/149287941049",
+             "name": "close-unmet-requirements",
+             "startedAt": "2026-12-10T15:47:31Z",
+             "status": "COMPLETED"
+            },
+            {
+             "__typename": "CheckRun",
+             "checkSuite": {
+              "workflowRun": {
+               "event": "pull_request_target",
+               "workflow": {
+                "name": "PR Triaging"
+               }
+              }
+             },
+             "completedAt": "2026-12-10T15:47:25Z",
+             "conclusion": "SKIPPED",
+             "detailsUrl": "https://github.com/cli/cli/actions/runs/48584738774/job/149287948830",
+             "name": "close-no-help-wanted",
+             "startedAt": "2026-12-10T15:47:32Z",
+             "status": "COMPLETED"
+            },
+            {
+             "__typename": "CheckRun",
+             "checkSuite": {
+              "workflowRun": {
+               "event": "pull_request_target",
+               "workflow": {
+                "name": "PR Triaging"
+               }
+              }
+             },
+             "completedAt": "2026-12-10T15:47:25Z",
+             "conclusion": "SKIPPED",
+             "detailsUrl": "https://github.com/cli/cli/actions/runs/48584738774/job/149287963373",
+             "name": "ready-for-review",
+             "startedAt": "2026-12-10T15:47:33Z",
+             "status": "COMPLETED"
+            },
+            {
+             "__typename": "CheckRun",
+             "checkSuite": {
+              "workflowRun": null
+             },
+             "completedAt": "2026-12-10T15:47:47Z",
+             "conclusion": "SUCCESS",
+             "detailsUrl": "https://github.com/cli/cli/runs/149288007408",
+             "name": "CodeQL",
+             "startedAt": "2026-12-10T15:47:37Z",
+             "status": "COMPLETED"
+            }
+           ],
+           "pageInfo": {
+            "endCursor": "MTY",
+            "hasNextPage": false
+           }
+          }
+         }
+        }
+       }
+      ]
+     }
+    }
+   }
+  }
+ ],
+ "repo": "cli/cli"
+}

@@ -1,0 +1,7 @@
+fmt + clippy + check	fail	5m39s	https://github.com/snomiao/otoji/actions/runs/44480636261/job/135411725639	
+build / aarch64-apple-darwin	pass	3m20s	https://github.com/snomiao/otoji/actions/runs/44480636261/job/135411726098	
+build / aarch64-unknown-linux-gnu	pass	43s	https://github.com/snomiao/otoji/actions/runs/44480636261/job/135411726447	
+build / x86_64-apple-darwin	pass	3m11s	https://github.com/snomiao/otoji/actions/runs/44480636261/job/135411725961	
+build / x86_64-pc-windows-msvc	pass	4m15s	https://github.com/snomiao/otoji/actions/runs/44480636261/job/135411726132	
+build / x86_64-unknown-linux-gnu	pass	6m1s	https://github.com/snomiao/otoji/actions/runs/44480636261/job/135411725990	
+check	pass	23s	https://github.com/snomiao/otoji/actions/runs/44480636204/job/135411724993	

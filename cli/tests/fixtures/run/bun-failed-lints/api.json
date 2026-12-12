@@ -1,0 +1,138 @@
+{
+ "graphql": {
+  "PullRequestForRun": {
+   "repository": {
+    "pullRequests": {
+     "nodes": [
+      {
+       "headRepository": {
+        "name": "bun",
+        "owner": {
+         "login": "oven-sh"
+        }
+       },
+       "number": 50464
+      }
+     ]
+    }
+   }
+  }
+ },
+ "id": "48783046694",
+ "repo": "oven-sh/bun",
+ "rest": {
+  "repos/oven-sh/bun/actions/runs/48783046694/artifacts?per_page=100": {
+   "artifacts": [],
+   "total_count": 0
+  },
+  "repos/oven-sh/bun/actions/runs/48783046694/jobs?per_page=100": {
+   "jobs": [
+    {
+     "completed_at": "2026-12-11T12:31:36Z",
+     "conclusion": "failure",
+     "html_url": "https://github.com/oven-sh/bun/actions/runs/48783046694/job/149976183191",
+     "id": 149976183191,
+     "name": "Source lints",
+     "run_id": 48783046694,
+     "started_at": "2026-12-11T12:30:48Z",
+     "status": "completed",
+     "steps": [
+      {
+       "completed_at": "2026-12-11T12:30:49Z",
+       "conclusion": "success",
+       "name": "Set up job",
+       "number": 1,
+       "started_at": "2026-12-11T12:30:48Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T12:31:11Z",
+       "conclusion": "success",
+       "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+       "number": 2,
+       "started_at": "2026-12-11T12:30:49Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T12:31:13Z",
+       "conclusion": "success",
+       "name": "Setup Bun",
+       "number": 3,
+       "started_at": "2026-12-11T12:31:11Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T12:31:34Z",
+       "conclusion": "failure",
+       "name": "Run source lints",
+       "number": 4,
+       "started_at": "2026-12-11T12:31:13Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T12:31:34Z",
+       "conclusion": "success",
+       "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+       "number": 8,
+       "started_at": "2026-12-11T12:31:34Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T12:31:34Z",
+       "conclusion": "success",
+       "name": "Complete job",
+       "number": 9,
+       "started_at": "2026-12-11T12:31:34Z",
+       "status": "completed"
+      }
+     ]
+    }
+   ],
+   "total_count": 1
+  },
+  "repos/oven-sh/bun/actions/runs/48783046694?exclude_pull_requests=true": {
+   "conclusion": "failure",
+   "created_at": "2026-12-11T12:30:45Z",
+   "display_title": "bun fmt: keep what JSDoc comments say, and print them the same the second time",
+   "event": "pull_request",
+   "head_branch": "claude/project-thread-owxt1x-fmt-jsdoc",
+   "head_commit": {
+    "message": "bun fmt: keep what JSDoc comments say, and print them the same the second time"
+   },
+   "head_repository": {
+    "name": "bun",
+    "owner": {
+     "login": "oven-sh"
+    }
+   },
+   "head_sha": "53244645b13f6b2311b0a9cbd86d92c668b4b1eb",
+   "html_url": "https://github.com/oven-sh/bun/actions/runs/48783046694",
+   "id": 48783046694,
+   "name": "source-lints",
+   "run_attempt": 1,
+   "run_number": 61756,
+   "run_started_at": "2026-12-11T12:30:45Z",
+   "status": "completed",
+   "updated_at": "2026-12-11T12:31:37Z",
+   "workflow_id": 316005820
+  },
+  "repos/oven-sh/bun/actions/workflows/316005820": {
+   "id": 316005820,
+   "name": "source-lints"
+  },
+  "repos/oven-sh/bun/check-runs/149976183191/annotations": [
+   {
+    "annotation_level": "failure",
+    "message": "Process completed with exit code 1.",
+    "path": ".github",
+    "start_line": 496
+   },
+   {
+    "annotation_level": "failure",
+    "message": "- []\n+ [\n+   \"src/format/js/jsdoc/tag_formatters.rs:85: <[u8]>::split(|b| b == byte): `.split(|byte| *byte == b'\\n')` \u2192 strings::split(s, b\"x\") / strings::split_any(s, b\"xy\")\",\n+ ]\n\n- Expected  - 1\n+ Received  + 3\n\n      at <anonymous> (/home/runner/work/bun/bun/test/internal/source-lints/byte-search.test.ts:195:21)",
+    "path": "test/internal/source-lints/byte-search.test.ts",
+    "start_line": 195
+   }
+  ]
+ }
+}

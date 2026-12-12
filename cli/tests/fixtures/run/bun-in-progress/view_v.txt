@@ -1,0 +1,54 @@
+
+* claude/project-thread-f3c6j4-unused-names Rust lints oven-sh/bun#50479 · 48807248836
+Triggered via pull_request about 22 minutes ago
+
+JOBS
+✓ lol-html cargo test in 1m28s (ID 150060839564)
+  ✓ Set up job
+  ✓ Checkout
+  ✓ Setup
+  ✓ cargo test
+  ✓ Post Setup
+  ✓ Post Checkout
+  ✓ Complete job
+✓ mordant in 6m48s (ID 150060840139)
+  ✓ Set up job
+  ✓ Checkout
+  ✓ Setup
+  ✓ Restore the mordant binaries
+  - Build the mordant binaries
+  - Save the mordant binaries
+  ✓ mordant
+  ✓ Post Setup
+  ✓ Post Checkout
+  ✓ Complete job
+✓ cargo clippy in 7m15s (ID 150060840227)
+  ✓ Set up job
+  ✓ Checkout
+  ✓ Setup
+  ✓ cargo clippy
+  ✓ cargo check --all-targets
+  ✓ Post Setup
+  ✓ Post Checkout
+  ✓ Complete job
+* cargo miri test (ID 150060841011)
+  ✓ Set up job
+  ✓ Checkout
+  ✓ Setup
+  * cargo miri test
+  * Post Setup
+  * Post Checkout
+
+ANNOTATIONS
+! hidden lifetime parameters in types are deprecated
+lol-html cargo test: .github#495
+
+! hidden lifetime parameters in types are deprecated
+lol-html cargo test: .github#495
+
+! unused import: `Cell`
+lol-html cargo test: .github#1129
+
+
+For more information about a job, try: gh run view --job=<job-id>
+View this run on GitHub: https://github.com/oven-sh/bun/actions/runs/48807248836

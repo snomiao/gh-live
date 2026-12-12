@@ -1,0 +1,25 @@
+title:	fix: reject malformed room minimum versions
+state:	OPEN
+author:	snomiao (sno)
+labels:	
+assignees:	
+reviewers:	
+projects:	
+milestone:	
+number:	688
+url:	https://github.com/snomiao/agent-yes/pull/688
+additions:	40
+deletions:	13
+auto-merge:	disabled
+--
+Follow-up to #687. I kept version reporting and tightened the Worker’s admission setting.
+
+- Reject malformed SemVer minimums, including empty prerelease or build identifiers and zero-padded numeric prerelease identifiers.
+- Compare large numeric identifiers without rounding. Keep optional `v` prefixes and allow build metadata.
+- Leave admission disabled for invalid configuration and omit the raw binding value from the warning.
+- Cover the case where a malformed minimum previously rejected a valid host.
+
+The room-routing, console logic, host listing, and signaling suites passed 256 focused tests. The full local gate passed 3,522 tests with 10 skipped.
+
+Production acceptance after deployment: an otherwise-valid host can join through the deployed Worker when the configured minimum is malformed, and an older CLI host is still refused when a valid minimum applies. Use an isolated room and Worker configuration so the production fleet’s setting does not need to change.
+

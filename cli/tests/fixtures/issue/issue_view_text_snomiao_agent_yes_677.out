@@ -1,0 +1,30 @@
+title:	send-drain hangs forever while the target prompt is idle and empty
+state:	OPEN
+author:	takusym (Taku)
+labels:	
+comments:	1
+assignees:	
+projects:	
+milestone:	
+issue-type:	
+parent:	
+sub-issues:	
+sub-issues-completed:	
+blocked-by:	
+blocking:	
+number:	677
+--
+## What happens
+`ay send` to a claude agent returns QUEUED and starts `send-drain <pid>`. The drainer sometimes never submits: it sits in `ep_poll` for 10–25+ minutes while the target's input box is empty and nobody is typing (screen shows an idle `❯` prompt). Every later `ay send` is parked behind it ("earlier messages to this agent are still queued … do not resend"), and `--interrupt` sends queue too.
+
+Seen 3 times on one agent in about 90 minutes (agent-yes v1.321.2, Linux, claude CLI target in auto mode with background agents running, footer shows `← 2 agents`).
+
+## Workaround
+Kill only the drainer (`~/.agent-yes/pending/<pid>.drainer`) and run any `ay send`: the new drainer delivers the on-disk queue in order within seconds. Nothing is lost.
+
+## Expected
+The drainer notices the idle, empty prompt and submits; or it gives up after a timeout and a later send starts a fresh drainer.
+
+## Guess
+The `← N agents` footer (background subagents) may make the busy/draft detection think the input is not empty.
+

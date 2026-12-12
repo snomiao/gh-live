@@ -1,0 +1,2130 @@
+{
+ "graphql": {
+  "PullRequestForRun": {
+   "repository": {
+    "pullRequests": {
+     "nodes": []
+    }
+   }
+  }
+ },
+ "id": "48706000652",
+ "repo": "snomiao/agent-yes",
+ "rest": {
+  "repos/snomiao/agent-yes/actions/runs/48706000652/artifacts?per_page=100": {
+   "artifacts": [
+    {
+     "expired": false,
+     "name": "native-win32-arm64",
+     "size_in_bytes": 10224861
+    },
+    {
+     "expired": false,
+     "name": "native-darwin-x64",
+     "size_in_bytes": 10616049
+    },
+    {
+     "expired": false,
+     "name": "agent-yes-darwin-x64",
+     "size_in_bytes": 10616057
+    },
+    {
+     "expired": false,
+     "name": "agent-yes-win32-arm64",
+     "size_in_bytes": 10224871
+    },
+    {
+     "expired": false,
+     "name": "agent-yes-linux-x64",
+     "size_in_bytes": 10709932
+    },
+    {
+     "expired": false,
+     "name": "agent-yes-all-platforms",
+     "size_in_bytes": 83933402
+    },
+    {
+     "expired": false,
+     "name": "native-linux-arm64",
+     "size_in_bytes": 10351404
+    },
+    {
+     "expired": false,
+     "name": "agent-yes-linux-arm64",
+     "size_in_bytes": 10383585
+    },
+    {
+     "expired": false,
+     "name": "agent-yes-linux-arm64-musl",
+     "size_in_bytes": 10351424
+    },
+    {
+     "expired": false,
+     "name": "agent-yes-darwin-arm64",
+     "size_in_bytes": 9986581
+    },
+    {
+     "expired": false,
+     "name": "native-darwin-arm64",
+     "size_in_bytes": 9986569
+    },
+    {
+     "expired": false,
+     "name": "native-win32-x64",
+     "size_in_bytes": 10706715
+    },
+    {
+     "expired": false,
+     "name": "agent-yes-win32-x64",
+     "size_in_bytes": 10706721
+    },
+    {
+     "expired": false,
+     "name": "agent-yes-linux-x64-musl",
+     "size_in_bytes": 10954141
+    },
+    {
+     "expired": false,
+     "name": "native-linux-x64",
+     "size_in_bytes": 10954125
+    }
+   ],
+   "total_count": 15
+  },
+  "repos/snomiao/agent-yes/actions/runs/48706000652/jobs?per_page=100": {
+   "jobs": [
+    {
+     "completed_at": "2026-12-11T03:33:24Z",
+     "conclusion": "success",
+     "html_url": "https://github.com/snomiao/agent-yes/actions/runs/48706000652/job/149717255618",
+     "id": 149717255618,
+     "name": "changes",
+     "run_id": 48706000652,
+     "started_at": "2026-12-11T03:33:18Z",
+     "status": "completed",
+     "steps": [
+      {
+       "completed_at": "2026-12-11T03:33:20Z",
+       "conclusion": "success",
+       "name": "Set up job",
+       "number": 1,
+       "started_at": "2026-12-11T03:33:19Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:33:21Z",
+       "conclusion": "success",
+       "name": "Run actions/checkout@v4",
+       "number": 2,
+       "started_at": "2026-12-11T03:33:20Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:33:21Z",
+       "conclusion": "success",
+       "name": "Run if [ \"$GITHUB_EVENT_NAME\" != pull_request ]; then",
+       "number": 3,
+       "started_at": "2026-12-11T03:33:21Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:33:21Z",
+       "conclusion": "success",
+       "name": "Post Run actions/checkout@v4",
+       "number": 6,
+       "started_at": "2026-12-11T03:33:21Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:33:21Z",
+       "conclusion": "success",
+       "name": "Complete job",
+       "number": 7,
+       "started_at": "2026-12-11T03:33:21Z",
+       "status": "completed"
+      }
+     ]
+    },
+    {
+     "completed_at": "2026-12-11T03:39:13Z",
+     "conclusion": "success",
+     "html_url": "https://github.com/snomiao/agent-yes/actions/runs/48706000652/job/149719459748",
+     "id": 149719459748,
+     "name": "Build x86_64-apple-darwin",
+     "run_id": 48706000652,
+     "started_at": "2026-12-11T03:33:59Z",
+     "status": "completed",
+     "steps": [
+      {
+       "completed_at": "2026-12-11T03:34:00Z",
+       "conclusion": "success",
+       "name": "Set up job",
+       "number": 1,
+       "started_at": "2026-12-11T03:33:59Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:34:02Z",
+       "conclusion": "success",
+       "name": "Run actions/checkout@v4",
+       "number": 2,
+       "started_at": "2026-12-11T03:34:00Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:34:02Z",
+       "conclusion": "success",
+       "name": "Checkout release tag",
+       "number": 3,
+       "started_at": "2026-12-11T03:34:02Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:34:02Z",
+       "conclusion": "success",
+       "name": "Stamp the version",
+       "number": 4,
+       "started_at": "2026-12-11T03:34:02Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:34:06Z",
+       "conclusion": "success",
+       "name": "Install Rust toolchain",
+       "number": 5,
+       "started_at": "2026-12-11T03:34:02Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:34:06Z",
+       "conclusion": "skipped",
+       "name": "Install musl tools (Linux musl)",
+       "number": 6,
+       "started_at": "2026-12-11T03:34:06Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:34:06Z",
+       "conclusion": "skipped",
+       "name": "Install cross-compilation tools (Linux ARM64)",
+       "number": 7,
+       "started_at": "2026-12-11T03:34:06Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:34:06Z",
+       "conclusion": "skipped",
+       "name": "Install cross (for cross-compilation)",
+       "number": 8,
+       "started_at": "2026-12-11T03:34:06Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:34:06Z",
+       "conclusion": "success",
+       "name": "Copy default.config.yaml into rs/",
+       "number": 9,
+       "started_at": "2026-12-11T03:34:06Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:34:06Z",
+       "conclusion": "skipped",
+       "name": "Build with cross",
+       "number": 10,
+       "started_at": "2026-12-11T03:34:06Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:39:07Z",
+       "conclusion": "success",
+       "name": "Build darwin with cargo-zigbuild (Docker)",
+       "number": 11,
+       "started_at": "2026-12-11T03:34:06Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:39:08Z",
+       "conclusion": "success",
+       "name": "Ad-hoc sign darwin binaries (rcodesign)",
+       "number": 12,
+       "started_at": "2026-12-11T03:39:07Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:39:08Z",
+       "conclusion": "success",
+       "name": "Check darwin binaries are signed",
+       "number": 13,
+       "started_at": "2026-12-11T03:39:08Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:39:08Z",
+       "conclusion": "skipped",
+       "name": "Build with cargo",
+       "number": 14,
+       "started_at": "2026-12-11T03:39:08Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:39:08Z",
+       "conclusion": "skipped",
+       "name": "Test detached agent spawns (Windows)",
+       "number": 15,
+       "started_at": "2026-12-11T03:39:08Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:39:08Z",
+       "conclusion": "skipped",
+       "name": "Install Bun (serve token tests)",
+       "number": 16,
+       "started_at": "2026-12-11T03:39:08Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:39:08Z",
+       "conclusion": "skipped",
+       "name": "Test private credential publication",
+       "number": 17,
+       "started_at": "2026-12-11T03:39:08Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:39:08Z",
+       "conclusion": "skipped",
+       "name": "Test room claim and token checks (Linux)",
+       "number": 18,
+       "started_at": "2026-12-11T03:39:08Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:39:08Z",
+       "conclusion": "skipped",
+       "name": "Test the native front door",
+       "number": 19,
+       "started_at": "2026-12-11T03:39:08Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:39:08Z",
+       "conclusion": "success",
+       "name": "Prepare artifact",
+       "number": 20,
+       "started_at": "2026-12-11T03:39:08Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:39:10Z",
+       "conclusion": "success",
+       "name": "Upload artifact",
+       "number": 21,
+       "started_at": "2026-12-11T03:39:08Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:39:10Z",
+       "conclusion": "success",
+       "name": "Stage npm platform binaries",
+       "number": 22,
+       "started_at": "2026-12-11T03:39:10Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:39:11Z",
+       "conclusion": "success",
+       "name": "Upload npm platform binaries",
+       "number": 23,
+       "started_at": "2026-12-11T03:39:10Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:39:12Z",
+       "conclusion": "success",
+       "name": "Post Run actions/checkout@v4",
+       "number": 46,
+       "started_at": "2026-12-11T03:39:11Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:39:12Z",
+       "conclusion": "success",
+       "name": "Complete job",
+       "number": 47,
+       "started_at": "2026-12-11T03:39:12Z",
+       "status": "completed"
+      }
+     ]
+    },
+    {
+     "completed_at": "2026-12-11T03:39:32Z",
+     "conclusion": "success",
+     "html_url": "https://github.com/snomiao/agent-yes/actions/runs/48706000652/job/149719459830",
+     "id": 149719459830,
+     "name": "Build aarch64-pc-windows-msvc",
+     "run_id": 48706000652,
+     "started_at": "2026-12-11T03:33:34Z",
+     "status": "completed",
+     "steps": [
+      {
+       "completed_at": "2026-12-11T03:33:36Z",
+       "conclusion": "success",
+       "name": "Set up job",
+       "number": 1,
+       "started_at": "2026-12-11T03:33:35Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:33:46Z",
+       "conclusion": "success",
+       "name": "Run actions/checkout@v4",
+       "number": 2,
+       "started_at": "2026-12-11T03:33:36Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:33:46Z",
+       "conclusion": "success",
+       "name": "Checkout release tag",
+       "number": 3,
+       "started_at": "2026-12-11T03:33:46Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:33:47Z",
+       "conclusion": "success",
+       "name": "Stamp the version",
+       "number": 4,
+       "started_at": "2026-12-11T03:33:46Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:33:54Z",
+       "conclusion": "success",
+       "name": "Install Rust toolchain",
+       "number": 5,
+       "started_at": "2026-12-11T03:33:47Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:33:54Z",
+       "conclusion": "skipped",
+       "name": "Install musl tools (Linux musl)",
+       "number": 6,
+       "started_at": "2026-12-11T03:33:54Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:33:54Z",
+       "conclusion": "skipped",
+       "name": "Install cross-compilation tools (Linux ARM64)",
+       "number": 7,
+       "started_at": "2026-12-11T03:33:54Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:33:54Z",
+       "conclusion": "skipped",
+       "name": "Install cross (for cross-compilation)",
+       "number": 8,
+       "started_at": "2026-12-11T03:33:54Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:33:55Z",
+       "conclusion": "success",
+       "name": "Copy default.config.yaml into rs/",
+       "number": 9,
+       "started_at": "2026-12-11T03:33:54Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:33:55Z",
+       "conclusion": "skipped",
+       "name": "Build with cross",
+       "number": 10,
+       "started_at": "2026-12-11T03:33:55Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:33:55Z",
+       "conclusion": "skipped",
+       "name": "Build darwin with cargo-zigbuild (Docker)",
+       "number": 11,
+       "started_at": "2026-12-11T03:33:55Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:33:55Z",
+       "conclusion": "skipped",
+       "name": "Ad-hoc sign darwin binaries (rcodesign)",
+       "number": 12,
+       "started_at": "2026-12-11T03:33:55Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:33:55Z",
+       "conclusion": "skipped",
+       "name": "Check darwin binaries are signed",
+       "number": 13,
+       "started_at": "2026-12-11T03:33:55Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:39:20Z",
+       "conclusion": "success",
+       "name": "Build with cargo",
+       "number": 14,
+       "started_at": "2026-12-11T03:33:55Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:39:20Z",
+       "conclusion": "skipped",
+       "name": "Test detached agent spawns (Windows)",
+       "number": 15,
+       "started_at": "2026-12-11T03:39:20Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:39:20Z",
+       "conclusion": "skipped",
+       "name": "Install Bun (serve token tests)",
+       "number": 16,
+       "started_at": "2026-12-11T03:39:20Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:39:20Z",
+       "conclusion": "skipped",
+       "name": "Test private credential publication",
+       "number": 17,
+       "started_at": "2026-12-11T03:39:20Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:39:20Z",
+       "conclusion": "skipped",
+       "name": "Test room claim and token checks (Linux)",
+       "number": 18,
+       "started_at": "2026-12-11T03:39:20Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:39:20Z",
+       "conclusion": "skipped",
+       "name": "Test the native front door",
+       "number": 19,
+       "started_at": "2026-12-11T03:39:20Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:39:20Z",
+       "conclusion": "success",
+       "name": "Prepare artifact",
+       "number": 20,
+       "started_at": "2026-12-11T03:39:20Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:39:23Z",
+       "conclusion": "success",
+       "name": "Upload artifact",
+       "number": 21,
+       "started_at": "2026-12-11T03:39:20Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:39:24Z",
+       "conclusion": "success",
+       "name": "Stage npm platform binaries",
+       "number": 22,
+       "started_at": "2026-12-11T03:39:23Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:39:26Z",
+       "conclusion": "success",
+       "name": "Upload npm platform binaries",
+       "number": 23,
+       "started_at": "2026-12-11T03:39:24Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:39:31Z",
+       "conclusion": "success",
+       "name": "Post Run actions/checkout@v4",
+       "number": 46,
+       "started_at": "2026-12-11T03:39:26Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:39:31Z",
+       "conclusion": "success",
+       "name": "Complete job",
+       "number": 47,
+       "started_at": "2026-12-11T03:39:31Z",
+       "status": "completed"
+      }
+     ]
+    },
+    {
+     "completed_at": "2026-12-11T03:39:28Z",
+     "conclusion": "success",
+     "html_url": "https://github.com/snomiao/agent-yes/actions/runs/48706000652/job/149719459832",
+     "id": 149719459832,
+     "name": "Build x86_64-unknown-linux-musl",
+     "run_id": 48706000652,
+     "started_at": "2026-12-11T03:35:22Z",
+     "status": "completed",
+     "steps": [
+      {
+       "completed_at": "2026-12-11T03:35:28Z",
+       "conclusion": "success",
+       "name": "Set up job",
+       "number": 1,
+       "started_at": "2026-12-11T03:35:23Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:35:33Z",
+       "conclusion": "success",
+       "name": "Run actions/checkout@v4",
+       "number": 2,
+       "started_at": "2026-12-11T03:35:28Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:35:33Z",
+       "conclusion": "success",
+       "name": "Checkout release tag",
+       "number": 3,
+       "started_at": "2026-12-11T03:35:33Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:35:33Z",
+       "conclusion": "success",
+       "name": "Stamp the version",
+       "number": 4,
+       "started_at": "2026-12-11T03:35:33Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:35:44Z",
+       "conclusion": "success",
+       "name": "Install Rust toolchain",
+       "number": 5,
+       "started_at": "2026-12-11T03:35:33Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:36:11Z",
+       "conclusion": "success",
+       "name": "Install musl tools (Linux musl)",
+       "number": 6,
+       "started_at": "2026-12-11T03:35:44Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:36:11Z",
+       "conclusion": "skipped",
+       "name": "Install cross-compilation tools (Linux ARM64)",
+       "number": 7,
+       "started_at": "2026-12-11T03:36:11Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:36:11Z",
+       "conclusion": "skipped",
+       "name": "Install cross (for cross-compilation)",
+       "number": 8,
+       "started_at": "2026-12-11T03:36:11Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:36:11Z",
+       "conclusion": "success",
+       "name": "Copy default.config.yaml into rs/",
+       "number": 9,
+       "started_at": "2026-12-11T03:36:11Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:36:11Z",
+       "conclusion": "skipped",
+       "name": "Build with cross",
+       "number": 10,
+       "started_at": "2026-12-11T03:36:11Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:36:11Z",
+       "conclusion": "skipped",
+       "name": "Build darwin with cargo-zigbuild (Docker)",
+       "number": 11,
+       "started_at": "2026-12-11T03:36:11Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:36:11Z",
+       "conclusion": "skipped",
+       "name": "Ad-hoc sign darwin binaries (rcodesign)",
+       "number": 12,
+       "started_at": "2026-12-11T03:36:11Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:36:11Z",
+       "conclusion": "skipped",
+       "name": "Check darwin binaries are signed",
+       "number": 13,
+       "started_at": "2026-12-11T03:36:11Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:39:20Z",
+       "conclusion": "success",
+       "name": "Build with cargo",
+       "number": 14,
+       "started_at": "2026-12-11T03:36:11Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:39:20Z",
+       "conclusion": "skipped",
+       "name": "Test detached agent spawns (Windows)",
+       "number": 15,
+       "started_at": "2026-12-11T03:39:20Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:39:20Z",
+       "conclusion": "skipped",
+       "name": "Install Bun (serve token tests)",
+       "number": 16,
+       "started_at": "2026-12-11T03:39:20Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:39:20Z",
+       "conclusion": "skipped",
+       "name": "Test private credential publication",
+       "number": 17,
+       "started_at": "2026-12-11T03:39:20Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:39:20Z",
+       "conclusion": "skipped",
+       "name": "Test room claim and token checks (Linux)",
+       "number": 18,
+       "started_at": "2026-12-11T03:39:20Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:39:20Z",
+       "conclusion": "skipped",
+       "name": "Test the native front door",
+       "number": 19,
+       "started_at": "2026-12-11T03:39:20Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:39:20Z",
+       "conclusion": "success",
+       "name": "Prepare artifact",
+       "number": 20,
+       "started_at": "2026-12-11T03:39:20Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:39:23Z",
+       "conclusion": "success",
+       "name": "Upload artifact",
+       "number": 21,
+       "started_at": "2026-12-11T03:39:20Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:39:23Z",
+       "conclusion": "success",
+       "name": "Stage npm platform binaries",
+       "number": 22,
+       "started_at": "2026-12-11T03:39:23Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:39:26Z",
+       "conclusion": "success",
+       "name": "Upload npm platform binaries",
+       "number": 23,
+       "started_at": "2026-12-11T03:39:23Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:39:26Z",
+       "conclusion": "success",
+       "name": "Post Run actions/checkout@v4",
+       "number": 46,
+       "started_at": "2026-12-11T03:39:26Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:39:26Z",
+       "conclusion": "success",
+       "name": "Complete job",
+       "number": 47,
+       "started_at": "2026-12-11T03:39:26Z",
+       "status": "completed"
+      }
+     ]
+    },
+    {
+     "completed_at": "2026-12-11T03:46:02Z",
+     "conclusion": "success",
+     "html_url": "https://github.com/snomiao/agent-yes/actions/runs/48706000652/job/149719459855",
+     "id": 149719459855,
+     "name": "Build aarch64-unknown-linux-gnu",
+     "run_id": 48706000652,
+     "started_at": "2026-12-11T03:40:47Z",
+     "status": "completed",
+     "steps": [
+      {
+       "completed_at": "2026-12-11T03:40:50Z",
+       "conclusion": "success",
+       "name": "Set up job",
+       "number": 1,
+       "started_at": "2026-12-11T03:40:48Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:40:52Z",
+       "conclusion": "success",
+       "name": "Run actions/checkout@v4",
+       "number": 2,
+       "started_at": "2026-12-11T03:40:50Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:40:52Z",
+       "conclusion": "success",
+       "name": "Checkout release tag",
+       "number": 3,
+       "started_at": "2026-12-11T03:40:52Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:40:52Z",
+       "conclusion": "success",
+       "name": "Stamp the version",
+       "number": 4,
+       "started_at": "2026-12-11T03:40:52Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:40:55Z",
+       "conclusion": "success",
+       "name": "Install Rust toolchain",
+       "number": 5,
+       "started_at": "2026-12-11T03:40:52Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:40:55Z",
+       "conclusion": "skipped",
+       "name": "Install musl tools (Linux musl)",
+       "number": 6,
+       "started_at": "2026-12-11T03:40:55Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:41:10Z",
+       "conclusion": "success",
+       "name": "Install cross-compilation tools (Linux ARM64)",
+       "number": 7,
+       "started_at": "2026-12-11T03:40:55Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:41:49Z",
+       "conclusion": "success",
+       "name": "Install cross (for cross-compilation)",
+       "number": 8,
+       "started_at": "2026-12-11T03:41:10Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:41:49Z",
+       "conclusion": "success",
+       "name": "Copy default.config.yaml into rs/",
+       "number": 9,
+       "started_at": "2026-12-11T03:41:49Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:45:57Z",
+       "conclusion": "success",
+       "name": "Build with cross",
+       "number": 10,
+       "started_at": "2026-12-11T03:41:49Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:45:57Z",
+       "conclusion": "skipped",
+       "name": "Build darwin with cargo-zigbuild (Docker)",
+       "number": 11,
+       "started_at": "2026-12-11T03:45:57Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:45:57Z",
+       "conclusion": "skipped",
+       "name": "Ad-hoc sign darwin binaries (rcodesign)",
+       "number": 12,
+       "started_at": "2026-12-11T03:45:57Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:45:57Z",
+       "conclusion": "skipped",
+       "name": "Check darwin binaries are signed",
+       "number": 13,
+       "started_at": "2026-12-11T03:45:57Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:45:57Z",
+       "conclusion": "skipped",
+       "name": "Build with cargo",
+       "number": 14,
+       "started_at": "2026-12-11T03:45:57Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:45:57Z",
+       "conclusion": "skipped",
+       "name": "Test detached agent spawns (Windows)",
+       "number": 15,
+       "started_at": "2026-12-11T03:45:57Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:45:57Z",
+       "conclusion": "skipped",
+       "name": "Install Bun (serve token tests)",
+       "number": 16,
+       "started_at": "2026-12-11T03:45:57Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:45:57Z",
+       "conclusion": "skipped",
+       "name": "Test private credential publication",
+       "number": 17,
+       "started_at": "2026-12-11T03:45:57Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:45:57Z",
+       "conclusion": "skipped",
+       "name": "Test room claim and token checks (Linux)",
+       "number": 18,
+       "started_at": "2026-12-11T03:45:57Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:45:57Z",
+       "conclusion": "skipped",
+       "name": "Test the native front door",
+       "number": 19,
+       "started_at": "2026-12-11T03:45:57Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:45:57Z",
+       "conclusion": "success",
+       "name": "Prepare artifact",
+       "number": 20,
+       "started_at": "2026-12-11T03:45:57Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:46:00Z",
+       "conclusion": "success",
+       "name": "Upload artifact",
+       "number": 21,
+       "started_at": "2026-12-11T03:45:57Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:46:00Z",
+       "conclusion": "skipped",
+       "name": "Stage npm platform binaries",
+       "number": 22,
+       "started_at": "2026-12-11T03:46:00Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:46:00Z",
+       "conclusion": "skipped",
+       "name": "Upload npm platform binaries",
+       "number": 23,
+       "started_at": "2026-12-11T03:46:00Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:46:00Z",
+       "conclusion": "success",
+       "name": "Post Run actions/checkout@v4",
+       "number": 46,
+       "started_at": "2026-12-11T03:46:00Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:46:00Z",
+       "conclusion": "success",
+       "name": "Complete job",
+       "number": 47,
+       "started_at": "2026-12-11T03:46:00Z",
+       "status": "completed"
+      }
+     ]
+    },
+    {
+     "completed_at": "2026-12-11T03:43:00Z",
+     "conclusion": "success",
+     "html_url": "https://github.com/snomiao/agent-yes/actions/runs/48706000652/job/149719459860",
+     "id": 149719459860,
+     "name": "Build aarch64-unknown-linux-musl",
+     "run_id": 48706000652,
+     "started_at": "2026-12-11T03:38:06Z",
+     "status": "completed",
+     "steps": [
+      {
+       "completed_at": "2026-12-11T03:38:07Z",
+       "conclusion": "success",
+       "name": "Set up job",
+       "number": 1,
+       "started_at": "2026-12-11T03:38:06Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:38:09Z",
+       "conclusion": "success",
+       "name": "Run actions/checkout@v4",
+       "number": 2,
+       "started_at": "2026-12-11T03:38:07Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:38:09Z",
+       "conclusion": "success",
+       "name": "Checkout release tag",
+       "number": 3,
+       "started_at": "2026-12-11T03:38:09Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:38:09Z",
+       "conclusion": "success",
+       "name": "Stamp the version",
+       "number": 4,
+       "started_at": "2026-12-11T03:38:09Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:38:11Z",
+       "conclusion": "success",
+       "name": "Install Rust toolchain",
+       "number": 5,
+       "started_at": "2026-12-11T03:38:09Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:38:19Z",
+       "conclusion": "success",
+       "name": "Install musl tools (Linux musl)",
+       "number": 6,
+       "started_at": "2026-12-11T03:38:11Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:38:29Z",
+       "conclusion": "success",
+       "name": "Install cross-compilation tools (Linux ARM64)",
+       "number": 7,
+       "started_at": "2026-12-11T03:38:19Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:39:04Z",
+       "conclusion": "success",
+       "name": "Install cross (for cross-compilation)",
+       "number": 8,
+       "started_at": "2026-12-11T03:38:29Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:39:04Z",
+       "conclusion": "success",
+       "name": "Copy default.config.yaml into rs/",
+       "number": 9,
+       "started_at": "2026-12-11T03:39:04Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:42:56Z",
+       "conclusion": "success",
+       "name": "Build with cross",
+       "number": 10,
+       "started_at": "2026-12-11T03:39:04Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:42:56Z",
+       "conclusion": "skipped",
+       "name": "Build darwin with cargo-zigbuild (Docker)",
+       "number": 11,
+       "started_at": "2026-12-11T03:42:56Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:42:56Z",
+       "conclusion": "skipped",
+       "name": "Ad-hoc sign darwin binaries (rcodesign)",
+       "number": 12,
+       "started_at": "2026-12-11T03:42:56Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:42:56Z",
+       "conclusion": "skipped",
+       "name": "Check darwin binaries are signed",
+       "number": 13,
+       "started_at": "2026-12-11T03:42:56Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:42:56Z",
+       "conclusion": "skipped",
+       "name": "Build with cargo",
+       "number": 14,
+       "started_at": "2026-12-11T03:42:56Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:42:56Z",
+       "conclusion": "skipped",
+       "name": "Test detached agent spawns (Windows)",
+       "number": 15,
+       "started_at": "2026-12-11T03:42:56Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:42:56Z",
+       "conclusion": "skipped",
+       "name": "Install Bun (serve token tests)",
+       "number": 16,
+       "started_at": "2026-12-11T03:42:56Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:42:56Z",
+       "conclusion": "skipped",
+       "name": "Test private credential publication",
+       "number": 17,
+       "started_at": "2026-12-11T03:42:56Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:42:56Z",
+       "conclusion": "skipped",
+       "name": "Test room claim and token checks (Linux)",
+       "number": 18,
+       "started_at": "2026-12-11T03:42:56Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:42:56Z",
+       "conclusion": "skipped",
+       "name": "Test the native front door",
+       "number": 19,
+       "started_at": "2026-12-11T03:42:56Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:42:56Z",
+       "conclusion": "success",
+       "name": "Prepare artifact",
+       "number": 20,
+       "started_at": "2026-12-11T03:42:56Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:42:57Z",
+       "conclusion": "success",
+       "name": "Upload artifact",
+       "number": 21,
+       "started_at": "2026-12-11T03:42:56Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:42:57Z",
+       "conclusion": "success",
+       "name": "Stage npm platform binaries",
+       "number": 22,
+       "started_at": "2026-12-11T03:42:57Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:42:59Z",
+       "conclusion": "success",
+       "name": "Upload npm platform binaries",
+       "number": 23,
+       "started_at": "2026-12-11T03:42:57Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:42:59Z",
+       "conclusion": "success",
+       "name": "Post Run actions/checkout@v4",
+       "number": 46,
+       "started_at": "2026-12-11T03:42:59Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:42:59Z",
+       "conclusion": "success",
+       "name": "Complete job",
+       "number": 47,
+       "started_at": "2026-12-11T03:42:59Z",
+       "status": "completed"
+      }
+     ]
+    },
+    {
+     "completed_at": "2026-12-11T03:40:46Z",
+     "conclusion": "success",
+     "html_url": "https://github.com/snomiao/agent-yes/actions/runs/48706000652/job/149719459888",
+     "id": 149719459888,
+     "name": "Build aarch64-apple-darwin",
+     "run_id": 48706000652,
+     "started_at": "2026-12-11T03:35:59Z",
+     "status": "completed",
+     "steps": [
+      {
+       "completed_at": "2026-12-11T03:36:02Z",
+       "conclusion": "success",
+       "name": "Set up job",
+       "number": 1,
+       "started_at": "2026-12-11T03:36:00Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:36:04Z",
+       "conclusion": "success",
+       "name": "Run actions/checkout@v4",
+       "number": 2,
+       "started_at": "2026-12-11T03:36:02Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:36:04Z",
+       "conclusion": "success",
+       "name": "Checkout release tag",
+       "number": 3,
+       "started_at": "2026-12-11T03:36:04Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:36:04Z",
+       "conclusion": "success",
+       "name": "Stamp the version",
+       "number": 4,
+       "started_at": "2026-12-11T03:36:04Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:36:12Z",
+       "conclusion": "success",
+       "name": "Install Rust toolchain",
+       "number": 5,
+       "started_at": "2026-12-11T03:36:04Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:36:12Z",
+       "conclusion": "skipped",
+       "name": "Install musl tools (Linux musl)",
+       "number": 6,
+       "started_at": "2026-12-11T03:36:12Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:36:12Z",
+       "conclusion": "skipped",
+       "name": "Install cross-compilation tools (Linux ARM64)",
+       "number": 7,
+       "started_at": "2026-12-11T03:36:12Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:36:12Z",
+       "conclusion": "skipped",
+       "name": "Install cross (for cross-compilation)",
+       "number": 8,
+       "started_at": "2026-12-11T03:36:12Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:36:12Z",
+       "conclusion": "success",
+       "name": "Copy default.config.yaml into rs/",
+       "number": 9,
+       "started_at": "2026-12-11T03:36:12Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:36:12Z",
+       "conclusion": "skipped",
+       "name": "Build with cross",
+       "number": 10,
+       "started_at": "2026-12-11T03:36:12Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:40:38Z",
+       "conclusion": "success",
+       "name": "Build darwin with cargo-zigbuild (Docker)",
+       "number": 11,
+       "started_at": "2026-12-11T03:36:12Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:40:38Z",
+       "conclusion": "skipped",
+       "name": "Ad-hoc sign darwin binaries (rcodesign)",
+       "number": 12,
+       "started_at": "2026-12-11T03:40:38Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:40:38Z",
+       "conclusion": "success",
+       "name": "Check darwin binaries are signed",
+       "number": 13,
+       "started_at": "2026-12-11T03:40:38Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:40:38Z",
+       "conclusion": "skipped",
+       "name": "Build with cargo",
+       "number": 14,
+       "started_at": "2026-12-11T03:40:38Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:40:38Z",
+       "conclusion": "skipped",
+       "name": "Test detached agent spawns (Windows)",
+       "number": 15,
+       "started_at": "2026-12-11T03:40:38Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:40:38Z",
+       "conclusion": "skipped",
+       "name": "Install Bun (serve token tests)",
+       "number": 16,
+       "started_at": "2026-12-11T03:40:38Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:40:38Z",
+       "conclusion": "skipped",
+       "name": "Test private credential publication",
+       "number": 17,
+       "started_at": "2026-12-11T03:40:38Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:40:38Z",
+       "conclusion": "skipped",
+       "name": "Test room claim and token checks (Linux)",
+       "number": 18,
+       "started_at": "2026-12-11T03:40:38Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:40:38Z",
+       "conclusion": "skipped",
+       "name": "Test the native front door",
+       "number": 19,
+       "started_at": "2026-12-11T03:40:38Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:40:38Z",
+       "conclusion": "success",
+       "name": "Prepare artifact",
+       "number": 20,
+       "started_at": "2026-12-11T03:40:38Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:40:41Z",
+       "conclusion": "success",
+       "name": "Upload artifact",
+       "number": 21,
+       "started_at": "2026-12-11T03:40:38Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:40:41Z",
+       "conclusion": "success",
+       "name": "Stage npm platform binaries",
+       "number": 22,
+       "started_at": "2026-12-11T03:40:41Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:40:43Z",
+       "conclusion": "success",
+       "name": "Upload npm platform binaries",
+       "number": 23,
+       "started_at": "2026-12-11T03:40:41Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:40:43Z",
+       "conclusion": "success",
+       "name": "Post Run actions/checkout@v4",
+       "number": 46,
+       "started_at": "2026-12-11T03:40:43Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:40:43Z",
+       "conclusion": "success",
+       "name": "Complete job",
+       "number": 47,
+       "started_at": "2026-12-11T03:40:43Z",
+       "status": "completed"
+      }
+     ]
+    },
+    {
+     "completed_at": "2026-12-11T03:42:05Z",
+     "conclusion": "success",
+     "html_url": "https://github.com/snomiao/agent-yes/actions/runs/48706000652/job/149719459892",
+     "id": 149719459892,
+     "name": "Build x86_64-unknown-linux-gnu",
+     "run_id": 48706000652,
+     "started_at": "2026-12-11T03:39:06Z",
+     "status": "completed",
+     "steps": [
+      {
+       "completed_at": "2026-12-11T03:39:07Z",
+       "conclusion": "success",
+       "name": "Set up job",
+       "number": 1,
+       "started_at": "2026-12-11T03:39:06Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:39:09Z",
+       "conclusion": "success",
+       "name": "Run actions/checkout@v4",
+       "number": 2,
+       "started_at": "2026-12-11T03:39:07Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:39:09Z",
+       "conclusion": "success",
+       "name": "Checkout release tag",
+       "number": 3,
+       "started_at": "2026-12-11T03:39:09Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:39:09Z",
+       "conclusion": "success",
+       "name": "Stamp the version",
+       "number": 4,
+       "started_at": "2026-12-11T03:39:09Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:39:10Z",
+       "conclusion": "success",
+       "name": "Install Rust toolchain",
+       "number": 5,
+       "started_at": "2026-12-11T03:39:09Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:39:10Z",
+       "conclusion": "skipped",
+       "name": "Install musl tools (Linux musl)",
+       "number": 6,
+       "started_at": "2026-12-11T03:39:10Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:39:10Z",
+       "conclusion": "skipped",
+       "name": "Install cross-compilation tools (Linux ARM64)",
+       "number": 7,
+       "started_at": "2026-12-11T03:39:10Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:39:10Z",
+       "conclusion": "skipped",
+       "name": "Install cross (for cross-compilation)",
+       "number": 8,
+       "started_at": "2026-12-11T03:39:10Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:39:10Z",
+       "conclusion": "success",
+       "name": "Copy default.config.yaml into rs/",
+       "number": 9,
+       "started_at": "2026-12-11T03:39:10Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:39:10Z",
+       "conclusion": "skipped",
+       "name": "Build with cross",
+       "number": 10,
+       "started_at": "2026-12-11T03:39:10Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:39:10Z",
+       "conclusion": "skipped",
+       "name": "Build darwin with cargo-zigbuild (Docker)",
+       "number": 11,
+       "started_at": "2026-12-11T03:39:10Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:39:10Z",
+       "conclusion": "skipped",
+       "name": "Ad-hoc sign darwin binaries (rcodesign)",
+       "number": 12,
+       "started_at": "2026-12-11T03:39:10Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:39:10Z",
+       "conclusion": "skipped",
+       "name": "Check darwin binaries are signed",
+       "number": 13,
+       "started_at": "2026-12-11T03:39:10Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:42:02Z",
+       "conclusion": "success",
+       "name": "Build with cargo",
+       "number": 14,
+       "started_at": "2026-12-11T03:39:10Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:42:02Z",
+       "conclusion": "skipped",
+       "name": "Test detached agent spawns (Windows)",
+       "number": 15,
+       "started_at": "2026-12-11T03:42:02Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:42:02Z",
+       "conclusion": "skipped",
+       "name": "Install Bun (serve token tests)",
+       "number": 16,
+       "started_at": "2026-12-11T03:42:02Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:42:02Z",
+       "conclusion": "skipped",
+       "name": "Test private credential publication",
+       "number": 17,
+       "started_at": "2026-12-11T03:42:02Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:42:02Z",
+       "conclusion": "skipped",
+       "name": "Test room claim and token checks (Linux)",
+       "number": 18,
+       "started_at": "2026-12-11T03:42:02Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:42:02Z",
+       "conclusion": "skipped",
+       "name": "Test the native front door",
+       "number": 19,
+       "started_at": "2026-12-11T03:42:02Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:42:02Z",
+       "conclusion": "success",
+       "name": "Prepare artifact",
+       "number": 20,
+       "started_at": "2026-12-11T03:42:02Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:42:04Z",
+       "conclusion": "success",
+       "name": "Upload artifact",
+       "number": 21,
+       "started_at": "2026-12-11T03:42:02Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:42:04Z",
+       "conclusion": "skipped",
+       "name": "Stage npm platform binaries",
+       "number": 22,
+       "started_at": "2026-12-11T03:42:04Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:42:04Z",
+       "conclusion": "skipped",
+       "name": "Upload npm platform binaries",
+       "number": 23,
+       "started_at": "2026-12-11T03:42:04Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:42:04Z",
+       "conclusion": "success",
+       "name": "Post Run actions/checkout@v4",
+       "number": 46,
+       "started_at": "2026-12-11T03:42:04Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:42:04Z",
+       "conclusion": "success",
+       "name": "Complete job",
+       "number": 47,
+       "started_at": "2026-12-11T03:42:04Z",
+       "status": "completed"
+      }
+     ]
+    },
+    {
+     "completed_at": "2026-12-11T03:45:56Z",
+     "conclusion": "success",
+     "html_url": "https://github.com/snomiao/agent-yes/actions/runs/48706000652/job/149719460037",
+     "id": 149719460037,
+     "name": "Build x86_64-pc-windows-msvc",
+     "run_id": 48706000652,
+     "started_at": "2026-12-11T03:39:08Z",
+     "status": "completed",
+     "steps": [
+      {
+       "completed_at": "2026-12-11T03:39:11Z",
+       "conclusion": "success",
+       "name": "Set up job",
+       "number": 1,
+       "started_at": "2026-12-11T03:39:09Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:39:17Z",
+       "conclusion": "success",
+       "name": "Run actions/checkout@v4",
+       "number": 2,
+       "started_at": "2026-12-11T03:39:11Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:39:17Z",
+       "conclusion": "success",
+       "name": "Checkout release tag",
+       "number": 3,
+       "started_at": "2026-12-11T03:39:17Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:39:18Z",
+       "conclusion": "success",
+       "name": "Stamp the version",
+       "number": 4,
+       "started_at": "2026-12-11T03:39:17Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:39:24Z",
+       "conclusion": "success",
+       "name": "Install Rust toolchain",
+       "number": 5,
+       "started_at": "2026-12-11T03:39:18Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:39:24Z",
+       "conclusion": "skipped",
+       "name": "Install musl tools (Linux musl)",
+       "number": 6,
+       "started_at": "2026-12-11T03:39:24Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:39:24Z",
+       "conclusion": "skipped",
+       "name": "Install cross-compilation tools (Linux ARM64)",
+       "number": 7,
+       "started_at": "2026-12-11T03:39:24Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:39:24Z",
+       "conclusion": "skipped",
+       "name": "Install cross (for cross-compilation)",
+       "number": 8,
+       "started_at": "2026-12-11T03:39:24Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:39:24Z",
+       "conclusion": "success",
+       "name": "Copy default.config.yaml into rs/",
+       "number": 9,
+       "started_at": "2026-12-11T03:39:24Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:39:24Z",
+       "conclusion": "skipped",
+       "name": "Build with cross",
+       "number": 10,
+       "started_at": "2026-12-11T03:39:24Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:39:24Z",
+       "conclusion": "skipped",
+       "name": "Build darwin with cargo-zigbuild (Docker)",
+       "number": 11,
+       "started_at": "2026-12-11T03:39:24Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:39:24Z",
+       "conclusion": "skipped",
+       "name": "Ad-hoc sign darwin binaries (rcodesign)",
+       "number": 12,
+       "started_at": "2026-12-11T03:39:24Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:39:24Z",
+       "conclusion": "skipped",
+       "name": "Check darwin binaries are signed",
+       "number": 13,
+       "started_at": "2026-12-11T03:39:24Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:45:44Z",
+       "conclusion": "success",
+       "name": "Build with cargo",
+       "number": 14,
+       "started_at": "2026-12-11T03:39:24Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:45:44Z",
+       "conclusion": "skipped",
+       "name": "Test detached agent spawns (Windows)",
+       "number": 15,
+       "started_at": "2026-12-11T03:45:44Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:45:44Z",
+       "conclusion": "skipped",
+       "name": "Install Bun (serve token tests)",
+       "number": 16,
+       "started_at": "2026-12-11T03:45:44Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:45:44Z",
+       "conclusion": "skipped",
+       "name": "Test private credential publication",
+       "number": 17,
+       "started_at": "2026-12-11T03:45:44Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:45:44Z",
+       "conclusion": "skipped",
+       "name": "Test room claim and token checks (Linux)",
+       "number": 18,
+       "started_at": "2026-12-11T03:45:44Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:45:44Z",
+       "conclusion": "skipped",
+       "name": "Test the native front door",
+       "number": 19,
+       "started_at": "2026-12-11T03:45:44Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:45:45Z",
+       "conclusion": "success",
+       "name": "Prepare artifact",
+       "number": 20,
+       "started_at": "2026-12-11T03:45:44Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:45:48Z",
+       "conclusion": "success",
+       "name": "Upload artifact",
+       "number": 21,
+       "started_at": "2026-12-11T03:45:45Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:45:49Z",
+       "conclusion": "success",
+       "name": "Stage npm platform binaries",
+       "number": 22,
+       "started_at": "2026-12-11T03:45:48Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:45:52Z",
+       "conclusion": "success",
+       "name": "Upload npm platform binaries",
+       "number": 23,
+       "started_at": "2026-12-11T03:45:49Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:45:55Z",
+       "conclusion": "success",
+       "name": "Post Run actions/checkout@v4",
+       "number": 46,
+       "started_at": "2026-12-11T03:45:52Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:45:55Z",
+       "conclusion": "success",
+       "name": "Complete job",
+       "number": 47,
+       "started_at": "2026-12-11T03:45:55Z",
+       "status": "completed"
+      }
+     ]
+    },
+    {
+     "completed_at": "2026-12-11T03:46:57Z",
+     "conclusion": "success",
+     "html_url": "https://github.com/snomiao/agent-yes/actions/runs/48706000652/job/149724723231",
+     "id": 149724723231,
+     "name": "Upload to Release",
+     "run_id": 48706000652,
+     "started_at": "2026-12-11T03:46:32Z",
+     "status": "completed",
+     "steps": [
+      {
+       "completed_at": "2026-12-11T03:46:36Z",
+       "conclusion": "success",
+       "name": "Set up job",
+       "number": 1,
+       "started_at": "2026-12-11T03:46:33Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:46:41Z",
+       "conclusion": "success",
+       "name": "Run actions/checkout@v4",
+       "number": 2,
+       "started_at": "2026-12-11T03:46:36Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:46:44Z",
+       "conclusion": "success",
+       "name": "Download all artifacts",
+       "number": 3,
+       "started_at": "2026-12-11T03:46:41Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:46:52Z",
+       "conclusion": "success",
+       "name": "Create release archives",
+       "number": 4,
+       "started_at": "2026-12-11T03:46:44Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:46:52Z",
+       "conclusion": "success",
+       "name": "Get release tag",
+       "number": 5,
+       "started_at": "2026-12-11T03:46:52Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:46:54Z",
+       "conclusion": "success",
+       "name": "Upload release assets",
+       "number": 6,
+       "started_at": "2026-12-11T03:46:52Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:46:54Z",
+       "conclusion": "success",
+       "name": "Post Run actions/checkout@v4",
+       "number": 12,
+       "started_at": "2026-12-11T03:46:54Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:46:54Z",
+       "conclusion": "success",
+       "name": "Complete job",
+       "number": 13,
+       "started_at": "2026-12-11T03:46:54Z",
+       "status": "completed"
+      }
+     ]
+    },
+    {
+     "completed_at": "2026-12-11T03:46:43Z",
+     "conclusion": "success",
+     "html_url": "https://github.com/snomiao/agent-yes/actions/runs/48706000652/job/149724723248",
+     "id": 149724723248,
+     "name": "Combine Artifacts",
+     "run_id": 48706000652,
+     "started_at": "2026-12-11T03:46:32Z",
+     "status": "completed",
+     "steps": [
+      {
+       "completed_at": "2026-12-11T03:46:33Z",
+       "conclusion": "success",
+       "name": "Set up job",
+       "number": 1,
+       "started_at": "2026-12-11T03:46:32Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:46:35Z",
+       "conclusion": "success",
+       "name": "Download all artifacts",
+       "number": 2,
+       "started_at": "2026-12-11T03:46:33Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:46:35Z",
+       "conclusion": "success",
+       "name": "Combine into single directory",
+       "number": 3,
+       "started_at": "2026-12-11T03:46:35Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:46:42Z",
+       "conclusion": "success",
+       "name": "Upload combined artifacts",
+       "number": 4,
+       "started_at": "2026-12-11T03:46:35Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T03:46:42Z",
+       "conclusion": "success",
+       "name": "Complete job",
+       "number": 5,
+       "started_at": "2026-12-11T03:46:42Z",
+       "status": "completed"
+      }
+     ]
+    },
+    {
+     "completed_at": "2026-12-11T03:46:02Z",
+     "conclusion": "skipped",
+     "html_url": "https://github.com/snomiao/agent-yes/actions/runs/48706000652/job/149724725032",
+     "id": 149724725032,
+     "name": "publish-dry-run",
+     "run_id": 48706000652,
+     "started_at": "2026-12-11T03:46:02Z",
+     "status": "completed",
+     "steps": []
+    },
+    {
+     "completed_at": "2026-12-11T03:46:02Z",
+     "conclusion": "skipped",
+     "html_url": "https://github.com/snomiao/agent-yes/actions/runs/48706000652/job/149724725271",
+     "id": 149724725271,
+     "name": "npm platform packages",
+     "run_id": 48706000652,
+     "started_at": "2026-12-11T03:46:02Z",
+     "status": "completed",
+     "steps": []
+    },
+    {
+     "completed_at": "2026-12-11T03:46:02Z",
+     "conclusion": "skipped",
+     "html_url": "https://github.com/snomiao/agent-yes/actions/runs/48706000652/job/149724726249",
+     "id": 149724726249,
+     "name": "native-gate",
+     "run_id": 48706000652,
+     "started_at": "2026-12-11T03:46:02Z",
+     "status": "completed",
+     "steps": []
+    }
+   ],
+   "total_count": 14
+  },
+  "repos/snomiao/agent-yes/actions/runs/48706000652?exclude_pull_requests=true": {
+   "conclusion": "success",
+   "created_at": "2026-12-11T03:28:09Z",
+   "display_title": "Build Rust Binaries v1.325.0-beta.920.1",
+   "event": "workflow_dispatch",
+   "head_branch": "main",
+   "head_commit": {
+    "message": "feat(restart): in-place `ay restart --foreground`; fix self-restart parent link and deadlock (#685)"
+   },
+   "head_repository": {
+    "name": "agent-yes",
+    "owner": {
+     "login": "snomiao"
+    }
+   },
+   "head_sha": "3d219c31ddef06c38ba4cc665d5546f39b3e78f3",
+   "html_url": "https://github.com/snomiao/agent-yes/actions/runs/48706000652",
+   "id": 48706000652,
+   "name": "Build Rust Binaries v1.325.0-beta.920.1",
+   "run_attempt": 1,
+   "run_number": 1362,
+   "run_started_at": "2026-12-11T03:28:09Z",
+   "status": "completed",
+   "updated_at": "2026-12-11T03:46:58Z",
+   "workflow_id": 239698611
+  },
+  "repos/snomiao/agent-yes/actions/workflows/239698611": {
+   "id": 239698611,
+   "name": "Build Rust Binaries"
+  },
+  "repos/snomiao/agent-yes/check-runs/149717255618/annotations": [
+   {
+    "annotation_level": "warning",
+    "message": "Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/",
+    "path": ".github",
+    "start_line": 4
+   }
+  ],
+  "repos/snomiao/agent-yes/check-runs/149719459748/annotations": [
+   {
+    "annotation_level": "warning",
+    "message": "Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/",
+    "path": ".github",
+    "start_line": 4
+   }
+  ],
+  "repos/snomiao/agent-yes/check-runs/149719459830/annotations": [
+   {
+    "annotation_level": "warning",
+    "message": "Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/",
+    "path": ".github",
+    "start_line": 5
+   }
+  ],
+  "repos/snomiao/agent-yes/check-runs/149719459832/annotations": [
+   {
+    "annotation_level": "warning",
+    "message": "Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/",
+    "path": ".github",
+    "start_line": 4
+   }
+  ],
+  "repos/snomiao/agent-yes/check-runs/149719459855/annotations": [
+   {
+    "annotation_level": "warning",
+    "message": "Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/",
+    "path": ".github",
+    "start_line": 4
+   }
+  ],
+  "repos/snomiao/agent-yes/check-runs/149719459860/annotations": [
+   {
+    "annotation_level": "warning",
+    "message": "Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/",
+    "path": ".github",
+    "start_line": 4
+   }
+  ],
+  "repos/snomiao/agent-yes/check-runs/149719459888/annotations": [
+   {
+    "annotation_level": "warning",
+    "message": "Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/",
+    "path": ".github",
+    "start_line": 4
+   }
+  ],
+  "repos/snomiao/agent-yes/check-runs/149719459892/annotations": [
+   {
+    "annotation_level": "warning",
+    "message": "Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/",
+    "path": ".github",
+    "start_line": 4
+   }
+  ],
+  "repos/snomiao/agent-yes/check-runs/149719460037/annotations": [
+   {
+    "annotation_level": "warning",
+    "message": "Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/",
+    "path": ".github",
+    "start_line": 5
+   }
+  ],
+  "repos/snomiao/agent-yes/check-runs/149724723231/annotations": [
+   {
+    "annotation_level": "warning",
+    "message": "Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/download-artifact@v4, softprops/action-gh-release@v2. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/",
+    "path": ".github",
+    "start_line": 2
+   }
+  ],
+  "repos/snomiao/agent-yes/check-runs/149724723248/annotations": [
+   {
+    "annotation_level": "warning",
+    "message": "Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/download-artifact@v4, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/",
+    "path": ".github",
+    "start_line": 2
+   }
+  ],
+  "repos/snomiao/agent-yes/check-runs/149724725032/annotations": [],
+  "repos/snomiao/agent-yes/check-runs/149724725271/annotations": [],
+  "repos/snomiao/agent-yes/check-runs/149724726249/annotations": []
+ }
+}

@@ -1,0 +1,9 @@
+
+X release-plz-2026-12-11T09-31-45Z rust-npm-release snomiao/otoji#177 · 48754947472
+Triggered via pull_request about 5 hours ago
+
+JOBS
+
+
+To see what failed, try: gh run view 48754947472 --log-failed
+View this run on GitHub: https://github.com/snomiao/otoji/actions/runs/48754947472

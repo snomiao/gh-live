@@ -1,0 +1,5 @@
+completed	success	Deploy agent-yes.com (prod)	Deploy agent-yes.com (prod)	release	workflow_dispatch	48751213944	1m14s	2026-12-11T09:08:12Z
+completed	success	Promote main → release (1h soak)	Promote main → release (1h soak)	main	schedule	48751190340	12s	2026-12-11T09:08:03Z
+completed	success	fix: reject malformed room minimum versions	Docker Build and Push	fix/strict-room-minimum	pull_request	48722341562	6m30s	2026-12-11T05:39:46Z
+completed	success	fix: reject malformed room minimum versions	Matrix Test	fix/strict-room-minimum	pull_request	48722341558	8m5s	2026-12-11T05:39:46Z
+completed	success	Build Rust Binaries 688/merge	Build Rust Binaries	fix/strict-room-minimum	pull_request	48722342190	18s	2026-12-11T05:39:46Z

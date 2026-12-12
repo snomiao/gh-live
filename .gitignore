@@ -7,3 +7,4 @@ target/
 .env*
 .agent-yes/
 .rechrome/
+.claude/worktrees/

@@ -1,0 +1,128 @@
+test cache components dev (2/6) / build	fail	8m18s	https://github.com/vercel/next.js/actions/runs/48804211816/job/150050974042	
+test cache components prod (3/7) / build	fail	8m30s	https://github.com/vercel/next.js/actions/runs/48804211816/job/150050973646	
+test cache components prod (7/7) / build	fail	8m51s	https://github.com/vercel/next.js/actions/runs/48804211816/job/150050973569	
+test firefox and safari / build	fail	14m32s	https://github.com/vercel/next.js/actions/runs/48804211816/job/150050778025	
+test turbopack dev (1/7) / build	fail	8m27s	https://github.com/vercel/next.js/actions/runs/48804211816/job/150050972523	
+test turbopack production (1/7) / build	fail	14m13s	https://github.com/vercel/next.js/actions/runs/48804211816/job/150050972735	
+test turbopack production (2/7) / build	fail	15m58s	https://github.com/vercel/next.js/actions/runs/48804211816/job/150050973066	
+test turbopack production (3/7) / build	fail	13m22s	https://github.com/vercel/next.js/actions/runs/48804211816/job/150050972826	
+test turbopack production (4/7) / build	fail	9m30s	https://github.com/vercel/next.js/actions/runs/48804211816/job/150050972854	
+test turbopack production (5/7) / build	fail	9m27s	https://github.com/vercel/next.js/actions/runs/48804211816/job/150050972746	
+test turbopack production (6/7) / build	fail	13m27s	https://github.com/vercel/next.js/actions/runs/48804211816/job/150050972672	
+test turbopack production (7/7) / build	fail	13m55s	https://github.com/vercel/next.js/actions/runs/48804211816/job/150050972791	
+thank you, next	fail	2s	https://github.com/vercel/next.js/actions/runs/48804211816/job/150062010799	
+Determine changes	pass	14s	https://github.com/vercel/next.js/actions/runs/48804211816/job/150050141362	
+Docs Link Validation	pass	0	https://github.com/vercel/next.js/runs/150050376020	
+Prepare preview tarball	pass	3m7s	https://github.com/vercel/next.js/actions/runs/48804211382/job/150053609277	
+Socket Security: Project Report	pass	5s	https://socket.dev/dashboard/org/vercel/sbom/37ff8d9f-22e4-437e-8393-40a2ae70976d	
+Test new and changed tests for flakes (dev) (1/5) / build	pass	46s	https://github.com/vercel/next.js/actions/runs/48804211816/job/150050778606	
+Test new and changed tests for flakes (dev) (2/5) / build	pass	41s	https://github.com/vercel/next.js/actions/runs/48804211816/job/150050778416	
+Test new and changed tests for flakes (dev) (3/5) / build	pass	54s	https://github.com/vercel/next.js/actions/runs/48804211816/job/150050778491	
+Test new and changed tests for flakes (dev) (4/5) / build	pass	44s	https://github.com/vercel/next.js/actions/runs/48804211816/job/150050778775	
+Test new and changed tests for flakes (dev) (5/5) / build	pass	46s	https://github.com/vercel/next.js/actions/runs/48804211816/job/150050778504	
+Test new and changed tests for flakes (prod) (1/5) / build	pass	1m4s	https://github.com/vercel/next.js/actions/runs/48804211816/job/150050778746	
+Test new and changed tests for flakes (prod) (2/5) / build	pass	45s	https://github.com/vercel/next.js/actions/runs/48804211816/job/150050778864	
+Test new and changed tests for flakes (prod) (3/5) / build	pass	40s	https://github.com/vercel/next.js/actions/runs/48804211816/job/150050779358	
+Test new and changed tests for flakes (prod) (4/5) / build	pass	49s	https://github.com/vercel/next.js/actions/runs/48804211816/job/150050778917	
+Test new and changed tests for flakes (prod) (5/5) / build	pass	52s	https://github.com/vercel/next.js/actions/runs/48804211816/job/150050778682	
+Test new and changed tests when deployed (adapter, 1/5) / build	pass	47s	https://github.com/vercel/next.js/actions/runs/48804211816/job/150055953452	
+Test new and changed tests when deployed (adapter, 2/5) / build	pass	44s	https://github.com/vercel/next.js/actions/runs/48804211816/job/150055954127	
+Test new and changed tests when deployed (adapter, 3/5) / build	pass	42s	https://github.com/vercel/next.js/actions/runs/48804211816/job/150055953961	
+Test new and changed tests when deployed (adapter, 4/5) / build	pass	44s	https://github.com/vercel/next.js/actions/runs/48804211816/job/150055953521	
+Test new and changed tests when deployed (adapter, 5/5) / build	pass	44s	https://github.com/vercel/next.js/actions/runs/48804211816/job/150055953872	
+Test new and changed tests when deployed (cache components, adapter, 1/5) / build	pass	45s	https://github.com/vercel/next.js/actions/runs/48804211816/job/150055953791	
+Test new and changed tests when deployed (cache components, adapter, 2/5) / build	pass	45s	https://github.com/vercel/next.js/actions/runs/48804211816/job/150055953875	
+Test new and changed tests when deployed (cache components, adapter, 3/5) / build	pass	45s	https://github.com/vercel/next.js/actions/runs/48804211816/job/150055953193	
+Test new and changed tests when deployed (cache components, adapter, 4/5) / build	pass	54s	https://github.com/vercel/next.js/actions/runs/48804211816/job/150055953605	
+Test new and changed tests when deployed (cache components, adapter, 5/5) / build	pass	44s	https://github.com/vercel/next.js/actions/runs/48804211816/job/150055952948	
+Test new and changed tests when deployed (non-adapter, 1/5) / build	pass	45s	https://github.com/vercel/next.js/actions/runs/48804211816/job/150055953422	
+Test new and changed tests when deployed (non-adapter, 2/5) / build	pass	46s	https://github.com/vercel/next.js/actions/runs/48804211816/job/150055953650	
+Test new and changed tests when deployed (non-adapter, 3/5) / build	pass	46s	https://github.com/vercel/next.js/actions/runs/48804211816/job/150055953518	
+Test new and changed tests when deployed (non-adapter, 4/5) / build	pass	45s	https://github.com/vercel/next.js/actions/runs/48804211816/job/150055953582	
+Test new and changed tests when deployed (non-adapter, 5/5) / build	pass	45s	https://github.com/vercel/next.js/actions/runs/48804211816/job/150055953373	
+Vercel Security Review	pass	46s	https://vercel.com/vercel/~/security/vulnerabilities?repository=vercel%2Fnext.js&branch=fleet%2Fpages-router-workspace-react	
+Wait for preview tarball	pass	8m41s	https://github.com/vercel/next.js/actions/runs/48804211816/job/150050313524	
+ast-grep lint	pass	17s	https://github.com/vercel/next.js/actions/runs/48804211816/job/150050734099	
+build	pass	2m44s	https://github.com/vercel/next.js/actions/runs/48804211382/job/150050276684	
+build-native / build	pass	37s	https://github.com/vercel/next.js/actions/runs/48804211816/job/150050313603	
+build-native-windows / build	pass	1m11s	https://github.com/vercel/next.js/actions/runs/48804211816/job/150050313614	
+build-next / build	pass	49s	https://github.com/vercel/next.js/actions/runs/48804211816/job/150050141578	
+build-wasm (nodejs)	pass	41s	https://github.com/vercel/next.js/actions/runs/48804211382/job/150050276775	
+build-wasm (web)	pass	37s	https://github.com/vercel/next.js/actions/runs/48804211382/job/150050276666	
+deploy-target	pass	19s	https://github.com/vercel/next.js/actions/runs/48804211382/job/150050039459	
+fetch test timings	pass	58s	https://github.com/vercel/next.js/actions/runs/48804211816/job/150050313456	
+generate-native-matrix	pass	3s	https://github.com/vercel/next.js/actions/runs/48804211382/job/150050276599	
+label	pass	21s	https://github.com/vercel/next.js/actions/runs/48804206009/job/150050016776	
+lint / build	pass	6m11s	https://github.com/vercel/next.js/actions/runs/48804211816/job/150050734391	
+optimize-ci / PR Stack CI Gate	pass	7s	https://github.com/vercel/next.js/actions/runs/48804211816/job/150050049598	
+rust check / build	pass	38s	https://github.com/vercel/next.js/actions/runs/48804211816/job/150050734514	
+rustdoc check / build	pass	3m23s	https://github.com/vercel/next.js/actions/runs/48804211816/job/150050734338	
+stable - x86_64-unknown-linux-gnu - node@20	pass	5m2s	https://github.com/vercel/next.js/actions/runs/48804211382/job/150050339921	
+test Turbopack NFT compatibility / build	pass	2m57s	https://github.com/vercel/next.js/actions/runs/48804211816/job/150050313688	
+test cache components dev (1/6) / build	pass	7m57s	https://github.com/vercel/next.js/actions/runs/48804211816/job/150050973772	
+test cache components dev (3/6) / build	pass	8m29s	https://github.com/vercel/next.js/actions/runs/48804211816/job/150050973786	
+test cache components dev (4/6) / build	pass	7m58s	https://github.com/vercel/next.js/actions/runs/48804211816/job/150050973735	
+test cache components dev (5/6) / build	pass	8m1s	https://github.com/vercel/next.js/actions/runs/48804211816/job/150050973733	
+test cache components dev (6/6) / build	pass	8m5s	https://github.com/vercel/next.js/actions/runs/48804211816/job/150050973856	
+test cache components prod (1/7) / build	pass	8m1s	https://github.com/vercel/next.js/actions/runs/48804211816/job/150050974356	
+test cache components prod (2/7) / build	pass	8m30s	https://github.com/vercel/next.js/actions/runs/48804211816/job/150050974062	
+test cache components prod (4/7) / build	pass	8m14s	https://github.com/vercel/next.js/actions/runs/48804211816/job/150050973595	
+test cache components prod (5/7) / build	pass	9m9s	https://github.com/vercel/next.js/actions/runs/48804211816/job/150050973796	
+test cache components prod (6/7) / build	pass	8m32s	https://github.com/vercel/next.js/actions/runs/48804211816/job/150050973583	
+test cargo benches / Test	pass	11m33s	https://github.com/vercel/next.js/actions/runs/48804211816/job/150050734377	
+test cargo unit (miri) / build	pass	38s	https://github.com/vercel/next.js/actions/runs/48804211816/job/150050734510	
+test cargo unit / build	pass	14m56s	https://github.com/vercel/next.js/actions/runs/48804211816/job/150050734564	
+test dev (1/10) / build	pass	10m32s	https://github.com/vercel/next.js/actions/runs/48804211816/job/150050973382	
+test dev (10/10) / build	pass	8m21s	https://github.com/vercel/next.js/actions/runs/48804211816/job/150050973306	
+test dev (2/10) / build	pass	11m15s	https://github.com/vercel/next.js/actions/runs/48804211816/job/150050972918	
+test dev (3/10) / build	pass	10m31s	https://github.com/vercel/next.js/actions/runs/48804211816/job/150050973283	
+test dev (4/10) / build	pass	8m29s	https://github.com/vercel/next.js/actions/runs/48804211816/job/150050973439	
+test dev (5/10) / build	pass	10m18s	https://github.com/vercel/next.js/actions/runs/48804211816/job/150050972952	
+test dev (6/10) / build	pass	12m35s	https://github.com/vercel/next.js/actions/runs/48804211816/job/150050973035	
+test dev (7/10) / build	pass	10m43s	https://github.com/vercel/next.js/actions/runs/48804211816/job/150050973142	
+test dev (8/10) / build	pass	10m6s	https://github.com/vercel/next.js/actions/runs/48804211816/job/150050972737	
+test dev (9/10) / build	pass	10m53s	https://github.com/vercel/next.js/actions/runs/48804211816/job/150050973213	
+test dev windows / build	pass	9m1s	https://github.com/vercel/next.js/actions/runs/48804211816/job/150051109507	
+test devlow package / build	pass	43s	https://github.com/vercel/next.js/actions/runs/48804211816/job/150050314423	
+test integration windows / build	pass	5m33s	https://github.com/vercel/next.js/actions/runs/48804211816/job/150051109422	
+test next-config-ts-native-ts dev (22) / build	pass	1m28s	https://github.com/vercel/next.js/actions/runs/48804211816/job/150050778365	
+test next-config-ts-native-ts dev (24.15.0) / build	pass	1m37s	https://github.com/vercel/next.js/actions/runs/48804211816/job/150050778444	
+test next-config-ts-native-ts prod (22) / build	pass	1m50s	https://github.com/vercel/next.js/actions/runs/48804211816/job/150050778430	
+test next-config-ts-native-ts prod (24.15.0) / build	pass	2m5s	https://github.com/vercel/next.js/actions/runs/48804211816/job/150050778467	
+test next-swc wasi / build	pass	4m33s	https://github.com/vercel/next.js/actions/runs/48804211816/job/150050734358	
+test next-swc wasm / build	pass	2m15s	https://github.com/vercel/next.js/actions/runs/48804211816/job/150050734439	
+test prod (1/10) / build	pass	11m56s	https://github.com/vercel/next.js/actions/runs/48804211816/job/150050973871	
+test prod (10/10) / build	pass	12m10s	https://github.com/vercel/next.js/actions/runs/48804211816/job/150050973922	
+test prod (2/10) / build	pass	12m0s	https://github.com/vercel/next.js/actions/runs/48804211816/job/150050974292	
+test prod (3/10) / build	pass	12m2s	https://github.com/vercel/next.js/actions/runs/48804211816/job/150050973961	
+test prod (4/10) / build	pass	12m13s	https://github.com/vercel/next.js/actions/runs/48804211816/job/150050974104	
+test prod (5/10) / build	pass	8m39s	https://github.com/vercel/next.js/actions/runs/48804211816/job/150050974085	
+test prod (6/10) / build	pass	12m6s	https://github.com/vercel/next.js/actions/runs/48804211816/job/150050973802	
+test prod (7/10) / build	pass	11m57s	https://github.com/vercel/next.js/actions/runs/48804211816/job/150050974096	
+test prod (8/10) / build	pass	12m11s	https://github.com/vercel/next.js/actions/runs/48804211816/job/150050973919	
+test prod (9/10) / build	pass	11m57s	https://github.com/vercel/next.js/actions/runs/48804211816/job/150050973976	
+test prod windows / build	pass	11m11s	https://github.com/vercel/next.js/actions/runs/48804211816/job/150051109453	
+test turbopack dev (2/7) / build	pass	10m55s	https://github.com/vercel/next.js/actions/runs/48804211816/job/150050972599	
+test turbopack dev (3/7) / build	pass	11m52s	https://github.com/vercel/next.js/actions/runs/48804211816/job/150050972349	
+test turbopack dev (4/7) / build	pass	11m22s	https://github.com/vercel/next.js/actions/runs/48804211816/job/150050972279	
+test turbopack dev (5/7) / build	pass	8m4s	https://github.com/vercel/next.js/actions/runs/48804211816/job/150050972574	
+test turbopack dev (6/7) / build	pass	11m38s	https://github.com/vercel/next.js/actions/runs/48804211816/job/150050972327	
+test turbopack dev (7/7) / build	pass	10m49s	https://github.com/vercel/next.js/actions/runs/48804211816/job/150050972387	
+test unit (20) / build	pass	2m42s	https://github.com/vercel/next.js/actions/runs/48804211816/job/150050778202	
+test unit (22) / build	pass	2m28s	https://github.com/vercel/next.js/actions/runs/48804211816/job/150050778333	
+test unit (24) / build	pass	2m29s	https://github.com/vercel/next.js/actions/runs/48804211816/job/150050778312	
+test unit windows (20) / build	pass	16m41s	https://github.com/vercel/next.js/actions/runs/48804211816/job/150051109576	
+test unit windows (22) / build	pass	13m46s	https://github.com/vercel/next.js/actions/runs/48804211816/job/150051109662	
+test unit windows (24) / build	pass	15m47s	https://github.com/vercel/next.js/actions/runs/48804211816/job/150051109536	
+thank you, build	pass	2s	https://github.com/vercel/next.js/actions/runs/48804211382/job/150053609357	
+types and precompiled / build	pass	2m9s	https://github.com/vercel/next.js/actions/runs/48804211816/job/150050777951	
+Run devlow benchmarks	skipping	0	https://github.com/vercel/next.js/actions/runs/48804211816/job/150050780056	
+Validate bundled Markdown	skipping	0	https://github.com/vercel/next.js/actions/runs/48804211816/job/150050316451	
+test rspack dev	skipping	0	https://github.com/vercel/next.js/actions/runs/48804211816/job/150050971094	
+validate-docs-links	pass	23s	https://github.com/vercel/next.js/actions/runs/48804211816/job/150050141331	
+Potentially publish release	skipping	0	https://github.com/vercel/next.js/actions/runs/48804211382/job/150053611677	
+Un-draft GitHub release	skipping	0	https://github.com/vercel/next.js/actions/runs/48804211382/job/150053614354	
+Upload Turbopack Bytesize metrics to Datadog	skipping	0	https://github.com/vercel/next.js/actions/runs/48804211382/job/150053612233	
+report publish failure to slack	skipping	0	https://github.com/vercel/next.js/actions/runs/48804211382/job/150053613541	
+test rspack production	skipping	0	https://github.com/vercel/next.js/actions/runs/48804211816/job/150050971458	
+test switchyard prod	skipping	0	https://github.com/vercel/next.js/actions/runs/48804211816/job/150050780330	

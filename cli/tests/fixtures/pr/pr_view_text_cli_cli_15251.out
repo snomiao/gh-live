@@ -1,0 +1,49 @@
+title:	Use golang:1.27 by default in api-host-gateway test runner
+state:	OPEN
+author:	nitishhsinghhh (Nitish Singh)
+labels:	
+assignees:	
+reviewers:	Copilot (AI) (Commented),  (Requested), BagToad (Kynan Ware) (Requested)
+projects:	
+milestone:	
+number:	15251
+url:	https://github.com/cli/cli/pull/15251
+additions:	1
+deletions:	1
+auto-merge:	disabled
+--
+### Description
+
+The `api_host` black-box gateway test runner (`script/api-host-gateway/run.sh`) runs inside a container so the test suite can bind port `443` and honor `SSL_CERT_FILE` in a Linux environment. Its default container image tag was set to `golang:1.26`, which no longer satisfies `go.mod` requiring Go `1.27.0` or newer when `GOTOOLCHAIN=local` is used.
+
+This change updates the default `GH_APIHOST_IMAGE` in `script/api-host-gateway/run.sh` from `golang:1.26` to `golang:1.27`.
+
+### How did you test this change?
+
+- I ran `./script/api-host-gateway/run.sh` with the default `golang:1.26` image and saw the build fail with `go: go.mod requires go >= 1.27.0 (running go 1.26.11; GOTOOLCHAIN=local)` and `error: building gh`.
+- I ran `GH_APIHOST_IMAGE=golang:1.27 ./script/api-host-gateway/run.sh` and saw `gh` and the gateway build succeed and all gateway assertions across Phases 1, 2, and 3 pass (`all assertions passed`).
+- I updated the default image in `script/api-host-gateway/run.sh` to `golang:1.27`, ran `GH_APIHOST_ALLOW_DIRTY=yes ./script/api-host-gateway/run.sh` on the dirty working tree (`a2e5290fb-dirty`) to verify the updated default, and committed the change on `fix/api-host-gateway-go127` (`170ccbfe762dc9398f59211bdf427e0b9dab7518`).
+
+### Key points
+
+- **Default image tag vs. `GOTOOLCHAIN` override:** Updating the default to `golang:1.27` aligns the default container image with the Go version required by `go.mod` while keeping `GH_APIHOST_IMAGE` configurable for callers that want a specific tag.
+
+### Notes for reviewers
+
+- Start at `script/api-host-gateway/run.sh` (`IMAGE=${GH_APIHOST_IMAGE:-golang:1.27}`), and check `script/api-host-gateway/test.sh` and `script/api-host-gateway/README.md` for gateway test context.
+
+### Authorship and follow-up
+
+Who wrote this:
+
+- [x] A human wrote it.
+- [ ] An agent wrote it under close human direction.
+- [ ] An agent wrote it independently, and no human has guided the implementation beyond the initial prompt.
+
+Who answers review comments:
+
+- [x] @nitishhsinghhh will read and reply directly.
+- [ ] An agent will draft replies and @username will read them before they are posted.
+- [ ] Nobody has explicitly committed to replying.
+
+

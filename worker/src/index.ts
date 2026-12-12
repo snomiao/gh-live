@@ -5,10 +5,14 @@
 //                          X-GitHub-Delivery (the last KEEP of them).
 //   GET  /github/stream    WebSocket. First frame {"auth": STREAM_KEY, "since": <seq>, "all": true};
 //                          the hub replays newer events, sends {"type":"hello","last":N,"first":M,"more":bool,
-//                          "version":V,"protocol":P}, then pushes each new one as {"type":"event","seq":N,"event":{…}}.
+//                          "version":V,"protocol":P,"epoch":E}, then pushes each new one as {"type":"event","seq":N,"event":{…}}.
 //                          The 101 response carries the version and protocol too (x-gh-live-version,
 //                          x-gh-live-protocol). Clients may say theirs (gh-live sends User-Agent: gh-live/<version>).
 //                          - Without "all": only the classic kinds (PR/issue lifecycle, ping).
+//                          - "touch": true (or "touch" in "kinds"): also the `touch` kind (edits, assignees,
+//                            runs starting…). Never sent otherwise, and never by /mcp.
+//                          - "epoch": random id of this log, fixed when its storage is created. A new
+//                            epoch means the log was reset, even if its seqs have grown past yours.
 //                          - Without "auth", when PUBLIC_EVENTS is on: only events from public repos.
 //                          - "more": the replay stopped at REPLAY events; reconnect from the last seq.
 //                          - "first": the oldest seq still kept (0 when empty). since < first-1 means
@@ -21,7 +25,7 @@
 // Secrets (wrangler secret put): GITHUB_WEBHOOK_SECRET, STREAM_KEY. Var: PUBLIC_EVENTS ("true" to serve
 // public-repo events without a key).
 import { DurableObject } from "cloudflare:workers";
-import { isClassic, isPublic, matches, summarize, verifyGithubSignature, type Filter, type HookEvent } from "./events.ts";
+import { ensureEpoch, helloFrame, selectEvents, summarize, verifyGithubSignature, visibleTo, wantsTouch, type Filter, type FirstFrame, type HookEvent } from "./events.ts";
 import { handleMcp } from "./mcp.ts";
 import { handleApp, redeliverAll, type AppRow, type OwnerType } from "./app.ts";
 
@@ -32,8 +36,8 @@ const REPLAY = 500;    // at most this many replayed per WebSocket connect
 const MAX_PUBLIC = 200; // keyless sockets at once
 
 /** Per-socket state, kept across hibernation. Sockets from before `access`/`all` existed were keyed classic clients. */
-type Att = { authed: boolean; at: number; access?: Access; all?: boolean };
-const visible = (a: Att, ev: HookEvent) => (a.access !== "public" || isPublic(ev)) && (!!a.all || isClassic(ev));
+type Att = { authed: boolean; at: number; access?: Access; all?: boolean; touch?: boolean };
+const visible = (a: Att, ev: HookEvent) => visibleTo(a, ev);
 
 export default {
   async fetch(req: Request, env: Env): Promise<Response> {
@@ -75,6 +79,8 @@ export default {
 export class Hub extends DurableObject<Env> {
   /** Pending wait_events calls, woken by record(). */
   private waiters = new Set<() => void>();
+  /** Identifies this log (see ensureEpoch); sent in every hello. */
+  private epoch: string;
 
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
@@ -83,6 +89,7 @@ export class Hub extends DurableObject<Env> {
     this.ctx.storage.sql.exec("CREATE TABLE IF NOT EXISTS apps (id INTEGER PRIMARY KEY, slug TEXT, owner TEXT, owner_type TEXT, html_url TEXT, key TEXT, created_at INTEGER)");
     this.ctx.storage.sql.exec("CREATE TABLE IF NOT EXISTS app_states (state TEXT PRIMARY KEY, owner TEXT, owner_type TEXT, at INTEGER)");
     this.ctx.storage.sql.exec("CREATE TABLE IF NOT EXISTS redeliveries (guid TEXT PRIMARY KEY, tries INTEGER, at INTEGER)");
+    this.epoch = ensureEpoch((q, ...b) => this.ctx.storage.sql.exec(q, ...(b as any[])));
   }
 
   // ---- GitHub Apps (app.ts): keys stay in this object's storage ----
@@ -129,7 +136,7 @@ export class Hub extends DurableObject<Env> {
 
   async webSocketMessage(ws: WebSocket, msg: string | ArrayBuffer): Promise<void> {
     if ((ws.deserializeAttachment() as Att).authed) return;
-    let hello: { auth?: unknown; since?: unknown; all?: unknown } = {};
+    let hello: FirstFrame = {};
     try { hello = JSON.parse(String(msg)) ?? {}; } catch { /* not json */ }
     let access: Access;
     if (hello.auth !== undefined) {
@@ -141,7 +148,7 @@ export class Hub extends DurableObject<Env> {
       if (open >= MAX_PUBLIC) { ws.close(1013, "too many keyless clients, try later"); return; }
       access = "public";
     }
-    const att: Att = { authed: true, at: Date.now(), access, all: hello.all === true };
+    const att: Att = { authed: true, at: Date.now(), access, all: hello.all === true, touch: wantsTouch(hello) };
     ws.serializeAttachment(att);
     // Replay the visible events after `since`. Everything here is synchronous, so no new event can
     // slip in between the replay and the hello: a client told more=false has all it can see up to `last`.
@@ -153,7 +160,7 @@ export class Hub extends DurableObject<Env> {
       ws.send(frame(r.seq, r.body));
       sent++;
     }
-    ws.send(JSON.stringify({ type: "hello", last: this.last(), first: this.first(), more, version: VERSION, protocol: PROTOCOL }));
+    ws.send(helloFrame(this.last(), this.first(), more, this.epoch, VERSION, PROTOCOL));
   }
 
   async alarm(): Promise<void> {
@@ -191,17 +198,11 @@ export class Hub extends DurableObject<Env> {
    * the last event returned when the limit cut the list short, otherwise the last seq looked at.
    */
   query(since: number, filter: Filter, limit: number, access: Access): { events: Row[]; next_since: number } {
-    const events: Row[] = [];
-    let next = since;
-    for (const r of this.ctx.storage.sql.exec<{ seq: number; body: string }>("SELECT seq, body FROM events WHERE seq > ? ORDER BY seq", since)) {
-      const event = JSON.parse(r.body) as HookEvent;
-      if ((access === "key" || isPublic(event)) && matches(filter, event)) {
-        if (events.length >= limit) break;
-        events.push({ seq: r.seq, event });
-      }
-      next = r.seq;
-    }
-    return { events, next_since: next };
+    const rows = function* (sql: SqlStorage) {
+      for (const r of sql.exec<{ seq: number; body: string }>("SELECT seq, body FROM events WHERE seq > ? ORDER BY seq", since))
+        yield { seq: r.seq, event: JSON.parse(r.body) as HookEvent };
+    };
+    return selectEvents(rows(this.ctx.storage.sql), since, filter, limit, access);
   }
 
   /** Like query(), but if nothing matches yet, wait up to `timeoutMs` for an event that does. */

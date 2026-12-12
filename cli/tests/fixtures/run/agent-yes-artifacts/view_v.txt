@@ -1,0 +1,292 @@
+
+✓ main Build Rust Binaries · 48706000652
+Triggered via workflow_dispatch about 11 hours ago
+
+JOBS
+✓ changes in 6s (ID 149717255618)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run if [ "$GITHUB_EVENT_NAME" != pull_request ]; then
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Build x86_64-apple-darwin in 5m14s (ID 149719459748)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Checkout release tag
+  ✓ Stamp the version
+  ✓ Install Rust toolchain
+  - Install musl tools (Linux musl)
+  - Install cross-compilation tools (Linux ARM64)
+  - Install cross (for cross-compilation)
+  ✓ Copy default.config.yaml into rs/
+  - Build with cross
+  ✓ Build darwin with cargo-zigbuild (Docker)
+  ✓ Ad-hoc sign darwin binaries (rcodesign)
+  ✓ Check darwin binaries are signed
+  - Build with cargo
+  - Test detached agent spawns (Windows)
+  - Install Bun (serve token tests)
+  - Test private credential publication
+  - Test room claim and token checks (Linux)
+  - Test the native front door
+  ✓ Prepare artifact
+  ✓ Upload artifact
+  ✓ Stage npm platform binaries
+  ✓ Upload npm platform binaries
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Build aarch64-pc-windows-msvc in 5m58s (ID 149719459830)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Checkout release tag
+  ✓ Stamp the version
+  ✓ Install Rust toolchain
+  - Install musl tools (Linux musl)
+  - Install cross-compilation tools (Linux ARM64)
+  - Install cross (for cross-compilation)
+  ✓ Copy default.config.yaml into rs/
+  - Build with cross
+  - Build darwin with cargo-zigbuild (Docker)
+  - Ad-hoc sign darwin binaries (rcodesign)
+  - Check darwin binaries are signed
+  ✓ Build with cargo
+  - Test detached agent spawns (Windows)
+  - Install Bun (serve token tests)
+  - Test private credential publication
+  - Test room claim and token checks (Linux)
+  - Test the native front door
+  ✓ Prepare artifact
+  ✓ Upload artifact
+  ✓ Stage npm platform binaries
+  ✓ Upload npm platform binaries
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Build x86_64-unknown-linux-musl in 4m6s (ID 149719459832)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Checkout release tag
+  ✓ Stamp the version
+  ✓ Install Rust toolchain
+  ✓ Install musl tools (Linux musl)
+  - Install cross-compilation tools (Linux ARM64)
+  - Install cross (for cross-compilation)
+  ✓ Copy default.config.yaml into rs/
+  - Build with cross
+  - Build darwin with cargo-zigbuild (Docker)
+  - Ad-hoc sign darwin binaries (rcodesign)
+  - Check darwin binaries are signed
+  ✓ Build with cargo
+  - Test detached agent spawns (Windows)
+  - Install Bun (serve token tests)
+  - Test private credential publication
+  - Test room claim and token checks (Linux)
+  - Test the native front door
+  ✓ Prepare artifact
+  ✓ Upload artifact
+  ✓ Stage npm platform binaries
+  ✓ Upload npm platform binaries
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Build aarch64-unknown-linux-gnu in 5m15s (ID 149719459855)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Checkout release tag
+  ✓ Stamp the version
+  ✓ Install Rust toolchain
+  - Install musl tools (Linux musl)
+  ✓ Install cross-compilation tools (Linux ARM64)
+  ✓ Install cross (for cross-compilation)
+  ✓ Copy default.config.yaml into rs/
+  ✓ Build with cross
+  - Build darwin with cargo-zigbuild (Docker)
+  - Ad-hoc sign darwin binaries (rcodesign)
+  - Check darwin binaries are signed
+  - Build with cargo
+  - Test detached agent spawns (Windows)
+  - Install Bun (serve token tests)
+  - Test private credential publication
+  - Test room claim and token checks (Linux)
+  - Test the native front door
+  ✓ Prepare artifact
+  ✓ Upload artifact
+  - Stage npm platform binaries
+  - Upload npm platform binaries
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Build aarch64-unknown-linux-musl in 4m54s (ID 149719459860)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Checkout release tag
+  ✓ Stamp the version
+  ✓ Install Rust toolchain
+  ✓ Install musl tools (Linux musl)
+  ✓ Install cross-compilation tools (Linux ARM64)
+  ✓ Install cross (for cross-compilation)
+  ✓ Copy default.config.yaml into rs/
+  ✓ Build with cross
+  - Build darwin with cargo-zigbuild (Docker)
+  - Ad-hoc sign darwin binaries (rcodesign)
+  - Check darwin binaries are signed
+  - Build with cargo
+  - Test detached agent spawns (Windows)
+  - Install Bun (serve token tests)
+  - Test private credential publication
+  - Test room claim and token checks (Linux)
+  - Test the native front door
+  ✓ Prepare artifact
+  ✓ Upload artifact
+  ✓ Stage npm platform binaries
+  ✓ Upload npm platform binaries
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Build aarch64-apple-darwin in 4m47s (ID 149719459888)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Checkout release tag
+  ✓ Stamp the version
+  ✓ Install Rust toolchain
+  - Install musl tools (Linux musl)
+  - Install cross-compilation tools (Linux ARM64)
+  - Install cross (for cross-compilation)
+  ✓ Copy default.config.yaml into rs/
+  - Build with cross
+  ✓ Build darwin with cargo-zigbuild (Docker)
+  - Ad-hoc sign darwin binaries (rcodesign)
+  ✓ Check darwin binaries are signed
+  - Build with cargo
+  - Test detached agent spawns (Windows)
+  - Install Bun (serve token tests)
+  - Test private credential publication
+  - Test room claim and token checks (Linux)
+  - Test the native front door
+  ✓ Prepare artifact
+  ✓ Upload artifact
+  ✓ Stage npm platform binaries
+  ✓ Upload npm platform binaries
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Build x86_64-unknown-linux-gnu in 2m59s (ID 149719459892)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Checkout release tag
+  ✓ Stamp the version
+  ✓ Install Rust toolchain
+  - Install musl tools (Linux musl)
+  - Install cross-compilation tools (Linux ARM64)
+  - Install cross (for cross-compilation)
+  ✓ Copy default.config.yaml into rs/
+  - Build with cross
+  - Build darwin with cargo-zigbuild (Docker)
+  - Ad-hoc sign darwin binaries (rcodesign)
+  - Check darwin binaries are signed
+  ✓ Build with cargo
+  - Test detached agent spawns (Windows)
+  - Install Bun (serve token tests)
+  - Test private credential publication
+  - Test room claim and token checks (Linux)
+  - Test the native front door
+  ✓ Prepare artifact
+  ✓ Upload artifact
+  - Stage npm platform binaries
+  - Upload npm platform binaries
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Build x86_64-pc-windows-msvc in 6m48s (ID 149719460037)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Checkout release tag
+  ✓ Stamp the version
+  ✓ Install Rust toolchain
+  - Install musl tools (Linux musl)
+  - Install cross-compilation tools (Linux ARM64)
+  - Install cross (for cross-compilation)
+  ✓ Copy default.config.yaml into rs/
+  - Build with cross
+  - Build darwin with cargo-zigbuild (Docker)
+  - Ad-hoc sign darwin binaries (rcodesign)
+  - Check darwin binaries are signed
+  ✓ Build with cargo
+  - Test detached agent spawns (Windows)
+  - Install Bun (serve token tests)
+  - Test private credential publication
+  - Test room claim and token checks (Linux)
+  - Test the native front door
+  ✓ Prepare artifact
+  ✓ Upload artifact
+  ✓ Stage npm platform binaries
+  ✓ Upload npm platform binaries
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Upload to Release in 25s (ID 149724723231)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Download all artifacts
+  ✓ Create release archives
+  ✓ Get release tag
+  ✓ Upload release assets
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Combine Artifacts in 11s (ID 149724723248)
+  ✓ Set up job
+  ✓ Download all artifacts
+  ✓ Combine into single directory
+  ✓ Upload combined artifacts
+  ✓ Complete job
+- publish-dry-run in 0s (ID 149724725032)
+- npm platform packages in 0s (ID 149724725271)
+- native-gate in 0s (ID 149724726249)
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+changes: .github#4
+
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+Build x86_64-apple-darwin: .github#4
+
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+Build aarch64-pc-windows-msvc: .github#5
+
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+Build x86_64-unknown-linux-musl: .github#4
+
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+Build aarch64-unknown-linux-gnu: .github#4
+
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+Build aarch64-unknown-linux-musl: .github#4
+
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+Build aarch64-apple-darwin: .github#4
+
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+Build x86_64-unknown-linux-gnu: .github#4
+
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+Build x86_64-pc-windows-msvc: .github#5
+
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/download-artifact@v4, softprops/action-gh-release@v2. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+Upload to Release: .github#2
+
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/download-artifact@v4, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+Combine Artifacts: .github#2
+
+
+ARTIFACTS
+native-win32-arm64
+native-darwin-x64
+agent-yes-darwin-x64
+agent-yes-win32-arm64
+agent-yes-linux-x64
+agent-yes-all-platforms
+native-linux-arm64
+agent-yes-linux-arm64
+agent-yes-linux-arm64-musl
+agent-yes-darwin-arm64
+native-darwin-arm64
+native-win32-x64
+agent-yes-win32-x64
+agent-yes-linux-x64-musl
+native-linux-x64
+
+For more information about a job, try: gh run view --job=<job-id>
+View this run on GitHub: https://github.com/snomiao/agent-yes/actions/runs/48706000652

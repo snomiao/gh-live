@@ -1,0 +1,5 @@
+15313	OPEN	Vuku B.ilim - Busrassahinn	needs-triage, suspected-spam	2026-12-11T09:31:50Z
+15311	OPEN	List issues within a given numerical range	needs-triage, gh-issue	2026-12-10T17:48:39Z
+15289	OPEN	gh pr merge --match-head-commit rejects abbreviated SHAs with a raw GraphQL error	bug, priority-3, gh-pr	2026-12-08T04:32:48Z
+15284	OPEN	Allow PR authors without write access to request Copilot reviews	enhancement, gh-pr	2026-12-07T22:09:45Z
+15280	OPEN	Add --pager flag to override pager behavior per-invocation	enhancement	2026-12-07T11:44:55Z

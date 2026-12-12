@@ -1,0 +1,48 @@
+title:	gh pr merge --match-head-commit rejects abbreviated SHAs with a raw GraphQL error
+state:	OPEN
+author:	EthanThatOneKid (Ethan Davidson)
+labels:	bug, gh-pr, priority-3
+comments:	1
+assignees:	
+projects:	
+milestone:	
+issue-type:	
+parent:	
+sub-issues:	
+sub-issues-completed:	
+blocked-by:	
+blocking:	
+number:	15289
+--
+### Describe the bug
+
+`gh pr merge --match-head-commit` fails when given an abbreviated SHA, and the error is a raw GraphQL coercion message. The help text says only "Commit SHA", so nothing tells you a full 40-character SHA is required.
+
+### Affected version
+
+```
+gh version 2.87.3 (2026-02-23)
+```
+
+Trunk passes the flag value unchanged into `expectedHeadOid` (`pkg/cmd/pr/merge/merge.go`), so it should behave the same on the latest release.
+
+### Steps to reproduce the behavior
+
+1. `gh pr merge <number> -R <owner>/<repo> --squash --match-head-commit <first 9 characters of the head SHA>`
+2. See the error under Logs.
+3. Run it again with the full 40-character SHA: the merge succeeds.
+
+### Expected vs actual behavior
+
+Expected: either an abbreviated SHA works, or gh says up front that a full SHA is needed.
+
+Actual: a GraphQL type error that doesn't name the flag.
+
+Suggested fix: in `pkg/cmd/pr/merge/merge.go`, change the flag help to "Full 40-character commit SHA that the pull request head must match to allow merge", and reject any other value before the API call with a message that names `--match-head-commit`.
+
+### Logs
+
+```
+GraphQL: Variable $input of type MergePullRequestInput! was provided invalid value for expectedHeadOid (Could not coerce value "<short sha>" to GitObjectID)
+```
+

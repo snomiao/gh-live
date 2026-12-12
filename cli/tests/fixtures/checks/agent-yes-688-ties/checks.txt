@@ -1,0 +1,15 @@
+build-and-push	pass	6m27s	https://github.com/snomiao/agent-yes/actions/runs/48722341562/job/149771559241	
+build-and-push-mini	pass	5m57s	https://github.com/snomiao/agent-yes/actions/runs/48722341562/job/149771558820	
+changes	pass	10s	https://github.com/snomiao/agent-yes/actions/runs/48722342190/job/149771561000	
+native-gate	pass	2s	https://github.com/snomiao/agent-yes/actions/runs/48722342190/job/149771650298	
+test (ubuntu-latest, bun)	pass	8m2s	https://github.com/snomiao/agent-yes/actions/runs/48722341558/job/149771558752	
+test (ubuntu-latest, node)	pass	8m0s	https://github.com/snomiao/agent-yes/actions/runs/48722341558/job/149771559047	
+test (windows-latest, bun)	pass	1m52s	https://github.com/snomiao/agent-yes/actions/runs/48722341558/job/149771558997	
+Combine Artifacts	skipping	0	https://github.com/snomiao/agent-yes/actions/runs/48722342190/job/149771650989	
+Upload to Release	skipping	0	https://github.com/snomiao/agent-yes/actions/runs/48722342190/job/149771650961	
+test (windows-latest, node)	pass	3m40s	https://github.com/snomiao/agent-yes/actions/runs/48722341558/job/149771559056	
+ui-dom	pass	1m39s	https://github.com/snomiao/agent-yes/actions/runs/48722341568/job/149771559162	
+ui-render	pass	1m12s	https://github.com/snomiao/agent-yes/actions/runs/48722341568/job/149771558770	
+Build ${{ matrix.target }}	skipping	0	https://github.com/snomiao/agent-yes/actions/runs/48722342190/job/149771650249	
+npm platform packages	skipping	0	https://github.com/snomiao/agent-yes/actions/runs/48722342190/job/149771652230	
+publish-dry-run	skipping	0	https://github.com/snomiao/agent-yes/actions/runs/48722342190/job/149771651972	

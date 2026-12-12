@@ -1,0 +1,187 @@
+{
+ "number": 50487,
+ "pages": [
+  {
+   "repository": {
+    "pullRequest": {
+     "headRefName": "claude/project-thread-owxt1x-fmt-flow",
+     "statusCheckRollup": {
+      "nodes": [
+       {
+        "commit": {
+         "statusCheckRollup": {
+          "contexts": {
+           "nodes": [
+            {
+             "__typename": "CheckRun",
+             "checkSuite": {
+              "workflowRun": {
+               "event": "pull_request",
+               "workflow": {
+                "name": "Auto-label Claude PRs"
+               }
+              }
+             },
+             "completedAt": "2026-12-11T14:55:28Z",
+             "conclusion": "SKIPPED",
+             "detailsUrl": "https://github.com/oven-sh/bun/actions/runs/48807651055/job/150062265725",
+             "name": "auto-label",
+             "startedAt": "2026-12-11T14:55:28Z",
+             "status": "COMPLETED"
+            },
+            {
+             "__typename": "CheckRun",
+             "checkSuite": {
+              "workflowRun": {
+               "event": "pull_request",
+               "workflow": {
+                "name": "Lint"
+               }
+              }
+             },
+             "completedAt": "2026-12-11T14:56:22Z",
+             "conclusion": "SUCCESS",
+             "detailsUrl": "https://github.com/oven-sh/bun/actions/runs/48807651121/job/150062260376",
+             "name": "Lint JavaScript",
+             "startedAt": "2026-12-11T14:55:30Z",
+             "status": "COMPLETED"
+            },
+            {
+             "__typename": "CheckRun",
+             "checkSuite": {
+              "workflowRun": {
+               "event": "pull_request",
+               "workflow": {
+                "name": "Rust lints"
+               }
+              }
+             },
+             "completedAt": "2026-12-11T15:01:22Z",
+             "conclusion": "SUCCESS",
+             "detailsUrl": "https://github.com/oven-sh/bun/actions/runs/48807651109/job/150062262083",
+             "name": "cargo clippy",
+             "startedAt": "2026-12-11T14:55:30Z",
+             "status": "COMPLETED"
+            },
+            {
+             "__typename": "CheckRun",
+             "checkSuite": {
+              "workflowRun": {
+               "event": "pull_request",
+               "workflow": {
+                "name": "autofix.ci"
+               }
+              }
+             },
+             "completedAt": "2026-12-11T14:56:39Z",
+             "conclusion": "SUCCESS",
+             "detailsUrl": "https://github.com/oven-sh/bun/actions/runs/48807651038/job/150062263186",
+             "name": "Format",
+             "startedAt": "2026-12-11T14:55:30Z",
+             "status": "COMPLETED"
+            },
+            {
+             "__typename": "CheckRun",
+             "checkSuite": {
+              "workflowRun": {
+               "event": "pull_request",
+               "workflow": {
+                "name": "source-lints"
+               }
+              }
+             },
+             "completedAt": "2026-12-11T14:56:18Z",
+             "conclusion": "SUCCESS",
+             "detailsUrl": "https://github.com/oven-sh/bun/actions/runs/48807651011/job/150062261548",
+             "name": "Source lints",
+             "startedAt": "2026-12-11T14:55:30Z",
+             "status": "COMPLETED"
+            },
+            {
+             "__typename": "CheckRun",
+             "checkSuite": {
+              "workflowRun": {
+               "event": "pull_request",
+               "workflow": {
+                "name": "Rust lints"
+               }
+              }
+             },
+             "completedAt": null,
+             "conclusion": null,
+             "detailsUrl": "https://github.com/oven-sh/bun/actions/runs/48807651109/job/150062261585",
+             "name": "cargo miri test",
+             "startedAt": "2026-12-11T14:55:30Z",
+             "status": "IN_PROGRESS"
+            },
+            {
+             "__typename": "CheckRun",
+             "checkSuite": {
+              "workflowRun": {
+               "event": "pull_request",
+               "workflow": {
+                "name": "Rust lints"
+               }
+              }
+             },
+             "completedAt": "2026-12-11T14:56:57Z",
+             "conclusion": "SUCCESS",
+             "detailsUrl": "https://github.com/oven-sh/bun/actions/runs/48807651109/job/150062262105",
+             "name": "lol-html cargo test",
+             "startedAt": "2026-12-11T14:55:30Z",
+             "status": "COMPLETED"
+            },
+            {
+             "__typename": "CheckRun",
+             "checkSuite": {
+              "workflowRun": {
+               "event": "pull_request",
+               "workflow": {
+                "name": "Rust lints"
+               }
+              }
+             },
+             "completedAt": "2026-12-11T15:02:31Z",
+             "conclusion": "SUCCESS",
+             "detailsUrl": "https://github.com/oven-sh/bun/actions/runs/48807651109/job/150062262194",
+             "name": "mordant",
+             "startedAt": "2026-12-11T14:55:30Z",
+             "status": "COMPLETED"
+            },
+            {
+             "__typename": "StatusContext",
+             "context": "buildkite/bun",
+             "createdAt": "2026-12-11T14:55:34Z",
+             "description": "Build #147334 started",
+             "state": "PENDING",
+             "targetUrl": "https://buildkite.com/bun/bun/builds/147334"
+            },
+            {
+             "__typename": "CheckRun",
+             "checkSuite": {
+              "workflowRun": null
+             },
+             "completedAt": "2026-12-11T15:03:08Z",
+             "conclusion": "NEUTRAL",
+             "detailsUrl": "https://github.com/oven-sh/bun/pull/50487#pullrequestreview-6300979817",
+             "name": "Claude Code Review",
+             "startedAt": "2026-12-11T14:55:30Z",
+             "status": "COMPLETED"
+            }
+           ],
+           "pageInfo": {
+            "endCursor": "MTA",
+            "hasNextPage": false
+           }
+          }
+         }
+        }
+       }
+      ]
+     }
+    }
+   }
+  }
+ ],
+ "repo": "oven-sh/bun"
+}

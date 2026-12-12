@@ -1,0 +1,5 @@
+15293	Record automated bug-fix terminal outcomes	tidy-dev-record-bug-fixer-outcomes	OPEN	2026-12-08T13:26:26Z
+15292	Enable auto-merge for bug-fixer pull requests	tidy-dev-auto-merge-bug-fixer-prs	OPEN	2026-12-08T12:37:55Z
+15268	Add opt-in scoped SSH routing (`--ssh-host` inside `[includeIf]`) and `gh auth git-ssh`	bagtoad/ma-09-scoped-ssh	OPEN	2026-12-06T00:04:05Z
+15267	Add opt-in owner-based identity bindings (`gh auth use --owner`)	bagtoad/ma-08-owner-bindings	OPEN	2026-12-05T21:46:45Z
+15266	Add `gh auth identity edit`, `reset`, and opt-in per-identity Git attribution	bagtoad/ma-07-reset-edit-attribution	OPEN	2026-12-05T19:11:18Z

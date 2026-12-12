@@ -1,0 +1,221 @@
+{
+ "graphql": {
+  "PullRequestForRun": {
+   "repository": {
+    "pullRequests": {
+     "nodes": [
+      {
+       "headRepository": {
+        "name": "agent-yes",
+        "owner": {
+         "login": "snomiao"
+        }
+       },
+       "number": 688
+      }
+     ]
+    }
+   }
+  }
+ },
+ "id": "48722342190",
+ "repo": "snomiao/agent-yes",
+ "rest": {
+  "repos/snomiao/agent-yes/actions/runs/48722342190/artifacts?per_page=100": {
+   "artifacts": [],
+   "total_count": 0
+  },
+  "repos/snomiao/agent-yes/actions/runs/48722342190/jobs?per_page=100": {
+   "jobs": [
+    {
+     "completed_at": "2026-12-11T05:39:59Z",
+     "conclusion": "success",
+     "html_url": "https://github.com/snomiao/agent-yes/actions/runs/48722342190/job/149771561000",
+     "id": 149771561000,
+     "name": "changes",
+     "run_id": 48722342190,
+     "started_at": "2026-12-11T05:39:49Z",
+     "status": "completed",
+     "steps": [
+      {
+       "completed_at": "2026-12-11T05:39:52Z",
+       "conclusion": "success",
+       "name": "Set up job",
+       "number": 1,
+       "started_at": "2026-12-11T05:39:50Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T05:39:56Z",
+       "conclusion": "success",
+       "name": "Run actions/checkout@v4",
+       "number": 2,
+       "started_at": "2026-12-11T05:39:52Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T05:39:56Z",
+       "conclusion": "success",
+       "name": "Run if [ \"$GITHUB_EVENT_NAME\" != pull_request ]; then",
+       "number": 3,
+       "started_at": "2026-12-11T05:39:56Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T05:39:56Z",
+       "conclusion": "success",
+       "name": "Post Run actions/checkout@v4",
+       "number": 6,
+       "started_at": "2026-12-11T05:39:56Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T05:39:56Z",
+       "conclusion": "success",
+       "name": "Complete job",
+       "number": 7,
+       "started_at": "2026-12-11T05:39:56Z",
+       "status": "completed"
+      }
+     ]
+    },
+    {
+     "completed_at": "2026-12-11T05:39:59Z",
+     "conclusion": "skipped",
+     "html_url": "https://github.com/snomiao/agent-yes/actions/runs/48722342190/job/149771650249",
+     "id": 149771650249,
+     "name": "Build ${{ matrix.target }}",
+     "run_id": 48722342190,
+     "started_at": "2026-12-11T05:39:59Z",
+     "status": "completed",
+     "steps": []
+    },
+    {
+     "completed_at": "2026-12-11T05:40:03Z",
+     "conclusion": "success",
+     "html_url": "https://github.com/snomiao/agent-yes/actions/runs/48722342190/job/149771650298",
+     "id": 149771650298,
+     "name": "native-gate",
+     "run_id": 48722342190,
+     "started_at": "2026-12-11T05:40:01Z",
+     "status": "completed",
+     "steps": [
+      {
+       "completed_at": "2026-12-11T05:40:02Z",
+       "conclusion": "success",
+       "name": "Set up job",
+       "number": 1,
+       "started_at": "2026-12-11T05:40:01Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T05:40:02Z",
+       "conclusion": "success",
+       "name": "Run [ \"$CHANGES\" = success ] || exit 1",
+       "number": 2,
+       "started_at": "2026-12-11T05:40:02Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T05:40:02Z",
+       "conclusion": "success",
+       "name": "Complete job",
+       "number": 3,
+       "started_at": "2026-12-11T05:40:02Z",
+       "status": "completed"
+      }
+     ]
+    },
+    {
+     "completed_at": "2026-12-11T05:39:59Z",
+     "conclusion": "skipped",
+     "html_url": "https://github.com/snomiao/agent-yes/actions/runs/48722342190/job/149771650961",
+     "id": 149771650961,
+     "name": "Upload to Release",
+     "run_id": 48722342190,
+     "started_at": "2026-12-11T05:39:59Z",
+     "status": "completed",
+     "steps": []
+    },
+    {
+     "completed_at": "2026-12-11T05:39:59Z",
+     "conclusion": "skipped",
+     "html_url": "https://github.com/snomiao/agent-yes/actions/runs/48722342190/job/149771650989",
+     "id": 149771650989,
+     "name": "Combine Artifacts",
+     "run_id": 48722342190,
+     "started_at": "2026-12-11T05:39:59Z",
+     "status": "completed",
+     "steps": []
+    },
+    {
+     "completed_at": "2026-12-11T05:39:59Z",
+     "conclusion": "skipped",
+     "html_url": "https://github.com/snomiao/agent-yes/actions/runs/48722342190/job/149771651972",
+     "id": 149771651972,
+     "name": "publish-dry-run",
+     "run_id": 48722342190,
+     "started_at": "2026-12-11T05:39:59Z",
+     "status": "completed",
+     "steps": []
+    },
+    {
+     "completed_at": "2026-12-11T05:39:59Z",
+     "conclusion": "skipped",
+     "html_url": "https://github.com/snomiao/agent-yes/actions/runs/48722342190/job/149771652230",
+     "id": 149771652230,
+     "name": "npm platform packages",
+     "run_id": 48722342190,
+     "started_at": "2026-12-11T05:39:59Z",
+     "status": "completed",
+     "steps": []
+    }
+   ],
+   "total_count": 7
+  },
+  "repos/snomiao/agent-yes/actions/runs/48722342190?exclude_pull_requests=true": {
+   "conclusion": "success",
+   "created_at": "2026-12-11T05:39:46Z",
+   "display_title": "Build Rust Binaries 688/merge",
+   "event": "pull_request",
+   "head_branch": "fix/strict-room-minimum",
+   "head_commit": {
+    "message": "fix: reject malformed room minimum versions"
+   },
+   "head_repository": {
+    "name": "agent-yes",
+    "owner": {
+     "login": "snomiao"
+    }
+   },
+   "head_sha": "a285e68a768e21dc4be6b09edae89b6b95cf29c1",
+   "html_url": "https://github.com/snomiao/agent-yes/actions/runs/48722342190",
+   "id": 48722342190,
+   "name": "Build Rust Binaries 688/merge",
+   "run_attempt": 1,
+   "run_number": 1365,
+   "run_started_at": "2026-12-11T05:39:46Z",
+   "status": "completed",
+   "updated_at": "2026-12-11T05:40:04Z",
+   "workflow_id": 239698611
+  },
+  "repos/snomiao/agent-yes/actions/workflows/239698611": {
+   "id": 239698611,
+   "name": "Build Rust Binaries"
+  },
+  "repos/snomiao/agent-yes/check-runs/149771561000/annotations": [
+   {
+    "annotation_level": "warning",
+    "message": "Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/",
+    "path": ".github",
+    "start_line": 4
+   }
+  ],
+  "repos/snomiao/agent-yes/check-runs/149771650249/annotations": [],
+  "repos/snomiao/agent-yes/check-runs/149771650298/annotations": [],
+  "repos/snomiao/agent-yes/check-runs/149771650961/annotations": [],
+  "repos/snomiao/agent-yes/check-runs/149771650989/annotations": [],
+  "repos/snomiao/agent-yes/check-runs/149771651972/annotations": [],
+  "repos/snomiao/agent-yes/check-runs/149771652230/annotations": []
+ }
+}
