@@ -161,6 +161,48 @@ rotating keys.
 
 Deploying or updating the hub from a checkout of this repo, step by step with a check after each one: [skills/deploy-hub/SKILL.md](skills/deploy-hub/SKILL.md). Claude Code also loads it as the `deploy-hub` skill.
 
+## Updates
+
+A global install (`npm i -g gh-live`, `bun add -g gh-live`, `pnpm add -g gh-live`) asks the npm registry for a newer
+version at most once a day, in the background, so no command waits for it. When one is out, gh-live says so on stderr,
+only when stderr is a terminal, once per check, with the command for the package manager that installed it:
+
+```
+gh-live 0.5.0 is available (this is 0.4.0). Update: npm install -g gh-live@latest
+(GH_LIVE_UPDATES=off turns these notices off.)
+```
+
+The notice follows a command's output. `tail`, `watch` and `wait` can run for hours, so they don't hold it until they
+exit: they show it once, a few seconds in, when the day's check has answered. It goes to stderr, never into the events
+on stdout.
+
+```sh
+gh-live upgrade                 # update with the package manager that installed this copy
+gh-live upgrade --check         # only say whether there is a newer version
+gh-live upgrade --to 0.5.0      # a version or an npm dist-tag instead of the latest
+```
+
+- `GH_LIVE_UPDATES=off|notify|auto` picks what happens; `notify` is the default. `auto` also installs the update in
+  the background, and the new version runs from the next start.
+- `GH_LIVE_NO_UPDATE_NOTIFIER=1` or `NO_UPDATE_NOTIFIER=1` turns it off.
+- It is off in CI (when `CI` is set), when `NODE_ENV=test`, and under `sudo`.
+- A copy that isn't a global install (a project's dependency, `npx`, `bunx`, a checkout) gets no notice and is never
+  touched: there the project's lockfile decides. `gh-live upgrade` leaves it alone and says how to update it.
+- The same goes for `cargo install gh-live` and the GitHub CLI extension: no notices, and `gh-live upgrade` (or
+  `gh live upgrade`) says what updates them: `cargo install gh-live`, or `gh extension upgrade live`.
+
+`ghwh` is the same program: its notices and `ghwh upgrade` are about the package gh-live. Each installed copy keeps its
+last check in `~/.cache/gh-live/update-check-<id>.txt` (`%LOCALAPPDATA%\gh-live\` on Windows). The registry is told the
+package name and the version that runs, nothing else. The check and any install run in that directory with only the
+variables they need, so a project's `.env` never reaches them. The levels and the rules behind them:
+[docs/updates.md](https://github.com/snomiao/rustify/blob/main/docs/updates.md).
+
+**Hub and CLI versions: upgrade the hub first.** A hub keeps serving older CLIs. It tells each CLI its version when the
+CLI connects, and the CLI says on stderr, once per run, which side to update: the hub when it is too old for this CLI
+(`gh-live setup --deploy` redeploys it), or the CLI when the hub is newer (`gh-live upgrade`). A hub deployed before
+this check reports no version there, and gets no such line. The hub's version is in its health check,
+`curl -s https://hooks.example.com/` (the `"gh-live"` field), and `bunx gh-live setup --doctor` shows it.
+
 ## Renamed from ghwh
 
 gh-live was published as `ghwh` up to 0.2.1. Nothing you already have stops working:
@@ -182,7 +224,7 @@ gh-live was published as `ghwh` up to 0.2.1. Nothing you already have stops work
 
 ```sh
 bun install
-bun run test                  # worker unit tests + cargo test
+bun run test                  # bun tests (worker, setup, launcher) + cargo test
 bun run dev                   # wrangler dev on localhost:8787 (put secrets in worker/.dev.vars)
 bun setup/setup.ts --help     # the wizard from source
 bun run build                 # npm packages into npm/dist

@@ -292,9 +292,9 @@ export function visibleTo(a: Visibility, ev: HookEvent): boolean {
   return !!a.all || isClassic(ev);
 }
 
-/** The `hello` frame that ends the replay. The field names are the protocol; old clients ignore `epoch`. */
-export const helloFrame = (last: number, first: number, more: boolean, epoch: string): string =>
-  JSON.stringify({ type: "hello", last, first, more, epoch });
+/** The `hello` frame that ends the replay. The field names are the protocol; old clients ignore `version`, `protocol` and `epoch`. */
+export const helloFrame = (last: number, first: number, more: boolean, epoch: string, version: string, protocol: number): string =>
+  JSON.stringify({ type: "hello", last, first, more, version, protocol, epoch });
 
 /** The part of Durable Object SQL storage `ensureEpoch` needs (`ctx.storage.sql.exec`). */
 export type SqlExec = (query: string, ...bindings: unknown[]) => { toArray(): any[] };

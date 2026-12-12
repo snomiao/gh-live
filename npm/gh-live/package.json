@@ -13,7 +13,7 @@
     "./events": { "types": "./worker/src/events.ts", "bun": "./worker/src/events.ts", "workerd": "./worker/src/events.ts", "default": "./dist/events.mjs" },
     "./package.json": "./package.json"
   },
-  "files": ["bin", "dist", "worker", "README.md", "LICENSE"],
+  "files": ["bin", "dist", "worker", "updates.mjs", "README.md", "LICENSE"],
   "engines": { "node": ">=18" },
   "rustify": {
     "mode": "hybrid",

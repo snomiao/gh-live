@@ -204,8 +204,8 @@ test("touch needs no new GitHub subscription", () => {
 const sqlOf = (db: Database) => (q: string, ...b: unknown[]) => { const rows = db.prepare(q).all(...(b as any[])) as any[]; return { toArray: () => rows }; }; // runs at once, like exec()
 
 test("hello: the existing fields are kept, epoch is added", () => {
-  expect(JSON.parse(helloFrame(57, 1, false, "abc"))).toEqual({ type: "hello", last: 57, first: 1, more: false, epoch: "abc" });
-  expect(Object.keys(JSON.parse(helloFrame(0, 0, true, "e")))).toEqual(["type", "last", "first", "more", "epoch"]);
+  expect(JSON.parse(helloFrame(57, 1, false, "abc", "0.4.1", 1))).toEqual({ type: "hello", last: 57, first: 1, more: false, version: "0.4.1", protocol: 1, epoch: "abc" });
+  expect(Object.keys(JSON.parse(helloFrame(0, 0, true, "e", "0.4.1", 1)))).toEqual(["type", "last", "first", "more", "version", "protocol", "epoch"]);
 });
 
 test("epoch: stable for the same storage, new after a reset", () => {
