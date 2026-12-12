@@ -92,6 +92,75 @@ add `--json` for JSON lines. Lines are flushed as they arrive. When the reader e
 
 More, including prompts that work: [docs/agents.md](docs/agents.md).
 
+## Work with other tools
+
+Every `gh-live` command writes one event per line and exits cleanly when the reader goes away, so it composes with
+the usual shell tools. The examples below use `snolab/lianki`, `snomiao/agent-yes` and `snomiao/gh-live`; swap in your own repos.
+
+### Put an agent on call: `| ay send` (agent-yes)
+
+Start the agent once, and tell it what the lines mean and how far it may go:
+
+```sh
+ay codex -- "You are on call for my GitHub repos. Messages from gh-live arrive here, one per event, like:
+[42] snomiao/gh-live#3 pr opened \"Fix login\" by alice https://github.com/snomiao/gh-live/pull/3
+For each one: a new or updated PR -> review it and tell me what you found; an issue -> triage it and
+propose a fix; a comment or review that asks me something -> read the thread and draft the reply.
+Do not post to GitHub, push or merge until I say so. Answer each message in one line."
+```
+
+Then pipe the events in, from the agent's directory (`.` finds the agent running there; `ay ls` shows the others):
+
+```sh
+gh-live watch snolab/lianki snomiao/agent-yes snomiao/gh-live --kind pr --kind issue --kind comment \
+  | ay send . --stdin --lines --remark 'Source: gh-live'
+```
+
+`ay send` batches lines that arrive close together and sends each batch as one message. Add `--state ~/.gh-live/oncall` to
+`watch` so a restart resumes where it stopped instead of replaying or skipping events, and `--since=-2h` to start with
+the last two hours. Once you trust the agent, change the prompt from "draft" to "post": it is the prompt, not
+`gh-live`, that decides what the agent may do, and `gh-live` only reads.
+
+### Or ask the agent to feed itself
+
+An agent running under agent-yes can start the pipe itself. `@myself` sends to the agent that runs the command:
+
+```sh
+ay codex "run 'gh-live tail --since=-30m --text | ay send @myself --stdin --lines --remark \"Source: gh-live\"' in the background, then explain each message as it arrives"
+```
+
+`tail` follows by itself (there is no `-f`), and `--stdin --lines` is what lets a never-ending pipe through. The
+[`watch-github` skill](skills/watch-github/SKILL.md) teaches an agent this and the other ways to read events.
+
+### Skip your own events
+
+Your agent acts as you, so its comments come back as events. Drop them before they reach it:
+
+```sh
+gh-live watch snolab/lianki snomiao/agent-yes snomiao/gh-live --kind pr --kind issue --kind comment --json \
+  | jq -c --unbuffered 'select(.sender != "snomiao")' \
+  | ay send . --stdin --lines
+```
+
+### Failed CI to your terminal, with the log
+
+```sh
+gh-live tail --repo snomiao/agent-yes --repo snomiao/gh-live --kind check --action completed \
+  | jq -r --unbuffered 'select(.conclusion == "failure" and .source == "workflow_run") | "\(.repo) \(.url | split("/") | last)"' \
+  | while read -r repo run; do echo "== $repo run $run"; gh run view "$run" -R "$repo" --log-failed | tail -20; done
+```
+
+### Forward to chat, a webhook, or any program
+
+```sh
+gh-live watch snolab/lianki --kind issue --kind comment --json \
+  | jq -c --unbuffered '{text: "\(.repo) \(.kind) \(.action) by \(.sender): \(.url)"}' \
+  | while read -r msg; do curl -s -X POST -H 'content-type: application/json' -d "$msg" "$CHAT_WEBHOOK_URL" >/dev/null; done
+```
+
+Any tool that reads lines works the same way. `gh-live list --since 2h --text` gives a one-off summary, `gh-live wait` blocks for one
+event inside a script, and the [MCP endpoint](docs/agents.md#mcp-clients) suits agents that speak MCP instead of reading a pipe.
+
 ## Fast `gh` commands
 
 `gh-live` also answers a few read-only `gh` commands itself, with the same output and fewer round trips:
@@ -161,6 +230,15 @@ That page also covers custom domains, org-wide hooks, using a GitHub App instead
 rotating keys.
 
 Deploying or updating the hub from a checkout of this repo, step by step with a check after each one: [skills/deploy-hub/SKILL.md](skills/deploy-hub/SKILL.md). Claude Code also loads it as the `deploy-hub` skill.
+
+This repo ships two agent skills, `deploy-hub` and [`watch-github`](skills/watch-github/SKILL.md) (how an agent watches GitHub events and
+explains or acts on them). Install them into Claude Code, Codex, Cursor and the other agents that read skills with
+[Vercel's skills CLI](https://github.com/vercel-labs/skills):
+
+```sh
+bunx skills add snomiao/gh-live                    # both, interactively
+bunx skills add snomiao/gh-live -s watch-github    # just one
+```
 
 ## Updates
 
