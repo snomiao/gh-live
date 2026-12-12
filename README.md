@@ -50,6 +50,7 @@ Then:
 gh-live watch owner/name                         # watch a repo's events live, one line each
 gh-live tail --text                              # watch every repo's events
 gh-live tail --since=-30m --text                  # what happened in the last 30 minutes, then keep watching (also 2h, 1d, 2026-12-12T09:00:00Z, or an event number)
+gh-live tail --last 3 --text                      # the newest 3 events, a line saying how many older ones there are, then keep watching
 gh-live wait --state ~/.gh-live/my-agent -t 600  # block until the next event; exit 124 on timeout
 gh-live list --kind check --limit 5              # recent CI results
 ```
@@ -112,13 +113,14 @@ Do not post to GitHub, push or merge until I say so. Answer each message in one 
 Then pipe the events in, from the agent's directory (`.` finds the agent running there; `ay ls` shows the others):
 
 ```sh
-gh-live watch snolab/lianki snomiao/agent-yes snomiao/gh-live --kind pr --kind issue --kind comment \
+gh-live watch snolab/lianki snomiao/agent-yes snomiao/gh-live --kind pr --kind issue --kind comment --last 3 \
   | ay send . --stdin --lines --remark 'Source: gh-live'
 ```
 
 `ay send` batches lines that arrive close together and sends each batch as one message. Add `--state ~/.gh-live/oncall` to
-`watch` so a restart resumes where it stopped instead of replaying or skipping events, and `--since=-2h` to start with
-the last two hours. Once you trust the agent, change the prompt from "draft" to "post": it is the prompt, not
+`watch` so a restart resumes where it stopped instead of replaying or skipping events. `--last 3` starts with the newest three
+events and a line such as `gh-live: showing the last 3 of 77 matching events`, which keeps the agent's context small and tells it there is more;
+`--since=-2h` starts with a time window instead. Once you trust the agent, change the prompt from "draft" to "post": it is the prompt, not
 `gh-live`, that decides what the agent may do, and `gh-live` only reads.
 
 ### Or ask the agent to feed itself
@@ -127,7 +129,7 @@ An agent running under agent-yes can start the pipe itself. Its own pid is in `$
 (`ay send` refuses that otherwise):
 
 ```sh
-ay codex "run 'gh-live tail --since=-30m --text | ay send \"\$AGENT_YES_PID\" --force --stdin --lines --remark \"Source: gh-live\"' in the background, then explain each message as it arrives"
+ay codex "run 'gh-live tail --last 3 --text | ay send \"\$AGENT_YES_PID\" --force --stdin --lines --remark \"Source: gh-live\"' in the background, then explain each message as it arrives"
 ```
 
 `tail` follows by itself (there is no `-f`), and `--stdin --lines` is what lets a never-ending pipe through. The

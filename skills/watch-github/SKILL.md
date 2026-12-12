@@ -32,7 +32,7 @@ Run this in the background of your own session. Events then arrive as ordinary m
 `Source: gh-live`:
 
 ```sh
-gh-live tail --since=-30m --text | ay send "$AGENT_YES_PID" --force --stdin --lines --remark 'Source: gh-live'
+gh-live tail --last 3 --text | ay send "$AGENT_YES_PID" --force --stdin --lines --remark 'Source: gh-live'
 ```
 
 `$AGENT_YES_PID` is your own pid, which agent-yes sets in your session (check `echo $AGENT_YES_PID`). `--force` is needed
@@ -40,8 +40,10 @@ because `ay send` refuses to send to yourself without it. Do not use `@myself`: 
 search for, and it only ever matched an agent whose prompt happened to contain it.
 
 - `tail` already follows forever: there is no `-f`.
+- `--last 3` starts with the newest three events, and a first line `gh-live: showing the last 3 of 77 matching events` when
+  there are older ones: small on purpose. Ask for more with `--last 20` or `--since=-2h` only when you need it.
 - `--since` takes an event number, an age (`30m`, `2h`, `1d`) or a time (`2026-12-12T09:00:00Z`) and replays what the hub
-  kept, then keeps going. Leave it out to start from now.
+  kept, then keeps going. Leave both out to start from now. `--last` and `--since` cannot be combined; a saved `--state` wins over `--last`.
 - `--stdin --lines` is what makes a never-ending pipe work; without them `ay send` waits for the input to end.
 - Narrow it with flags before the pipe: `--repo owner/name` (repeatable, also `owner/*`), `--kind pr --kind issue --kind
   comment` (kinds: pr, issue, comment, review, check, push), `--action opened`.
