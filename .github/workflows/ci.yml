@@ -28,9 +28,9 @@ jobs:
               echo "cargo tree failed:"; echo "$out"; exit 1
             fi
           done
-      - name: Release binary size gate (2.2 MB)
+      - name: Release binary size gate (2.3 MB; the update-check code of 0.4.1 took the 0.5 build from 2.19 MB to 2.24 MB)
         run: |
           cargo build --manifest-path cli/Cargo.toml --locked --release
           size=$(stat -c%s cli/target/release/gh-live)
-          echo "gh-live release binary: $size bytes (gate 2200000)"
-          test "$size" -le 2200000
+          echo "gh-live release binary: $size bytes (gate 2300000)"
+          test "$size" -le 2300000
