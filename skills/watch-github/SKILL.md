@@ -46,6 +46,8 @@ search for, and it only ever matched an agent whose prompt happened to contain i
 - `--since` takes an event number, an age (`30m`, `2h`, `1d`) or a time (`2026-12-12T09:00:00Z`) and replays what the hub
   kept, then keeps going. Leave both out to start from now. `--last` and `--since` cannot be combined; a saved `--state` wins over `--last`.
 - `--stdin --lines` is what makes a never-ending pipe work; without them `ay send` waits for the input to end.
+  An older `ay` rejects these flags: check `ay send --help` for `--stdin`, `--lines` and `--remark` (agent-yes 1.328 has them). If yours does
+  not, update agent-yes, or use Monitor or the `wait` loop in section 3 instead of piping into `ay send`.
 - Narrow it with flags before the pipe: `--repo owner/name` (repeatable, also `owner/*`), `--kind pr --kind issue --kind
   comment` (kinds: pr, issue, comment, review, check, push), `--action opened`.
 - `gh-live watch owner/name other/repo` is the same with repos as arguments and readable lines by default.
