@@ -123,10 +123,11 @@ the last two hours. Once you trust the agent, change the prompt from "draft" to 
 
 ### Or ask the agent to feed itself
 
-An agent running under agent-yes can start the pipe itself. `@myself` sends to the agent that runs the command:
+An agent running under agent-yes can start the pipe itself. Its own pid is in `$AGENT_YES_PID`, and `--force` lets it send to itself
+(`ay send` refuses that otherwise):
 
 ```sh
-ay codex "run 'gh-live tail --since=-30m --text | ay send @myself --stdin --lines --remark \"Source: gh-live\"' in the background, then explain each message as it arrives"
+ay codex "run 'gh-live tail --since=-30m --text | ay send \"\$AGENT_YES_PID\" --force --stdin --lines --remark \"Source: gh-live\"' in the background, then explain each message as it arrives"
 ```
 
 `tail` follows by itself (there is no `-f`), and `--stdin --lines` is what lets a never-ending pipe through. The

@@ -32,8 +32,12 @@ Run this in the background of your own session. Events then arrive as ordinary m
 `Source: gh-live`:
 
 ```sh
-gh-live tail --since=-30m --text | ay send @myself --stdin --lines --remark 'Source: gh-live'
+gh-live tail --since=-30m --text | ay send "$AGENT_YES_PID" --force --stdin --lines --remark 'Source: gh-live'
 ```
+
+`$AGENT_YES_PID` is your own pid, which agent-yes sets in your session (check `echo $AGENT_YES_PID`). `--force` is needed
+because `ay send` refuses to send to yourself without it. Do not use `@myself`: it is not a keyword, `ay` takes it as text to
+search for, and it only ever matched an agent whose prompt happened to contain it.
 
 - `tail` already follows forever: there is no `-f`.
 - `--since` takes an event number, an age (`30m`, `2h`, `1d`) or a time (`2026-12-12T09:00:00Z`) and replays what the hub
