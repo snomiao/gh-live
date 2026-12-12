@@ -1,0 +1,383 @@
+{
+ "graphql": {
+  "PullRequestForRun": {
+   "repository": {
+    "pullRequests": {
+     "nodes": [
+      {
+       "headRepository": {
+        "name": "bun",
+        "owner": {
+         "login": "oven-sh"
+        }
+       },
+       "number": 50479
+      }
+     ]
+    }
+   }
+  }
+ },
+ "id": "48807248836",
+ "repo": "oven-sh/bun",
+ "rest": {
+  "repos/oven-sh/bun/actions/runs/48807248836/artifacts?per_page=100": {
+   "artifacts": [],
+   "total_count": 0
+  },
+  "repos/oven-sh/bun/actions/runs/48807248836/jobs?per_page=100": {
+   "jobs": [
+    {
+     "completed_at": "2026-12-11T14:54:49Z",
+     "conclusion": "success",
+     "html_url": "https://github.com/oven-sh/bun/actions/runs/48807248836/job/150060839564",
+     "id": 150060839564,
+     "name": "lol-html cargo test",
+     "run_id": 48807248836,
+     "started_at": "2026-12-11T14:53:21Z",
+     "status": "completed",
+     "steps": [
+      {
+       "completed_at": "2026-12-11T14:53:22Z",
+       "conclusion": "success",
+       "name": "Set up job",
+       "number": 1,
+       "started_at": "2026-12-11T14:53:22Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T14:53:46Z",
+       "conclusion": "success",
+       "name": "Checkout",
+       "number": 2,
+       "started_at": "2026-12-11T14:53:22Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T14:54:15Z",
+       "conclusion": "success",
+       "name": "Setup",
+       "number": 3,
+       "started_at": "2026-12-11T14:53:46Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T14:54:46Z",
+       "conclusion": "success",
+       "name": "cargo test",
+       "number": 4,
+       "started_at": "2026-12-11T14:54:15Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T14:54:46Z",
+       "conclusion": "success",
+       "name": "Post Setup",
+       "number": 7,
+       "started_at": "2026-12-11T14:54:46Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T14:54:46Z",
+       "conclusion": "success",
+       "name": "Post Checkout",
+       "number": 8,
+       "started_at": "2026-12-11T14:54:46Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T14:54:46Z",
+       "conclusion": "success",
+       "name": "Complete job",
+       "number": 9,
+       "started_at": "2026-12-11T14:54:46Z",
+       "status": "completed"
+      }
+     ]
+    },
+    {
+     "completed_at": "2026-12-11T15:00:09Z",
+     "conclusion": "success",
+     "html_url": "https://github.com/oven-sh/bun/actions/runs/48807248836/job/150060840139",
+     "id": 150060840139,
+     "name": "mordant",
+     "run_id": 48807248836,
+     "started_at": "2026-12-11T14:53:21Z",
+     "status": "completed",
+     "steps": [
+      {
+       "completed_at": "2026-12-11T14:53:22Z",
+       "conclusion": "success",
+       "name": "Set up job",
+       "number": 1,
+       "started_at": "2026-12-11T14:53:21Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T14:53:42Z",
+       "conclusion": "success",
+       "name": "Checkout",
+       "number": 2,
+       "started_at": "2026-12-11T14:53:22Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T14:54:32Z",
+       "conclusion": "success",
+       "name": "Setup",
+       "number": 3,
+       "started_at": "2026-12-11T14:53:42Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T14:54:33Z",
+       "conclusion": "success",
+       "name": "Restore the mordant binaries",
+       "number": 4,
+       "started_at": "2026-12-11T14:54:32Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T14:54:33Z",
+       "conclusion": "skipped",
+       "name": "Build the mordant binaries",
+       "number": 5,
+       "started_at": "2026-12-11T14:54:33Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T14:54:33Z",
+       "conclusion": "skipped",
+       "name": "Save the mordant binaries",
+       "number": 6,
+       "started_at": "2026-12-11T14:54:33Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T15:00:07Z",
+       "conclusion": "success",
+       "name": "mordant",
+       "number": 7,
+       "started_at": "2026-12-11T14:54:33Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T15:00:07Z",
+       "conclusion": "success",
+       "name": "Post Setup",
+       "number": 13,
+       "started_at": "2026-12-11T15:00:07Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T15:00:07Z",
+       "conclusion": "success",
+       "name": "Post Checkout",
+       "number": 14,
+       "started_at": "2026-12-11T15:00:07Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T15:00:07Z",
+       "conclusion": "success",
+       "name": "Complete job",
+       "number": 15,
+       "started_at": "2026-12-11T15:00:07Z",
+       "status": "completed"
+      }
+     ]
+    },
+    {
+     "completed_at": "2026-12-11T15:00:36Z",
+     "conclusion": "success",
+     "html_url": "https://github.com/oven-sh/bun/actions/runs/48807248836/job/150060840227",
+     "id": 150060840227,
+     "name": "cargo clippy",
+     "run_id": 48807248836,
+     "started_at": "2026-12-11T14:53:21Z",
+     "status": "completed",
+     "steps": [
+      {
+       "completed_at": "2026-12-11T14:53:22Z",
+       "conclusion": "success",
+       "name": "Set up job",
+       "number": 1,
+       "started_at": "2026-12-11T14:53:22Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T14:53:44Z",
+       "conclusion": "success",
+       "name": "Checkout",
+       "number": 2,
+       "started_at": "2026-12-11T14:53:22Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T14:54:27Z",
+       "conclusion": "success",
+       "name": "Setup",
+       "number": 3,
+       "started_at": "2026-12-11T14:53:44Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T14:56:19Z",
+       "conclusion": "success",
+       "name": "cargo clippy",
+       "number": 4,
+       "started_at": "2026-12-11T14:54:27Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T15:00:33Z",
+       "conclusion": "success",
+       "name": "cargo check --all-targets",
+       "number": 5,
+       "started_at": "2026-12-11T14:56:19Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T15:00:33Z",
+       "conclusion": "success",
+       "name": "Post Setup",
+       "number": 9,
+       "started_at": "2026-12-11T15:00:33Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T15:00:34Z",
+       "conclusion": "success",
+       "name": "Post Checkout",
+       "number": 10,
+       "started_at": "2026-12-11T15:00:33Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T15:00:34Z",
+       "conclusion": "success",
+       "name": "Complete job",
+       "number": 11,
+       "started_at": "2026-12-11T15:00:34Z",
+       "status": "completed"
+      }
+     ]
+    },
+    {
+     "completed_at": null,
+     "conclusion": null,
+     "html_url": "https://github.com/oven-sh/bun/actions/runs/48807248836/job/150060841011",
+     "id": 150060841011,
+     "name": "cargo miri test",
+     "run_id": 48807248836,
+     "started_at": "2026-12-11T14:53:21Z",
+     "status": "in_progress",
+     "steps": [
+      {
+       "completed_at": "2026-12-11T14:53:22Z",
+       "conclusion": "success",
+       "name": "Set up job",
+       "number": 1,
+       "started_at": "2026-12-11T14:53:22Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T14:53:43Z",
+       "conclusion": "success",
+       "name": "Checkout",
+       "number": 2,
+       "started_at": "2026-12-11T14:53:22Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": "2026-12-11T14:54:20Z",
+       "conclusion": "success",
+       "name": "Setup",
+       "number": 3,
+       "started_at": "2026-12-11T14:53:43Z",
+       "status": "completed"
+      },
+      {
+       "completed_at": null,
+       "conclusion": null,
+       "name": "cargo miri test",
+       "number": 4,
+       "started_at": "2026-12-11T14:54:20Z",
+       "status": "in_progress"
+      },
+      {
+       "completed_at": null,
+       "conclusion": null,
+       "name": "Post Setup",
+       "number": 7,
+       "started_at": null,
+       "status": "pending"
+      },
+      {
+       "completed_at": null,
+       "conclusion": null,
+       "name": "Post Checkout",
+       "number": 8,
+       "started_at": null,
+       "status": "pending"
+      }
+     ]
+    }
+   ],
+   "total_count": 4
+  },
+  "repos/oven-sh/bun/actions/runs/48807248836?exclude_pull_requests=true": {
+   "conclusion": null,
+   "created_at": "2026-12-11T14:53:18Z",
+   "display_title": "bun check: don't report names as unused that tsc counts as used",
+   "event": "pull_request",
+   "head_branch": "claude/project-thread-f3c6j4-unused-names",
+   "head_commit": {
+    "message": "Leave out shorthand names, which tsc doesn't resolve"
+   },
+   "head_repository": {
+    "name": "bun",
+    "owner": {
+     "login": "oven-sh"
+    }
+   },
+   "head_sha": "2eab22b9ff75aebc7cb9d5b1188429db5d426fca",
+   "html_url": "https://github.com/oven-sh/bun/actions/runs/48807248836",
+   "id": 48807248836,
+   "name": "Rust lints",
+   "run_attempt": 1,
+   "run_number": 36451,
+   "run_started_at": "2026-12-11T14:53:18Z",
+   "status": "in_progress",
+   "updated_at": "2026-12-11T14:53:30Z",
+   "workflow_id": 334810822
+  },
+  "repos/oven-sh/bun/actions/workflows/334810822": {
+   "id": 334810822,
+   "name": "Rust lints"
+  },
+  "repos/oven-sh/bun/check-runs/150060839564/annotations": [
+   {
+    "annotation_level": "warning",
+    "message": "hidden lifetime parameters in types are deprecated",
+    "path": ".github",
+    "start_line": 495
+   },
+   {
+    "annotation_level": "warning",
+    "message": "hidden lifetime parameters in types are deprecated",
+    "path": ".github",
+    "start_line": 495
+   },
+   {
+    "annotation_level": "warning",
+    "message": "unused import: `Cell`",
+    "path": ".github",
+    "start_line": 1129
+   }
+  ],
+  "repos/oven-sh/bun/check-runs/150060840139/annotations": [],
+  "repos/oven-sh/bun/check-runs/150060840227/annotations": [],
+  "repos/oven-sh/bun/check-runs/150060841011/annotations": []
+ }
+}

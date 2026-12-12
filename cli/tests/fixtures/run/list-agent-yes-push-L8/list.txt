@@ -1,0 +1,8 @@
+completed	failure	feat(restart): in-place `ay restart --foreground`; fix self-restart p…	Deploy to GitHub Pages	main	push	48704679548	7m8s	2026-12-11T03:17:35Z
+completed	success	feat(restart): in-place `ay restart --foreground`; fix self-restart p…	Docker Build and Push	main	push	48704679554	16m53s	2026-12-11T03:17:35Z
+completed	success	feat(restart): in-place `ay restart --foreground`; fix self-restart p…	Matrix Test	main	push	48704679658	18m14s	2026-12-11T03:17:35Z
+completed	success	feat(restart): in-place `ay restart --foreground`; fix self-restart p…	Release	main	push	48704679633	1h8m55s	2026-12-11T03:17:35Z
+completed	success	Merge pull request #687 from snomiao/feat/peer-versions	UI Test	main	push	48704280578	11m46s	2026-12-11T03:14:26Z
+completed	success	Merge pull request #687 from snomiao/feat/peer-versions	Matrix Test	main	push	48704280472	12m11s	2026-12-11T03:14:26Z
+completed	success	Merge pull request #687 from snomiao/feat/peer-versions	Docker Build and Push	main	push	48704280428	18m51s	2026-12-11T03:14:26Z
+completed	success	Merge pull request #687 from snomiao/feat/peer-versions	Deploy beta.agent-yes.pages.dev	main	push	48704280596	4m49s	2026-12-11T03:14:26Z

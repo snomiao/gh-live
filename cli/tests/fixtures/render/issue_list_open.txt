@@ -1,0 +1,10 @@
+677	OPEN	send-drain hangs forever while the target prompt is idle and empty		2026-12-07T06:25:29Z
+671	OPEN	Position agent-yes as a meta-harness and retire legacy package and CLI aliases		2026-12-06T12:10:13Z
+641	OPEN	ay share edit/rm: decide the runtime from the daemon's env, not the shell's		2026-12-03T09:49:14Z
+602	OPEN	`ay serve install` and `ayrs serve install` register two daemons that disagree about each other	bug	2026-11-29T18:24:41Z
+592	OPEN	Proposal: short-lived access tokens and per-device revocable grants for persistent HTTP clients		2026-11-29T13:39:50Z
+505	OPEN	ay send: auto-spill bodies over the 1024-char cap to a file and send a pointer		2026-10-13T13:43:05Z
+504	OPEN	ay send --code=up|down (or point to ay key) for driving selection menus		2026-10-13T13:43:04Z
+503	OPEN	ay send over ssh: cross-machine send without ay serve (PATH, quoting, sender identity)		2026-10-13T13:43:02Z
+502	OPEN	ay spawn --place auto: choose a host from /api/host (CPU PSI, capability labels, per-host env)		2026-10-13T13:43:01Z
+499	OPEN	Kill paths: process-group ownership and pid identity need a design (lessons from ay kill)		2026-10-13T13:22:21Z

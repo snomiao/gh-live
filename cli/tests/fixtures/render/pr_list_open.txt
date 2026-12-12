@@ -1,0 +1,23 @@
+688	fix: reject malformed room minimum versions	fix/strict-room-minimum	OPEN	2026-12-11T05:39:42Z
+683	feat(ls): IDLE column, last_active/idle_for_s in --json, --idle-over filter	takusym:feat/ls-idle	OPEN	2026-12-10T04:33:02Z
+682	fix(send): keep --lines streams alive when batches are queued	feat/send-lines-park	OPEN	2026-12-08T16:16:17Z
+679	fix(npm): ay on a machine with node and no bun	fix/node-without-bun	OPEN	2026-12-08T04:07:19Z
+678	fix(send): recover when parked delivery stalls	fix/send-drain-idle-677	OPEN	2026-12-07T06:06:16Z
+673	fix(codex): resume launch after a startup update	fix/codex-startup-update	OPEN	2026-12-06T15:04:06Z
+663	fix(npm): ay is the JavaScript command again (prepared rollback, do not merge unless C2 must be undone)	revert/native-rollback	DRAFT	2026-12-06T03:17:51Z
+656	ci(docker): the wait for npm keeps to its 30 minutes, and waits for the tarball	ci/docker-release-wait-bound	OPEN	2026-12-05T13:03:51Z
+652	feat(my): add stored account authentication	feat/my-account-auth	OPEN	2026-12-04T21:17:26Z
+650	feat(webhooks): add account-owned webhook relays	feat/my-webhooks	OPEN	2026-12-04T20:51:20Z
+647	feat(grok): drive xAI's official Grok CLI (@xai-official/grok)	takusym:feat/grok-official	OPEN	2026-12-04T09:12:15Z
+646	perf(ls): answer `ay ls --json` natively in Rust	takusym:perf/ls-json-rust	OPEN	2026-12-04T07:59:28Z
+645	fix(restart): relaunch with the agent's own flags and environment	takusym:fix/restart-keep-flags	OPEN	2026-12-04T07:59:21Z
+639	fix(share): time out stalled signaling handshake; fix wrapper shebang without ~/.bun/bin	fix/signaling-open-timeout	OPEN	2026-12-03T08:18:15Z
+630	fix(ci): await fresh npm metadata for Docker releases	fix/docker-release-npm-wait	OPEN	2026-12-03T07:10:23Z
+629	feat(serve): add guarded native configuration and private invite validation	feat/602-native-installer	DRAFT	2026-12-03T07:06:45Z
+627	feat(npm): make `ay` and `ayrs` the native Rust binary, Windows included	feat/native-ay-bin	OPEN	2026-12-03T06:32:34Z
+622	fix(serve): keep fleet room credentials out of manager arguments	fix/room-credential-sinks	OPEN	2026-12-03T05:54:58Z
+620	fix(send): verify remote agent targets before writing	fix/remote-send-target-guard	OPEN	2026-12-03T05:50:11Z
+619	fix(onboarding): require active cursor rows for theme handling	fix/current-menu-send-verification	OPEN	2026-12-03T05:49:21Z
+618	feat(serve): add offline registration conflict inventory	fix/602-registration-inventory	DRAFT	2026-12-03T05:45:21Z
+548	docs(agent-infra): running agent-yes on k8s, plus notes on Google AX and DeepSeek	takusym:docs/agent-infra	OPEN	2026-11-12T07:15:45Z
+541	feat(needs-input): return exit 6 when a prompt blocks ay send	takusym:fix/needs-input-surface	OPEN	2026-11-09T08:07:09Z

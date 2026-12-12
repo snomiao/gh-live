@@ -1,0 +1,2 @@
+# Byte-exact golden fixtures: never convert line endings (a Windows checkout with autocrlf would break them).
+cli/tests/fixtures/** -text

@@ -1,0 +1,16 @@
+integration-tests (windows-latest)	fail	1m53s	https://github.com/cli/cli/actions/runs/48584637926/job/149287491794	
+CodeQL	pass	10s	https://github.com/cli/cli/runs/149288007408	
+CodeQL-Build (actions, none, security-and-quality)	pass	1m21s	https://github.com/cli/cli/actions/runs/48584638075/job/149287490527	
+CodeQL-Build (go, manual, ./.github/codeql/codeql-config.yml)	pass	3m16s	https://github.com/cli/cli/actions/runs/48584638075/job/149287491001	
+build (macos-latest)	pass	3m49s	https://github.com/cli/cli/actions/runs/48584637926/job/149287491021	
+check-requirements / check-requirements	skipping	0	https://github.com/cli/cli/actions/runs/48584738774/job/149287861856	
+close-from-default-branch	skipping	0	https://github.com/cli/cli/actions/runs/48584738774/job/149287860235	
+close-unmet-requirements	skipping	0	https://github.com/cli/cli/actions/runs/48584738774/job/149287941049	
+build (windows-latest)	pass	5m43s	https://github.com/cli/cli/actions/runs/48584637926/job/149287491768	
+integration-tests (macos-latest)	pass	1m28s	https://github.com/cli/cli/actions/runs/48584637926/job/149287491621	
+close-no-help-wanted	skipping	0	https://github.com/cli/cli/actions/runs/48584738774/job/149287948830	
+integration-tests (ubuntu-latest)	pass	1m34s	https://github.com/cli/cli/actions/runs/48584637926/job/149287492042	
+check-requirements / close-unmet-requirements	skipping	0	https://github.com/cli/cli/actions/runs/48584738774/job/149287973663	
+ready-for-review	skipping	0	https://github.com/cli/cli/actions/runs/48584738774/job/149287963373	
+build (ubuntu-latest)	pass	3m9s	https://github.com/cli/cli/actions/runs/48584637926/job/149287491912	
+label-external	skipping	0	https://github.com/cli/cli/actions/runs/48584738774/job/149287976314	

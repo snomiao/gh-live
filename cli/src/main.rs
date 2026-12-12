@@ -12,7 +12,14 @@
 //! Versions: the CLI sends `User-Agent: gh-live/<version>`; the hub answers with its version and protocol in
 //! the 101 response (`x-gh-live-version`, `x-gh-live-protocol`) and in hello. Older hubs send neither.
 
+mod cache;
+mod cmd;
+mod compat;
+mod gh;
+mod hubstream;
 mod js_fallback;
+mod live;
+mod render;
 // Update notices and `gh-live upgrade` (README "Updates"): the rustify updates template v5, copied unchanged.
 // Unused here: `TEMPLATE`, which names the template version the file was copied from.
 #[allow(dead_code)]
@@ -20,29 +27,15 @@ mod js_fallback;
 mod update_check;
 
 use clap::{Args, Parser, Subcommand};
-use futures_util::{SinkExt, StreamExt};
-use serde_json::{json, Value};
+use hubstream::{config_path, follow, hub, session, write_state, Fail, Frame, Hub, NOW, VERSION};
+use serde_json::Value;
+use std::ffi::OsString;
 use std::io::{IsTerminal, Write};
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
-use tokio::time::{sleep, timeout_at, Instant};
-use tokio_tungstenite::tungstenite::client::IntoClientRequest;
-use tokio_tungstenite::tungstenite::http::{header::USER_AGENT, HeaderValue};
-use tokio_tungstenite::tungstenite::Message;
+use tokio::time::Instant;
 
-/// `since` that asks the hub for no replay: "start from now".
-const NOW: u64 = 9_007_199_254_740_991;
 const KINDS: [&str; 8] = ["pr", "issue", "comment", "review", "check", "push", "ping", "install"];
-
-/// This CLI's version: cli/Cargo.toml's, which the release tag must match (release.yml).
-const VERSION: &str = env!("CARGO_PKG_VERSION");
-/// The stream protocol this CLI speaks (docs/protocol.md). The hub says its own; raise both whenever behaviour on
-/// the wire changes. A hub that reports a version but no protocol speaks 1.
-const PROTOCOL: u64 = 1;
-/// The oldest hub this CLI works with: every gh-live (and ghwh) hub so far. Raise it when the CLI comes to need
-/// something older hubs lack: they are then asked to update. Upgrade the hub first; it serves older CLIs.
-const OLDEST_HUB: &str = "0.1.0";
 
 #[derive(Parser)]
 #[command(version, about = "GitHub webhook events from your gh-live hub, one JSON object per line.",
@@ -119,6 +112,24 @@ enum Cmd {
         #[arg(long, value_name = "VERSION")]
         to: Option<String>,
     },
+    /// Install, remove or check a `gh` symlink that serves fast `pr`/`issue`/`run` commands.
+    Shim {
+        #[command(subcommand)]
+        action: ShimCmd,
+    },
+    /// Anything else (repo, auth, api, ...) runs the real gh with the same arguments.
+    #[command(external_subcommand)]
+    External(Vec<OsString>),
+}
+
+#[derive(Subcommand)]
+enum ShimCmd {
+    /// Create a `gh` symlink to this binary (default dir ~/.gh-live/bin) and print the PATH line to add.
+    Install { dir: Option<PathBuf> },
+    /// Remove the shim symlink.
+    Uninstall { dir: Option<PathBuf> },
+    /// Show where the shim is and whether PATH finds it first.
+    Status { dir: Option<PathBuf> },
 }
 
 #[derive(Args, Clone)]
@@ -245,191 +256,6 @@ fn repo_ref(input: &str) -> Result<String, String> {
     Ok(format!("{owner}/{name}").to_ascii_lowercase())
 }
 
-#[derive(Debug)]
-enum Fail { Unauthorized, Other(String) }
-
-/// Hub stream URL and key: flag / env first, then the config file `gh-live setup` writes.
-struct Hub { stream: String, key: Option<String> }
-
-impl Hub {
-    /// The hub as people write it: wss://host/github/stream → https://host.
-    fn base(&self) -> String {
-        let s = self.stream.trim_end_matches("/github/stream");
-        match s.split_once("://") {
-            Some(("wss", rest)) => format!("https://{rest}"),
-            Some(("ws", rest)) => format!("http://{rest}"),
-            _ => s.to_string(),
-        }
-    }
-}
-
-/// `GH_LIVE_<name>`, else the old `GHWH_<name>` (gh-live was called ghwh), ignoring empty values.
-fn env(name: &str) -> Option<String> {
-    [format!("GH_LIVE_{name}"), format!("GHWH_{name}")].iter().find_map(|k| std::env::var(k).ok().filter(|v| !v.trim().is_empty()))
-}
-
-/// $GH_LIVE_CONFIG, else gh-live/config.json under $XDG_CONFIG_HOME or ~/.config, else the old ghwh/config.json there
-/// if only that one exists. Same lookup as setup/lib.ts.
-fn config_path() -> Option<PathBuf> {
-    if let Some(p) = env("CONFIG") { return Some(PathBuf::from(p)); }
-    let base = std::env::var_os("XDG_CONFIG_HOME").map(PathBuf::from).filter(|p| p.is_absolute()).or_else(|| {
-        std::env::var_os("HOME").or_else(|| std::env::var_os("USERPROFILE")).map(|h| PathBuf::from(h).join(".config"))
-    })?;
-    let new = base.join("gh-live").join("config.json");
-    let old = base.join("ghwh").join("config.json");
-    Some(if !new.exists() && old.exists() { old } else { new })
-}
-
-/// https://host, host, wss://host/github/stream … → wss://host/github/stream
-fn stream_url(url: &str) -> String {
-    let url = url.trim().trim_end_matches('/');
-    let (scheme, rest) = match url.split_once("://") {
-        Some(("http", r)) | Some(("ws", r)) => ("ws", r),
-        Some((_, r)) => ("wss", r),
-        None => if url.starts_with("localhost") || url.starts_with("127.0.0.1") { ("ws", url) } else { ("wss", url) },
-    };
-    let rest = rest.trim_end_matches("/github/stream").trim_end_matches("/github").trim_end_matches("/mcp");
-    format!("{scheme}://{rest}/github/stream")
-}
-
-fn hub(flag: Option<String>) -> Result<Hub, String> {
-    let file: Option<Value> = config_path().and_then(|p| std::fs::read_to_string(p).ok()).and_then(|t| serde_json::from_str(&t).ok());
-    let from_file = |k: &str| file.as_ref().and_then(|f| f.get(k)).and_then(Value::as_str).map(str::to_string).filter(|v| !v.is_empty());
-    let url = flag.or_else(|| env("URL")).or_else(|| from_file("url")).ok_or_else(|| {
-        format!("no hub configured: run `bunx gh-live setup`, or set GH_LIVE_URL (and GH_LIVE_KEY){}",
-            config_path().map(|p| format!(" — looked in {}", p.display())).unwrap_or_default())
-    })?;
-    Ok(Hub { stream: stream_url(&url), key: env("KEY").or_else(|| from_file("key")) })
-}
-
-fn read_state(p: &Path) -> Option<u64> { std::fs::read_to_string(p).ok()?.trim().parse().ok() }
-
-fn write_state(p: &Path, seq: u64) -> std::io::Result<()> {
-    if let Some(dir) = p.parent() { if !dir.as_os_str().is_empty() { std::fs::create_dir_all(dir)?; } }
-    let tmp = p.with_extension("tmp");
-    std::fs::write(&tmp, format!("{seq}\n"))?;
-    std::fs::rename(tmp, p)
-}
-
-/// What a connection reports back to the caller.
-enum Frame { Event(u64, Value), Hello { last: u64, first: u64, more: bool } }
-
-/// One connection: authenticate, then hand every frame to `on` until it returns false, the socket
-/// ends, or `deadline` passes. Returns Ok(true) if `on` asked to stop, Ok(false) at the deadline.
-async fn session(hub: &Hub, since: u64, deadline: Option<Instant>, on: &mut dyn FnMut(Frame) -> bool) -> Result<bool, Fail> {
-    let fail = |e: tokio_tungstenite::tungstenite::Error| Fail::Other(format!("connect {}: {e}", hub.stream));
-    let mut request = hub.stream.as_str().into_client_request().map_err(fail)?;
-    // Which gh-live is asking. Hubs need nothing of it, so the ones that predate it take it too.
-    request.headers_mut().insert(USER_AGENT, HeaderValue::from_static(concat!("gh-live/", env!("CARGO_PKG_VERSION"))));
-    let connect = tokio_tungstenite::connect_async(request);
-    let (mut ws, response) = match deadline {
-        Some(d) => match timeout_at(d, connect).await { Ok(r) => r, Err(_) => return Ok(false) },
-        None => connect.await,
-    }
-    .map_err(fail)?;
-    // The hub's version, before any event (a `wait` may stop before hello). Older hubs send none.
-    let header = |name: &str| response.headers().get(name).and_then(|v| v.to_str().ok());
-    note_hub(hub, header("x-gh-live-version"), header("x-gh-live-protocol").and_then(|p| p.trim().parse().ok()));
-    let mut hello = json!({ "since": since, "all": true });
-    if let Some(k) = &hub.key { hello["auth"] = k.clone().into(); }
-    ws.send(Message::Text(hello.to_string().into())).await.map_err(|e| Fail::Other(format!("send: {e}")))?;
-    let mut ping = tokio::time::interval(Duration::from_secs(30));
-    ping.tick().await;
-    loop {
-        let next = async {
-            tokio::select! {
-                m = ws.next() => Some(m),
-                _ = ping.tick() => None,
-            }
-        };
-        let got = match deadline {
-            Some(d) => match timeout_at(d, next).await { Ok(g) => g, Err(_) => return Ok(false) },
-            None => next.await,
-        };
-        let msg = match got {
-            None => { ws.send(Message::Text("ping".into())).await.map_err(|e| Fail::Other(format!("ping: {e}")))?; continue; }
-            Some(None) => return Err(Fail::Other("connection closed".into())),
-            Some(Some(Err(e))) => return Err(Fail::Other(format!("read: {e}"))),
-            Some(Some(Ok(m))) => m,
-        };
-        match msg {
-            Message::Text(t) => {
-                let Ok(v) = serde_json::from_str::<Value>(t.as_str()) else { continue }; // "pong"
-                let frame = match v.get("type").and_then(Value::as_str) {
-                    Some("event") => match (v.get("seq").and_then(Value::as_u64), v.get("event")) {
-                        (Some(s), Some(e)) => Frame::Event(s, e.clone()),
-                        _ => continue,
-                    },
-                    Some("hello") => {
-                        // The same as the 101 response says, for a proxy that drops its headers.
-                        note_hub(hub, v.get("version").and_then(Value::as_str), v.get("protocol").and_then(Value::as_u64));
-                        Frame::Hello {
-                            last: v.get("last").and_then(Value::as_u64).unwrap_or(0),
-                            first: v.get("first").and_then(Value::as_u64).unwrap_or(0),
-                            more: v.get("more").and_then(Value::as_bool).unwrap_or(false),
-                        }
-                    }
-                    _ => continue,
-                };
-                if !on(frame) { let _ = ws.close(None).await; return Ok(true); }
-            }
-            Message::Close(c) => {
-                if c.as_ref().map(|c| u16::from(c.code)) == Some(4001) { return Err(Fail::Unauthorized); }
-                return Err(Fail::Other(format!("closed by hub: {}", c.map(|c| c.reason.to_string()).unwrap_or_default())));
-            }
-            _ => {}
-        }
-    }
-}
-
-/// Keep a stream going across reconnects. `on` gets (seq, event) for new matching events and returns
-/// false to stop. Returns Ok(true) when `on` stopped it, Ok(false) at the deadline.
-async fn follow(hub: &Hub, run: &Run, deadline: Option<Instant>, mut on: impl FnMut(u64, &Value) -> bool) -> Result<bool, Fail> {
-    let mut since = run.since.or_else(|| run.state.as_deref().and_then(read_state)).unwrap_or(NOW);
-    let mut backoff = 1u64;
-    let mut warned_gap = false;
-    loop {
-        let (mut stop, mut again) = (false, false);
-        let start = since; // where this connection's replay began
-        let res = session(hub, since, deadline, &mut |f| {
-            match f {
-                Frame::Hello { last, first, more } => {
-                    backoff = 1;
-                    // Hello comes after the replay, so compare with where the replay began. (A `wait`
-                    // that gets its events during the replay stops before hello and can't warn.)
-                    if start != NOW && start > 0 && first > start + 1 && !warned_gap {
-                        eprintln!("gh-live: events {}..{} were dropped from the hub before we read them (it keeps the last 1000)", start + 1, first - 1);
-                        warned_gap = true;
-                    }
-                    if since == NOW { since = last; }
-                    else if since > last { eprintln!("gh-live: the hub's log restarted (at {last}, we were at {since}); reading it from the start"); since = 0; again = true; return false; }
-                    else if more { again = true; return false; } // replay was capped: fetch the rest
-                    else { since = since.max(last); } // seen everything visible up to `last`
-                }
-                Frame::Event(seq, ev) => {
-                    if since != NOW && seq <= since { return true; }
-                    since = seq;
-                    if run.filter.matches(&ev) && !on(seq, &ev) { stop = true; return false; }
-                }
-            }
-            true
-        })
-        .await;
-        match res {
-            Ok(true) if again => continue,
-            Ok(true) => return Ok(stop),
-            Ok(false) => return Ok(false),
-            Err(Fail::Unauthorized) => return Err(Fail::Unauthorized),
-            Err(Fail::Other(e)) => {
-                if deadline.is_some_and(|d| Instant::now() >= d) { return Ok(false); }
-                eprintln!("gh-live: {e}; reconnecting in {backoff}s");
-                sleep(Duration::from_secs(backoff)).await;
-                backoff = (backoff * 2).min(60);
-            }
-        }
-    }
-}
-
 /// Exit code when stdout's reader went away (128 + SIGPIPE, what a shell reports for a killed writer).
 const CLOSED: i32 = 141;
 
@@ -463,8 +289,14 @@ async fn stream(hub: &Hub, run: &Run, save: impl Fn(&Option<PathBuf>, u64)) -> R
     Ok(failed.as_ref().map_or(code, write_failed))
 }
 
-#[tokio::main(flavor = "current_thread")]
-async fn main() {
+fn main() {
+    // gh-compatible fast commands come first: before clap, config, the runtime, js_fallback and the update check,
+    // so a served or passed-through command never starts one.
+    if let Some(code) = compat::try_dispatch(std::env::args_os()) { std::process::exit(code) }
+    tokio::runtime::Builder::new_current_thread().enable_all().build().expect("tokio runtime").block_on(async_main());
+}
+
+async fn async_main() {
     let config = updates_config();
     let words: Vec<String> = std::env::args_os().skip(1).map(|word| word.to_string_lossy().into_owned()).collect();
     // First thing: the day's update check, started in the background when it is due; its notice waits for the
@@ -652,100 +484,6 @@ fn update_command() -> String {
     }
 }
 
-// ---- the hub's version (P1: upgrade the hub first) ---------------------------------------------------------
-
-/// How the hub's version stands to this CLI's, when it calls for an update.
-#[derive(Debug, PartialEq)]
-enum Skew {
-    /// Too old for this CLI: a lower protocol, or older than `OLDEST_HUB`.
-    HubOlder,
-    /// Newer than this CLI. It still serves this one; this one should catch up.
-    HubNewer,
-}
-
-/// None when nothing needs doing: the hub runs this version, or an older one this CLI works with, or reports a
-/// version that isn't one.
-fn skew(hub: &str, protocol: Option<u64>, ours: &str) -> Option<Skew> {
-    use std::cmp::Ordering::{Greater, Less};
-    let against_ours = compare_versions(hub, ours)?;
-    let protocol = protocol.unwrap_or(1);
-    if protocol < PROTOCOL || compare_versions(hub, OLDEST_HUB) == Some(Less) {
-        Some(Skew::HubOlder)
-    } else if protocol > PROTOCOL || against_ours == Greater {
-        Some(Skew::HubNewer)
-    } else {
-        None
-    }
-}
-
-/// The line for a hub at `base` that reports `version`, when it calls for an update.
-fn hub_line(base: &str, version: &str, protocol: Option<u64>, ours: &str, update_cli: impl FnOnce() -> String) -> Option<String> {
-    let skew = skew(version, protocol, ours)?;
-    let speaks = |p: u64| if protocol.unwrap_or(1) == PROTOCOL { String::new() } else { format!(" (protocol {p})") };
-    let both = format!("the hub at {base} runs gh-live {version}{}; this is {ours}{}", speaks(protocol.unwrap_or(1)), speaks(PROTOCOL));
-    Some(match skew {
-        Skew::HubOlder => format!("gh-live: {both}. Update the hub: gh-live setup --deploy"),
-        Skew::HubNewer => format!("gh-live: {both}. Update this CLI: {}", update_cli()),
-    })
-}
-
-/// Says on stderr, at most once per run, when the hub's version calls for an update: the hub's, when it is too old
-/// for this CLI; this CLI's, when the hub is newer. Nothing when the hub reports no version (older hubs).
-fn note_hub(hub: &Hub, version: Option<&str>, protocol: Option<u64>) {
-    static NOTED: AtomicBool = AtomicBool::new(false);
-    let Some(version) = version.map(str::trim).filter(|v| !v.is_empty()) else { return };
-    if NOTED.load(Ordering::Relaxed) {
-        return;
-    }
-    if let Some(line) = hub_line(&hub.base(), version, protocol, VERSION, update_command) {
-        NOTED.store(true, Ordering::Relaxed);
-        eprintln!("{line}");
-    }
-}
-
-/// `a` against `b` as npm orders versions (`1.2.10` > `1.2.9` > `1.2.9-beta.10` > `1.2.9-beta.2`); None when either
-/// isn't a version.
-fn compare_versions(a: &str, b: &str) -> Option<std::cmp::Ordering> {
-    use std::cmp::Ordering::{Equal, Greater, Less};
-    fn parse(v: &str) -> Option<(Vec<u64>, Vec<&str>)> {
-        let v = v.trim();
-        let v = v.strip_prefix('v').unwrap_or(v);
-        let v = v.split_once('+').map_or(v, |(head, _)| head);
-        let (core, pre) = match v.split_once('-') {
-            Some((core, pre)) => (core, pre.split('.').collect::<Vec<_>>()),
-            None => (v, Vec::new()),
-        };
-        let core = core.split('.').map(|part| part.parse::<u64>().ok()).collect::<Option<Vec<_>>>()?;
-        (pre.iter().all(|p| !p.is_empty() && p.chars().all(|c| c.is_ascii_alphanumeric() || c == '-'))).then_some((core, pre))
-    }
-    let ((x, xp), (y, yp)) = (parse(a)?, parse(b)?);
-    for i in 0..x.len().max(y.len()) {
-        match x.get(i).unwrap_or(&0).cmp(y.get(i).unwrap_or(&0)) {
-            Equal => {}
-            other => return Some(other),
-        }
-    }
-    match (xp.is_empty(), yp.is_empty()) {
-        (true, true) => return Some(Equal),
-        (true, false) => return Some(Greater),
-        (false, true) => return Some(Less),
-        _ => {}
-    }
-    for i in 0..xp.len().max(yp.len()) {
-        let (Some(p), Some(q)) = (xp.get(i), yp.get(i)) else { return Some(xp.len().cmp(&yp.len())) };
-        let order = match (p.parse::<u64>(), q.parse::<u64>()) {
-            (Ok(p), Ok(q)) => p.cmp(&q),
-            (Ok(_), Err(_)) => Less,
-            (Err(_), Ok(_)) => Greater,
-            _ => p.cmp(q),
-        };
-        if order != Equal {
-            return Some(order);
-        }
-    }
-    Some(Equal)
-}
-
 /// `gh-live setup` lives in the npm package (it drives wrangler and gh); run it with bunx or npx.
 fn setup(args: &[String]) -> i32 {
     let pkg = format!("gh-live@{}", env!("CARGO_PKG_VERSION"));
@@ -762,12 +500,21 @@ fn setup(args: &[String]) -> i32 {
 
 async fn real_main(cli: Cli) -> Result<i32, Fail> {
     if let Cmd::Setup { args } = &cli.cmd { return Ok(setup(args)); }
+    match &cli.cmd {
+        Cmd::Shim { action } => return Ok(match action {
+            ShimCmd::Install { dir } => compat::shim::install(dir.as_deref()),
+            ShimCmd::Uninstall { dir } => compat::shim::uninstall(dir.as_deref()),
+            ShimCmd::Status { dir } => compat::shim::status(dir.as_deref()),
+        }),
+        Cmd::External(args) => compat::realgh::exec_passthrough(args),
+        _ => {}
+    }
     let hub = hub(cli.url).map_err(Fail::Other)?;
     let save = |state: &Option<PathBuf>, seq: u64| {
         if let Some(p) = state { if let Err(e) = write_state(p, seq) { eprintln!("gh-live: state {}: {e}", p.display()); } }
     };
     match cli.cmd {
-        Cmd::Setup { .. } | Cmd::Upgrade { .. } => unreachable!(), // setup above, upgrade in main
+        Cmd::Setup { .. } | Cmd::Upgrade { .. } | Cmd::Shim { .. } | Cmd::External(_) => unreachable!(), // setup above, upgrade in async_main, the rest dispatched
         Cmd::Tail(run) => stream(&hub, &run, save).await,
         Cmd::Watch { repos, mut run, json } => {
             run.filter.repo.extend(repos);
@@ -825,16 +572,7 @@ async fn real_main(cli: Cli) -> Result<i32, Fail> {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn stream_urls() {
-        assert_eq!(stream_url("https://hooks.example.com"), "wss://hooks.example.com/github/stream");
-        assert_eq!(stream_url("hooks.example.com/"), "wss://hooks.example.com/github/stream");
-        assert_eq!(stream_url("wss://hooks.example.com/github/stream"), "wss://hooks.example.com/github/stream");
-        assert_eq!(stream_url("https://hooks.example.com/mcp"), "wss://hooks.example.com/github/stream");
-        assert_eq!(stream_url("http://localhost:8787"), "ws://localhost:8787/github/stream");
-        assert_eq!(stream_url("localhost:8787"), "ws://localhost:8787/github/stream");
-    }
+    use serde_json::json;
 
     #[test]
     fn filters() {
@@ -913,57 +651,6 @@ mod tests {
         let words = |list: &[&str]| list.iter().map(|w| w.to_string()).collect::<Vec<_>>();
         assert!(update_check::is_upgrade(&words(&["upgrade", "--check"])));
         assert!(!update_check::is_upgrade(&words(&["tail", "upgrade"])));
-    }
-
-    #[test]
-    fn versions_compare_as_npm_orders_them() {
-        use std::cmp::Ordering::*;
-        assert_eq!(compare_versions("0.4.10", "0.4.9"), Some(Greater));
-        assert_eq!(compare_versions("v1.0.0", "1.0.0"), Some(Equal));
-        assert_eq!(compare_versions("1.0", "1.0.0"), Some(Equal));
-        assert_eq!(compare_versions("1.0.0", "1.0.0-beta.1"), Some(Greater));
-        assert_eq!(compare_versions("1.0.0-beta.2", "1.0.0-beta.10"), Some(Less));
-        assert_eq!(compare_versions("1.0.0-alpha", "1.0.0-alpha.1"), Some(Less));
-        assert_eq!(compare_versions("1.0.0-1", "1.0.0-alpha"), Some(Less));
-        assert_eq!(compare_versions("1.2.3+build.5", "1.2.3"), Some(Equal));
-        for bad in ["", "dev", "1..2", "1.0.0-", "latest", "1.x"] {
-            assert_eq!(compare_versions(bad, "1.0.0"), None, "{bad:?}");
-        }
-    }
-
-    #[test]
-    fn the_hub_s_version_calls_for_an_update_only_when_it_matters() {
-        let ours = "0.4.0";
-        assert_eq!(skew("0.4.0", Some(1), ours), None, "the same");
-        assert_eq!(skew("0.3.0", None, ours), None, "older, but it speaks this protocol");
-        assert_eq!(skew("0.4.1", Some(1), ours), Some(Skew::HubNewer));
-        assert_eq!(skew("0.4.0", Some(PROTOCOL + 1), ours), Some(Skew::HubNewer), "a newer protocol");
-        assert_eq!(skew("0.4.0", Some(PROTOCOL - 1), ours), Some(Skew::HubOlder), "an older protocol");
-        assert_eq!(skew("0.0.9", Some(1), ours), Some(Skew::HubOlder), "older than OLDEST_HUB");
-        assert_eq!(skew("dev", Some(1), ours), None, "not a version");
-
-        let cli = || "cargo install gh-live".to_string();
-        assert_eq!(hub_line("https://h.example", "0.4.0", Some(1), ours, cli), None);
-        assert_eq!(
-            hub_line("https://h.example", "0.5.0", Some(1), ours, cli).as_deref(),
-            Some("gh-live: the hub at https://h.example runs gh-live 0.5.0; this is 0.4.0. Update this CLI: cargo install gh-live")
-        );
-        assert_eq!(
-            hub_line("https://h.example", "0.0.9", None, ours, || unreachable!()).as_deref(),
-            Some("gh-live: the hub at https://h.example runs gh-live 0.0.9; this is 0.4.0. Update the hub: gh-live setup --deploy")
-        );
-        assert_eq!(
-            hub_line("https://h.example", "0.4.0", Some(0), ours, || unreachable!()).as_deref(),
-            Some("gh-live: the hub at https://h.example runs gh-live 0.4.0 (protocol 0); this is 0.4.0 (protocol 1). Update the hub: gh-live setup --deploy")
-        );
-    }
-
-    #[test]
-    fn the_hub_is_named_as_people_write_it() {
-        let base = |url: &str| Hub { stream: stream_url(url), key: None }.base();
-        assert_eq!(base("https://hooks.example.com/"), "https://hooks.example.com");
-        assert_eq!(base("http://localhost:8787"), "http://localhost:8787");
-        assert_eq!(base("wss://hooks.example.com/github/stream"), "https://hooks.example.com");
     }
 
     #[test]

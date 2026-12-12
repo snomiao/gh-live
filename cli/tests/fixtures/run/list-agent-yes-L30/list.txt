@@ -1,0 +1,30 @@
+completed	success	Deploy agent-yes.com (prod)	Deploy agent-yes.com (prod)	release	workflow_dispatch	48751213944	1m14s	2026-12-11T09:08:12Z
+completed	success	Promote main → release (1h soak)	Promote main → release (1h soak)	main	schedule	48751190340	12s	2026-12-11T09:08:03Z
+completed	success	Build Rust Binaries 688/merge	Build Rust Binaries	fix/strict-room-minimum	pull_request	48722342190	18s	2026-12-11T05:39:46Z
+completed	success	fix: reject malformed room minimum versions	UI Test	fix/strict-room-minimum	pull_request	48722341568	1m43s	2026-12-11T05:39:46Z
+completed	success	fix: reject malformed room minimum versions	Docker Build and Push	fix/strict-room-minimum	pull_request	48722341562	6m30s	2026-12-11T05:39:46Z
+completed	success	fix: reject malformed room minimum versions	Matrix Test	fix/strict-room-minimum	pull_request	48722341558	8m5s	2026-12-11T05:39:46Z
+completed	success	Docker Release Image	Docker Release Image	main	workflow_dispatch	48712642358	3m27s	2026-12-11T04:21:42Z
+completed	success	Docker Release Image	Docker Release Image	main	workflow_dispatch	48711957318	3m30s	2026-12-11T04:16:14Z
+completed	success	Build Rust Binaries v1.326.0	Build Rust Binaries	v1.326.0	workflow_dispatch	48710361246	16m21s	2026-12-11T04:03:25Z
+completed	success	Build Rust Binaries v1.326.0	Build Rust Binaries	v1.326.0	workflow_dispatch	48706063259	30m3s	2026-12-11T03:28:40Z
+completed	success	v1.326.0	Build Tray	v1.326.0	release	48706045613	12m16s	2026-12-11T03:28:31Z
+completed	success	Build Rust Binaries v1.325.0-beta.920.1	Build Rust Binaries	main	workflow_dispatch	48706000652	18m49s	2026-12-11T03:28:09Z
+completed	success	feat(restart): in-place `ay restart --foreground`; fix self-restart p…	Matrix Test	main	push	48704679658	18m14s	2026-12-11T03:17:35Z
+completed	success	feat(restart): in-place `ay restart --foreground`; fix self-restart p…	Release	main	push	48704679633	1h8m55s	2026-12-11T03:17:35Z
+completed	success	feat(restart): in-place `ay restart --foreground`; fix self-restart p…	Docker Build and Push	main	push	48704679554	16m53s	2026-12-11T03:17:35Z
+completed	failure	feat(restart): in-place `ay restart --foreground`; fix self-restart p…	Deploy to GitHub Pages	main	push	48704679548	7m8s	2026-12-11T03:17:35Z
+completed	success	Merge pull request #687 from snomiao/feat/peer-versions	Deploy beta.agent-yes.pages.dev	main	push	48704280596	4m49s	2026-12-11T03:14:26Z
+completed	success	Merge pull request #687 from snomiao/feat/peer-versions	UI Test	main	push	48704280578	11m46s	2026-12-11T03:14:26Z
+completed	success	Merge pull request #687 from snomiao/feat/peer-versions	Release	main	push	48704280548	1h5m48s	2026-12-11T03:14:26Z
+completed	success	Merge pull request #687 from snomiao/feat/peer-versions	Matrix Test	main	push	48704280472	12m11s	2026-12-11T03:14:26Z
+completed	success	Merge pull request #687 from snomiao/feat/peer-versions	Deploy to GitHub Pages	main	push	48704280429	4m31s	2026-12-11T03:14:26Z
+completed	success	Merge pull request #687 from snomiao/feat/peer-versions	Docker Build and Push	main	push	48704280428	18m51s	2026-12-11T03:14:26Z
+completed	success	Build Rust Binaries 687/merge	Build Rust Binaries	feat/peer-versions	pull_request	48698008841	46m49s	2026-12-11T02:25:30Z
+completed	success	feat: room members say their agent-yes version, and a room can require a minimum	Docker Build and Push	feat/peer-versions	pull_request	48698008475	17m16s	2026-12-11T02:25:30Z
+completed	success	feat: room members say their agent-yes version, and a room can require a minimum	Matrix Test	feat/peer-versions	pull_request	48698008462	17m59s	2026-12-11T02:25:30Z
+completed	success	feat: room members say their agent-yes version, and a room can require a minimum	UI Test	feat/peer-versions	pull_request	48698008403	6m26s	2026-12-11T02:25:30Z
+completed	success	Docker Release Image	Docker Release Image	main	workflow_dispatch	48675001580	4m13s	2026-12-10T23:42:52Z
+completed	success	Build Rust Binaries v1.325.0	Build Rust Binaries	v1.325.0	workflow_dispatch	48667987716	18m23s	2026-12-10T22:59:47Z
+completed	success	v1.325.0	Build Tray	v1.325.0	release	48667977032	2m35s	2026-12-10T22:59:43Z
+completed	success	Build Rust Binaries v1.324.2-beta.918.1	Build Rust Binaries	main	workflow_dispatch	48667570951	9m31s	2026-12-10T22:57:10Z

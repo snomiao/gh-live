@@ -18,10 +18,18 @@ futures-util = { version = "0.3", default-features = false, features = ["sink", 
 # only one enabled, rustls picks it by itself.
 rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
 serde_json = { version = "1", features = ["preserve_order"] }
-tokio = { version = "1", features = ["rt", "macros", "time", "net", "signal"] }
+# "sync" (tokio::sync::mpsc) is for live::join's wake channel; the spec listed rt, macros, time, net, signal.
+tokio = { version = "1", features = ["rt", "macros", "time", "net", "signal", "sync"] }
 tokio-tungstenite = { version = "0.30", default-features = false, features = ["connect", "rustls-tls-webpki-roots"] }
+# One-shot gh-compatible commands (blocking HTTP). Default features stay off: they pull aws-lc-rs. The ring
+# provider is installed by gh::http::install_default (ureq panics on the first request without one).
+ureq = { version = "3.6", default-features = false, features = ["rustls-no-provider", "rustls-webpki-roots", "gzip"] }
+
+[dev-dependencies]
+tokio = { version = "1", features = ["test-util"] } # paused time for the join tests
 
 [profile.release]
 strip = true
 lto = true
 opt-level = "z"
+codegen-units = 1

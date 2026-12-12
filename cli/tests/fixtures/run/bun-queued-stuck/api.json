@@ -1,0 +1,63 @@
+{
+ "graphql": {
+  "PullRequestForRun": {
+   "repository": {
+    "pullRequests": {
+     "nodes": [
+      {
+       "headRepository": {
+        "name": "bun",
+        "owner": {
+         "login": "oven-sh"
+        }
+       },
+       "number": 42577
+      }
+     ]
+    }
+   }
+  }
+ },
+ "id": "34748842218",
+ "repo": "oven-sh/bun",
+ "rest": {
+  "repos/oven-sh/bun/actions/runs/34748842218/artifacts?per_page=100": {
+   "artifacts": [],
+   "total_count": 0
+  },
+  "repos/oven-sh/bun/actions/runs/34748842218/jobs?per_page=100": {
+   "jobs": [],
+   "total_count": 0
+  },
+  "repos/oven-sh/bun/actions/runs/34748842218?exclude_pull_requests=true": {
+   "conclusion": null,
+   "created_at": "2026-09-13T09:02:28Z",
+   "display_title": "bun:test: root the return values toHaveReturnedWith collects",
+   "event": "pull_request",
+   "head_branch": "robobun/a2bf51b0/root-to-have-returned-with-values",
+   "head_commit": {
+    "message": "bun:test: root the return values toHaveReturnedWith collects"
+   },
+   "head_repository": {
+    "name": "bun",
+    "owner": {
+     "login": "oven-sh"
+    }
+   },
+   "head_sha": "494ee3bd90ada3e5bec4c69462d40aecbeb57475",
+   "html_url": "https://github.com/oven-sh/bun/actions/runs/34748842218",
+   "id": 34748842218,
+   "name": "autofix.ci",
+   "run_attempt": 1,
+   "run_number": 97294,
+   "run_started_at": "2026-09-13T09:02:28Z",
+   "status": "queued",
+   "updated_at": "2026-09-13T09:02:28Z",
+   "workflow_id": 76018614
+  },
+  "repos/oven-sh/bun/actions/workflows/76018614": {
+   "id": 76018614,
+   "name": "autofix.ci"
+  }
+ }
+}

@@ -1,0 +1,435 @@
+{
+ "repo": "oven-sh/bun",
+ "rest": {
+  "repos/oven-sh/bun/actions/runs?per_page=10&exclude_pull_requests=true&status=completed": {
+   "total_count": 2500,
+   "workflow_runs": [
+    {
+     "conclusion": "skipped",
+     "created_at": "2026-12-11T14:55:27Z",
+     "display_title": "bun fmt: don't overflow on a Flow function type with an object as its only parameter",
+     "event": "pull_request",
+     "head_branch": "claude/project-thread-owxt1x-fmt-flow",
+     "head_commit": {
+      "message": "bun fmt: don't overflow on a Flow function type with an object as its only parameter"
+     },
+     "head_repository": {
+      "name": "bun",
+      "owner": {
+       "login": "oven-sh"
+      }
+     },
+     "head_sha": "917f94b59a7f19291fadf4e51a972ecf497eca58",
+     "html_url": "https://github.com/oven-sh/bun/actions/runs/48807651055",
+     "id": 48807651055,
+     "name": "Auto-label Claude PRs",
+     "run_attempt": 1,
+     "run_number": 21189,
+     "run_started_at": "2026-12-11T14:55:27Z",
+     "status": "completed",
+     "updated_at": "2026-12-11T14:55:28Z",
+     "workflow_id": 181212481
+    },
+    {
+     "conclusion": "startup_failure",
+     "created_at": "2026-12-11T14:55:27Z",
+     "display_title": "Comment Cop",
+     "event": "pull_request_target",
+     "head_branch": "claude/project-thread-owxt1x-fmt-flow",
+     "head_commit": {
+      "message": "bun fmt: don't overflow on a Flow function type with an object as its only parameter"
+     },
+     "head_repository": {
+      "name": "bun",
+      "owner": {
+       "login": "oven-sh"
+      }
+     },
+     "head_sha": "917f94b59a7f19291fadf4e51a972ecf497eca58",
+     "html_url": "https://github.com/oven-sh/bun/actions/runs/48807651042",
+     "id": 48807651042,
+     "name": "Comment Cop",
+     "run_attempt": 1,
+     "run_number": 64894,
+     "run_started_at": "2026-12-11T14:55:27Z",
+     "status": "completed",
+     "updated_at": "2026-12-11T14:55:27Z",
+     "workflow_id": 320049784
+    },
+    {
+     "conclusion": "success",
+     "created_at": "2026-12-11T14:55:27Z",
+     "display_title": "bun fmt: don't overflow on a Flow function type with an object as its only parameter",
+     "event": "pull_request",
+     "head_branch": "claude/project-thread-owxt1x-fmt-flow",
+     "head_commit": {
+      "message": "bun fmt: don't overflow on a Flow function type with an object as its only parameter"
+     },
+     "head_repository": {
+      "name": "bun",
+      "owner": {
+       "login": "oven-sh"
+      }
+     },
+     "head_sha": "917f94b59a7f19291fadf4e51a972ecf497eca58",
+     "html_url": "https://github.com/oven-sh/bun/actions/runs/48807651011",
+     "id": 48807651011,
+     "name": "source-lints",
+     "run_attempt": 1,
+     "run_number": 61807,
+     "run_started_at": "2026-12-11T14:55:27Z",
+     "status": "completed",
+     "updated_at": "2026-12-11T14:56:19Z",
+     "workflow_id": 316005820
+    },
+    {
+     "conclusion": "success",
+     "created_at": "2026-12-11T14:55:27Z",
+     "display_title": "bun fmt: don't overflow on a Flow function type with an object as its only parameter",
+     "event": "pull_request",
+     "head_branch": "claude/project-thread-owxt1x-fmt-flow",
+     "head_commit": {
+      "message": "bun fmt: don't overflow on a Flow function type with an object as its only parameter"
+     },
+     "head_repository": {
+      "name": "bun",
+      "owner": {
+       "login": "oven-sh"
+      }
+     },
+     "head_sha": "917f94b59a7f19291fadf4e51a972ecf497eca58",
+     "html_url": "https://github.com/oven-sh/bun/actions/runs/48807651121",
+     "id": 48807651121,
+     "name": "Lint",
+     "run_attempt": 1,
+     "run_number": 126222,
+     "run_started_at": "2026-12-11T14:55:27Z",
+     "status": "completed",
+     "updated_at": "2026-12-11T14:56:23Z",
+     "workflow_id": 93314645
+    },
+    {
+     "conclusion": "success",
+     "created_at": "2026-12-11T14:55:27Z",
+     "display_title": "bun fmt: don't overflow on a Flow function type with an object as its only parameter",
+     "event": "pull_request",
+     "head_branch": "claude/project-thread-owxt1x-fmt-flow",
+     "head_commit": {
+      "message": "bun fmt: don't overflow on a Flow function type with an object as its only parameter"
+     },
+     "head_repository": {
+      "name": "bun",
+      "owner": {
+       "login": "oven-sh"
+      }
+     },
+     "head_sha": "917f94b59a7f19291fadf4e51a972ecf497eca58",
+     "html_url": "https://github.com/oven-sh/bun/actions/runs/48807651038",
+     "id": 48807651038,
+     "name": "autofix.ci",
+     "run_attempt": 1,
+     "run_number": 127889,
+     "run_started_at": "2026-12-11T14:55:27Z",
+     "status": "completed",
+     "updated_at": "2026-12-11T14:56:39Z",
+     "workflow_id": 76018614
+    },
+    {
+     "conclusion": "success",
+     "created_at": "2026-12-11T14:53:18Z",
+     "display_title": "bun check: don't report names as unused that tsc counts as used",
+     "event": "pull_request",
+     "head_branch": "claude/project-thread-f3c6j4-unused-names",
+     "head_commit": {
+      "message": "Leave out shorthand names, which tsc doesn't resolve"
+     },
+     "head_repository": {
+      "name": "bun",
+      "owner": {
+       "login": "oven-sh"
+      }
+     },
+     "head_sha": "2eab22b9ff75aebc7cb9d5b1188429db5d426fca",
+     "html_url": "https://github.com/oven-sh/bun/actions/runs/48807248709",
+     "id": 48807248709,
+     "name": "Lint",
+     "run_attempt": 1,
+     "run_number": 126221,
+     "run_started_at": "2026-12-11T14:53:18Z",
+     "status": "completed",
+     "updated_at": "2026-12-11T14:54:10Z",
+     "workflow_id": 93314645
+    },
+    {
+     "conclusion": "success",
+     "created_at": "2026-12-11T14:53:18Z",
+     "display_title": "bun check: don't report names as unused that tsc counts as used",
+     "event": "pull_request",
+     "head_branch": "claude/project-thread-f3c6j4-unused-names",
+     "head_commit": {
+      "message": "Leave out shorthand names, which tsc doesn't resolve"
+     },
+     "head_repository": {
+      "name": "bun",
+      "owner": {
+       "login": "oven-sh"
+      }
+     },
+     "head_sha": "2eab22b9ff75aebc7cb9d5b1188429db5d426fca",
+     "html_url": "https://github.com/oven-sh/bun/actions/runs/48807248775",
+     "id": 48807248775,
+     "name": "source-lints",
+     "run_attempt": 1,
+     "run_number": 61806,
+     "run_started_at": "2026-12-11T14:53:18Z",
+     "status": "completed",
+     "updated_at": "2026-12-11T14:54:07Z",
+     "workflow_id": 316005820
+    },
+    {
+     "conclusion": "success",
+     "created_at": "2026-12-11T14:53:18Z",
+     "display_title": "bun check: don't report names as unused that tsc counts as used",
+     "event": "pull_request",
+     "head_branch": "claude/project-thread-f3c6j4-unused-names",
+     "head_commit": {
+      "message": "Leave out shorthand names, which tsc doesn't resolve"
+     },
+     "head_repository": {
+      "name": "bun",
+      "owner": {
+       "login": "oven-sh"
+      }
+     },
+     "head_sha": "2eab22b9ff75aebc7cb9d5b1188429db5d426fca",
+     "html_url": "https://github.com/oven-sh/bun/actions/runs/48807248643",
+     "id": 48807248643,
+     "name": "autofix.ci",
+     "run_attempt": 1,
+     "run_number": 127888,
+     "run_started_at": "2026-12-11T14:53:18Z",
+     "status": "completed",
+     "updated_at": "2026-12-11T14:54:27Z",
+     "workflow_id": 76018614
+    },
+    {
+     "conclusion": "startup_failure",
+     "created_at": "2026-12-11T14:53:15Z",
+     "display_title": "Comment Cop",
+     "event": "pull_request_target",
+     "head_branch": "claude/project-thread-f3c6j4-unused-names",
+     "head_commit": {
+      "message": "Leave out shorthand names, which tsc doesn't resolve"
+     },
+     "head_repository": {
+      "name": "bun",
+      "owner": {
+       "login": "oven-sh"
+      }
+     },
+     "head_sha": "2eab22b9ff75aebc7cb9d5b1188429db5d426fca",
+     "html_url": "https://github.com/oven-sh/bun/actions/runs/48807241633",
+     "id": 48807241633,
+     "name": "Comment Cop",
+     "run_attempt": 1,
+     "run_number": 64893,
+     "run_started_at": "2026-12-11T14:53:15Z",
+     "status": "completed",
+     "updated_at": "2026-12-11T14:53:15Z",
+     "workflow_id": 320049784
+    },
+    {
+     "conclusion": "success",
+     "created_at": "2026-12-11T14:50:33Z",
+     "display_title": "Raise Node.js v26 compatibility from 51% to 91%",
+     "event": "pull_request",
+     "head_branch": "claude/kind-wozniak-oywu06",
+     "head_commit": {
+      "message": "Do not repeat the path when a computed require() finds broken JSON"
+     },
+     "head_repository": {
+      "name": "bun",
+      "owner": {
+       "login": "oven-sh"
+      }
+     },
+     "head_sha": "f1eb5399105a9d92e4dd5585e7400d627cdf5f09",
+     "html_url": "https://github.com/oven-sh/bun/actions/runs/48806744826",
+     "id": 48806744826,
+     "name": "Packages CI",
+     "run_attempt": 1,
+     "run_number": 21258,
+     "run_started_at": "2026-12-11T14:50:33Z",
+     "status": "completed",
+     "updated_at": "2026-12-11T14:51:15Z",
+     "workflow_id": 146601689
+    }
+   ]
+  },
+  "repos/oven-sh/bun/actions/workflows?per_page=100": {
+   "total_count": 40,
+   "workflows": [
+    {
+     "id": 188537163,
+     "name": "Auto Assign Types Issues"
+    },
+    {
+     "id": 181212481,
+     "name": "Auto-label Claude PRs"
+    },
+    {
+     "id": 398767990,
+     "name": "bun-plugin-tailwind"
+    },
+    {
+     "id": 264345030,
+     "name": "bun-types"
+    },
+    {
+     "id": 264959687,
+     "name": "Cancel BuildKite on PR close"
+    },
+    {
+     "id": 244302617,
+     "name": "Claude Find Issues for PR"
+    },
+    {
+     "id": 279982001,
+     "name": "Clippy"
+    },
+    {
+     "id": 340279993,
+     "name": "Close issues linked from merged PRs"
+    },
+    {
+     "id": 236069415,
+     "name": "Close stale robobun PRs"
+    },
+    {
+     "id": 320049784,
+     "name": "Comment Cop"
+    },
+    {
+     "id": 334708832,
+     "name": "Deploy bun.com"
+    },
+    {
+     "id": 434342713,
+     "name": "dockerhub"
+    },
+    {
+     "id": 413359205,
+     "name": "docs-samples"
+    },
+    {
+     "id": 76018614,
+     "name": "autofix.ci"
+    },
+    {
+     "id": 265649382,
+     "name": "FreeBSD smoke test"
+    },
+    {
+     "id": 331251163,
+     "name": "Hawk"
+    },
+    {
+     "id": 93314645,
+     "name": "Lint"
+    },
+    {
+     "id": 333978593,
+     "name": "Mordant"
+    },
+    {
+     "id": 236852808,
+     "name": "Close AI Slop PRs"
+    },
+    {
+     "id": 364433697,
+     "name": "Reopen after author reply"
+    },
+    {
+     "id": 146601689,
+     "name": "Packages CI"
+    },
+    {
+     "id": 440323965,
+     "name": "Prove kernels"
+    },
+    {
+     "id": 94090571,
+     "name": "Release"
+    },
+    {
+     "id": 334810822,
+     "name": "Rust lints"
+    },
+    {
+     "id": 292476464,
+     "name": "Rust Tests"
+    },
+    {
+     "id": 316005820,
+     "name": "source-lints"
+    },
+    {
+     "id": 111541882,
+     "name": "Close inactive issues"
+    },
+    {
+     "id": 396908028,
+     "name": "Structs"
+    },
+    {
+     "id": 175503017,
+     "name": "Update highway"
+    },
+    {
+     "id": 130119760,
+     "name": "Update lolhtml"
+    },
+    {
+     "id": 148185629,
+     "name": "Daily Root Certs Update Check"
+    },
+    {
+     "id": 130292077,
+     "name": "Update SQLite3"
+    },
+    {
+     "id": 190535770,
+     "name": "Update vendor"
+    },
+    {
+     "id": 392223928,
+     "name": "verify-baseline-static"
+    },
+    {
+     "id": 176184296,
+     "name": "VSCode Extension Publish"
+    },
+    {
+     "id": 275542620,
+     "name": "zizmor"
+    },
+    {
+     "id": 298728883,
+     "name": "Copilot"
+    },
+    {
+     "id": 204017572,
+     "name": "Copilot code review"
+    },
+    {
+     "id": 326031796,
+     "name": "Dependabot Updates"
+    },
+    {
+     "id": 314418297,
+     "name": "Dependency Graph"
+    }
+   ]
+  }
+ }
+}

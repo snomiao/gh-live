@@ -1,0 +1,26 @@
+title:	Position agent-yes as a meta-harness and retire legacy package and CLI aliases
+state:	OPEN
+author:	snomiao (sno)
+labels:	
+comments:	0
+assignees:	
+projects:	
+milestone:	
+issue-type:	
+parent:	
+sub-issues:	
+sub-issues-completed:	
+blocked-by:	
+blocking:	
+number:	671
+--
+I want agent-yes positioned as a meta-harness that drives other agent harnesses, with `ay <harness>` as the canonical command family.
+
+- Make the README, package description, architecture overview, and help explain that relationship.
+- Retire the duplicate `claude-yes` npm package with a final compatibility version and an npm migration notice.
+- Deprecate the CLI-specific aliases (`cy`, `claude-yes`, `codex-yes`, and the other `<harness>-yes` commands) while preserving their behavior during the transition.
+- Move examples to `ay claude`, `ay codex`, and the equivalent commands for other harnesses.
+- Stop publishing the duplicate beta package, prevent the final compatibility version from requesting nonexistent future legacy versions, and document manual migration for older installs.
+
+Keep this open until the transition is released and the registry notice is verified. Alias removal is a later breaking change.
+

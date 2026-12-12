@@ -1,0 +1,6 @@
+completed	failure	chore: release v0.2.1	rust-npm-release	release-plz-2026-12-11T09-31-45Z	pull_request	48755323884	1s	2026-12-11T09:34:15Z
+completed	failure	chore: release v0.2.1	ci	release-plz-2026-12-11T09-31-45Z	pull_request	48755322984	2s	2026-12-11T09:34:14Z
+completed	failure	release	release	main	workflow_dispatch	48755068437	18m23s	2026-12-11T09:32:38Z
+completed	failure	feat(cli): otoji is native on Windows arm64 (win32-arm64 build and platform package)	ci	feat/win32-arm64-native	pull_request	48750748355	4m33s	2026-12-11T09:05:17Z
+completed	failure	feat(cli): otoji is native on Windows arm64 (win32-arm64 build and platform package)	rust-npm-release	feat/win32-arm64-native	pull_request	48750749006	8m0s	2026-12-11T09:05:17Z
+completed	failure	chore: release v0.2.0	rust-npm-release	release-plz-2026-12-10T17-40-43Z	pull_request	48607803413	1s	2026-12-10T17:44:20Z

@@ -1,0 +1,5 @@
+completed	failure	release	release	main	workflow_dispatch	48755068437	18m23s	2026-12-11T09:32:38Z
+completed	success	feat(cli): otoji is native on Windows arm64 (win32-arm64 build and pl…	ci	main	push	48754617669	1m12s	2026-12-11T09:29:54Z
+completed	success	feat(cli): otoji is native on Windows arm64 (win32-arm64 build and pl…	release	main	push	48754617857	2m1s	2026-12-11T09:29:54Z
+completed	success	release	release	main	schedule	48747742402	30s	2026-12-11T08:45:39Z
+completed	success	release	release	main	workflow_dispatch	48607228120	39m52s	2026-12-10T20:09:35Z
