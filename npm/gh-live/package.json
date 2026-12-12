@@ -1,6 +1,6 @@
 {
   "name": "gh-live",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "GitHub webhook events (PRs, issues, comments, reviews, CI, pushes) live for agents and scripts: a Cloudflare Worker hub, a CLI, and MCP. `bunx gh-live setup` deploys it. Formerly ghwh.",
   "keywords": ["github", "webhooks", "cloudflare-workers", "mcp", "agents", "cli", "events", "websocket", "ghwh"],
   "homepage": "https://github.com/snomiao/gh-live",

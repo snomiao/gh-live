@@ -12,7 +12,7 @@ The hub has three endpoints:
 `GET /` is a health check. It shows the hub's version (also under the old name `ghwh`) and its stream protocol:
 
 ```json
-{"gh-live":"0.4.0","ghwh":"0.4.0","protocol":1,"secrets":{"GITHUB_WEBHOOK_SECRET":true,"STREAM_KEY":true},"publicEvents":false,"features":["apps"]}
+{"gh-live":"0.4.1","ghwh":"0.4.1","protocol":1,"secrets":{"GITHUB_WEBHOOK_SECRET":true,"STREAM_KEY":true},"publicEvents":false,"features":["apps"]}
 ```
 
 `features` lists optional hub abilities (`apps`: the hub can create and hold GitHub Apps). Clients ignore names they
@@ -47,7 +47,7 @@ The hub then sends:
 
 ```json
 {"type":"event","seq":41,"at":1797033600000,"event":{"kind":"pr","action":"opened","repo":"acme/app",…}}
-{"type":"hello","last":57,"first":1,"more":false,"version":"0.4.0","protocol":1,"epoch":"3f9c1a07b2e84d5516aa90cd"}
+{"type":"hello","last":57,"first":1,"more":false,"version":"0.4.1","protocol":1,"epoch":"3f9c1a07b2e84d5516aa90cd"}
 {"type":"event","seq":58,"at":1797033660000,"event":{…}}
 ```
 
