@@ -55,6 +55,9 @@ gh-live wait --state ~/.gh-live/my-agent -t 600  # block until the next event; e
 gh-live list --kind check --limit 5              # recent CI results
 ```
 
+`--since` with an age or a time needs a hub that sends each event's receive time (this version's hub does; redeploy an older one with `gh-live setup --deploy`).
+Against an older hub it says so once and shows everything the hub kept, at most its last 1000 events, not a strict time window. `--last N` works on any hub.
+
 Install the CLI with `npm i -g gh-live` or `bun add -g gh-live`, which pull in a prebuilt binary, with `cargo install gh-live`,
 or as a GitHub CLI extension: `gh extension install snomiao/gh-live`, then `gh live tail`.
 
