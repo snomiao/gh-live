@@ -7,7 +7,7 @@ import { existsSync } from "node:fs";
 import { createRequire } from "node:module";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
-import { isUpgrade, onStart, packageRoot, upgrade, versionAt } from "../updates.mjs";
+import { isUpgrade, markEnv, onStart, packageRoot, upgrade, versionAt } from "../updates.mjs";
 
 // Update notices and `gh-live upgrade` (updates.mjs, the rustify updates template; README "Updates"). They speak
 // for the package gh-live whichever command ran: `ghwh` is the same program.
@@ -51,7 +51,11 @@ function binary() {
 
 // An override may point at a second installed copy of gh-live. That binary
 // must execute the command once, without routing the override back here.
-const r = spawnSync(binary(), args, { stdio: "inherit", env: override ? { ...process.env, GH_LIVE_DISPATCHED_BINARY: "1" } : process.env });
+// bun loaded the .env files of this directory into process.env, and the binary gets them as ordinary variables:
+// markEnv() names them in UPDATES_ENV, so the binary's update check takes none of a project's settings
+// (rustify updates template v6).
+const env = markEnv(override ? { ...process.env, GH_LIVE_DISPATCHED_BINARY: "1" } : process.env);
+const r = spawnSync(binary(), args, { stdio: "inherit", env });
 if (r.error) { console.error(`gh-live: ${r.error.message}`); process.exit(1); }
 if (r.signal) process.kill(process.pid, r.signal);
 process.exit(r.status ?? 1);

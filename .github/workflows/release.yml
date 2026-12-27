@@ -83,6 +83,9 @@ jobs:
     needs: npm-build
     if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
+    # rustify's publish step waits up to 15 minutes for npm to serve the platform builds; crates.io and the
+    # GitHub release take under a minute after it.
+    timeout-minutes: 20
     permissions: { contents: write, id-token: write }
     steps:
       - uses: actions/checkout@v4

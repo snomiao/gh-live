@@ -169,7 +169,10 @@ gh-live upgrade --to 0.5.0      # a version or an npm dist-tag instead of the la
 `ghwh` is the same program: its notices and `ghwh upgrade` are about the package gh-live. Each installed copy keeps its
 last check in `~/.cache/gh-live/update-check-<id>.txt` (`%LOCALAPPDATA%\gh-live\` on Windows). The registry is told the
 package name and the version that runs, nothing else. The check and any install run in that directory with only the
-variables they need, so a project's `.env` never reaches them. The levels and the rules behind them:
+variables they need. Run in someone else's checkout, gh-live takes none of that project's settings for its updates: a
+`.env` or `.npmrc` there never chooses the registry, proxy, certificates, cache or package manager. On Linux your own
+values are used. Elsewhere, when the directory's `.env` sets one of them, nothing is checked, and `gh-live upgrade`
+asks to be run from another directory. The levels and the rules behind them:
 [docs/updates.md](https://github.com/snomiao/rustify/blob/main/docs/updates.md).
 
 **Hub and CLI versions: upgrade the hub first.** A hub keeps serving older CLIs. It tells each CLI its version when the

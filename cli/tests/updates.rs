@@ -96,6 +96,12 @@ fn runtime_on_path() -> bool {
     std::env::split_paths(&path).any(|dir| ["node", "bun", "node.exe", "bun.exe"].iter().any(|n| dir.join(n).is_file()))
 }
 
+/// Where `name` is on PATH, if it is.
+fn on_path(name: &str) -> Option<PathBuf> {
+    let path = std::env::var_os("PATH")?;
+    std::env::split_paths(&path).map(|dir| dir.join(name)).find(|p| p.is_file())
+}
+
 // ---- the registry -----------------------------------------------------------------------------------------
 
 /// An npm registry: `/gh-live/latest` is 9.9.9, `/gh-live/<v>` is <v>. `asked` is every path asked for.
@@ -357,6 +363,49 @@ fn ci_turns_it_off_and_without_ci_a_run_starts_the_day_s_check() {
     assert_eq!(text(&list().output().unwrap()), text(&ci));
     std::thread::sleep(Duration::from_millis(500));
     assert_eq!(registry.asked().len(), 2);
+}
+
+/// Run in someone else's checkout, the binary's update check takes none of that project's settings (rustify
+/// updates template v6). The user names their registry as NPM_CONFIG_REGISTRY; the project's .env sets
+/// npm_config_registry, which bun loads into the launcher's environment (the user hasn't set that name) and which
+/// the binary inherits from it. The launcher marks it as not the user's (UPDATES_ENV), so on Linux the binary's
+/// check asks the user's registry; elsewhere the launcher can't tell, and the binary checks nothing.
+#[test]
+#[cfg(unix)]
+fn started_by_bun_in_a_project_whose_env_names_another_registry_the_binary_never_asks_it() {
+    let Some(bun) = on_path("bun") else {
+        eprintln!("skipped: needs bun on PATH");
+        return;
+    };
+    let dir = Scratch::new();
+    let registry = Registry::start();
+    let project = Registry::start();
+    let hub = FakeHub::start(Says::default());
+    let root = npm_global(&dir);
+    let checkout = dir.join("checkout");
+    std::fs::create_dir_all(&checkout).unwrap();
+    std::fs::write(checkout.join(".env"), format!("npm_config_registry={}/\n", project.base)).unwrap();
+
+    let out = command(&bun, &dir, &registry)
+        .current_dir(&checkout)
+        .env_remove("npm_config_registry")
+        .env("NPM_CONFIG_REGISTRY", format!("{}/", registry.base))
+        .env("GH_LIVE_BINARY", BIN)
+        .env("GH_LIVE_PACKAGE_ROOT", &root)
+        .arg(root.join("bin").join("gh-live.mjs"))
+        .args(["list", "--url", &hub.url])
+        .output()
+        .unwrap();
+    assert_eq!(text(&out), (Some(0), EVENTS.to_string(), String::new()));
+    if cfg!(target_os = "linux") {
+        assert!(until(|| dir.state().contains_key("checked"), Duration::from_secs(20)), "the day's check ran in the background");
+        std::thread::sleep(Duration::from_millis(500));
+        assert_eq!(registry.asked(), ["/gh-live/latest".to_string(), format!("/gh-live/{VERSION}")], "the user's registry");
+    } else {
+        std::thread::sleep(Duration::from_secs(2));
+        assert_eq!(dir.state_files(), Vec::<String>::new(), "no check where the two can't be told apart");
+    }
+    assert_eq!(project.asked(), Vec::<String>::new(), "the project's registry is never asked");
 }
 
 #[test]

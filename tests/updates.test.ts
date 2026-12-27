@@ -68,9 +68,9 @@ function shell(extra: Record<string, string> = {}): Record<string, string> {
 }
 const upper = (o: Record<string, string>) => Object.fromEntries(Object.keys(o).map(k => [k.toUpperCase(), true]));
 
-/** Runs the launcher at `entry` with `runtime`: its exit code and what it printed. */
-async function run(runtime: string, entry: string, args: string[], env = shell()) {
-  const child = Bun.spawn([runtime, entry, ...args], { cwd: join(dir, "home"), env, stdout: "pipe", stderr: "pipe" });
+/** Runs the launcher at `entry` with `runtime`, in the test's home unless `cwd` says: its exit code and what it printed. */
+async function run(runtime: string, entry: string, args: string[], env = shell(), cwd = join(dir, "home")) {
+  const child = Bun.spawn([runtime, entry, ...args], { cwd, env, stdout: "pipe", stderr: "pipe" });
   const [stdout, stderr, code] = await Promise.all([new Response(child.stdout).text(), new Response(child.stderr).text(), child.exited]);
   return { code, stdout, stderr };
 }
@@ -150,6 +150,60 @@ for (const [name, runtime] of runtimes) {
       await Bun.sleep(300);
       expect(asked).toEqual(["/gh-live/latest", `/gh-live/${VERSION}`]);
       expect(stateFiles()).toHaveLength(1);
+    }, 30_000);
+
+    // Run in someone else's checkout, gh-live must not take that project's settings for its own updates
+    // (rustify updates template v6). The user names their registry as NPM_CONFIG_REGISTRY; the project's .env sets
+    // npm_config_registry, which bun loads into process.env because the user hasn't set that name (bun never
+    // replaces a variable that is set), and which template v5 read first. node loads no .env, and the result is
+    // the same: on Linux the user's own registry is asked (the starting environment is in /proc/self/environ);
+    // elsewhere the two can't be told apart, so nothing is asked and `upgrade` refuses, naming the file.
+    test.skipIf(!unix)("in a project whose .env names another registry, that registry is never asked", async () => {
+      const projectAsked: string[] = [];
+      const project = Bun.serve({
+        port: 0,
+        hostname: "127.0.0.1",
+        fetch(req) {
+          projectAsked.push(new URL(req.url).pathname);
+          return Response.json({ name: "gh-live", version: "6.6.6" });
+        },
+      });
+      try {
+        const { bin } = npmGlobal();
+        const checkout = join(dir, "checkout");
+        mkdirSync(checkout);
+        writeFileSync(join(checkout, ".env"), `npm_config_registry=${project.url.origin}/\n`);
+        const user = shell({ NPM_CONFIG_REGISTRY: `${registry.url.origin}/` });
+        delete user.npm_config_registry;
+        const linux = process.platform === "linux";
+
+        const check = await run(runtime, join(bin, "gh-live"), ["upgrade", "--check"], user, checkout);
+        if (linux) {
+          expect(check).toEqual({ code: 0, stdout: `gh-live 9.9.9 is available (this is ${VERSION}).\nUpdate: npm install -g gh-live@latest\n`, stderr: "" });
+          expect(asked.splice(0)).toEqual(["/gh-live/latest", `/gh-live/${VERSION}`]);
+        } else {
+          expect(check.code).toBe(1);
+          expect(check.stderr).toContain(".env");
+          expect(check.stderr).toContain("Nothing was done; run it by itself, from another directory.");
+        }
+
+        // setup starts the day's check in the background (a fresh cache, so it is due).
+        rmSync(join(dir, "cache"), { recursive: true, force: true });
+        const setup = await run(runtime, join(bin, "gh-live"), ["setup", "--help"], user, checkout);
+        expect(setup).toEqual({ code: 0, stdout: "setup --help\n", stderr: "" });
+        if (linux) expect(await until(() => !!state().checked)).toBe(true);
+        await Bun.sleep(500);
+        if (linux) {
+          expect(state()).toMatchObject({ latest: "9.9.9", command: "npm install -g gh-live@latest" });
+          expect(asked).toEqual(["/gh-live/latest", `/gh-live/${VERSION}`]);
+        } else {
+          expect(stateFiles()).toEqual([]);
+          expect(asked).toEqual([]);
+        }
+        expect(projectAsked).toEqual([]);
+      } finally {
+        project.stop(true);
+      }
     }, 30_000);
   });
 }
